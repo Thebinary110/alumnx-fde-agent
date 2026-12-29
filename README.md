@@ -55,6 +55,19 @@ Without `ALUMNX_MCP_URL` the assistant says the jobs portal is not connected.
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the account that can open the dashboard.
 
+### Check the two outside services
+
+After putting the key and the MCP link in `.env`:
+
+```bash
+cd backend
+uv run python ../scripts/check_live.py
+```
+
+It confirms each Gemini model answers, that function calling and structured output work, which tools the jobs
+portal offers with their parameter names, and that one keyword search returns jobs the application can read. It
+prints neither secret and never calls `post_job`.
+
 ### With Docker
 
 ```bash
@@ -136,6 +149,6 @@ frontend/src/         chat interface and dashboard (React, TypeScript, no UI or 
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
 eval/                 question set, graders, retrieval check, made-up resumes
 docs/                 architecture, diagram and its source
-scripts/              load test
+scripts/              load test, preflight for Gemini and the jobs portal
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```
