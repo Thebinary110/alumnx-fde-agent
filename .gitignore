@@ -1,0 +1,25 @@
+# secrets and local state
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+uploads/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# node
+node_modules/
+frontend/dist/
+
+# editors, OS
+.idea/
+.vscode/
+.DS_Store
