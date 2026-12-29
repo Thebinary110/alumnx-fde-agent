@@ -38,6 +38,26 @@ def fallback_text(kb: KnowledgeBase) -> str:
     return text
 
 
+def no_jobs_text(note: str, has_resume: bool) -> str:
+    """What to say when a job search came back empty. Written by the app, so no job can be made up."""
+    if "No matching jobs" in note:
+        return (
+            "The Alumnx Jobs portal has no jobs matching this search right now. "
+            'Try another role, for example "AI Engineer" or "Backend Developer".'
+        )
+    if "No resume is on file" in note:
+        return (
+            "Tell me a role to search for, or upload your resume (PDF or Word) with the attach button "
+            "and I'll match jobs to it."
+        )
+    again = (
+        "Your resume is saved, so just ask me for jobs again in a few minutes."
+        if has_resume
+        else "Please ask again in a few minutes."
+    )
+    return f"I couldn't reach the Alumnx Jobs portal just now, so I have no jobs to show yet. {again}"
+
+
 def _domain(url: str) -> str:
     return re.sub(r"^https?://", "", url.lower()).removeprefix("www.").split("/")[0]
 
@@ -50,6 +70,7 @@ def apply_guard(
     searched_kb: bool,
     job_links: set[str],
     secrets: tuple[str, ...] = (),
+    no_jobs: str | None = None,
 ) -> GuardResult:
     flags: list[str] = []
     refused = NOT_IN_KB in text
@@ -90,6 +111,10 @@ def apply_guard(
 
     if job_links and not refused:
         return GuardResult(body or "Here are the roles I found.", "jobs", sources, flags)
+    # A job search that returned nothing: the app states it. The model's wording is not used here, so it can
+    # neither describe a job that does not exist nor answer "not in the Knowledge Base" to a jobs request.
+    if no_jobs and not valid:
+        return GuardResult(no_jobs, "chat", [], [*flags, "no_jobs"])
     if refused or (searched_kb and not valid):
         if not refused:
             flags.append("uncited_after_search")

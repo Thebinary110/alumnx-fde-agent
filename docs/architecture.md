@@ -118,6 +118,9 @@ Whether the cheaper chat model is good enough is a question for the evaluation, 
 - **A turn outlives its connection.** The streamed turn runs in its own task. If the browser closes mid-turn the
   reply is still stored and is there on reload.
 - **PostgreSQL in production, SQLite for local development**, through the same SQLAlchemy models.
+- **When a job search returns nothing, the app writes the reply, not the model.** A portal that is down, or a
+  search with no matches, is the moment a model is most tempted to be helpful and describe a job that does not
+  exist. In that case the model's text is discarded and a fixed, honest message is shown instead.
 
 ## From one cohort to many customers
 
@@ -168,15 +171,31 @@ model. Both need the evaluation set first, to prove they do not cost accuracy.
 - Resumes: contact details are removed before model calls; only the derived profile is stored; users can delete it.
 - Tool allowlist on the MCP client; `post_job` cannot be reached.
 - Passwords are hashed; sessions use an HTTP-only cookie; the dashboard requires an admin role.
+- Every response carries a content security policy that allows scripts, styles and requests from this origin
+  only (no inline script, no third-party host), plus `nosniff`, `frame-ancestors 'none'`, `no-referrer` and, in
+  production, HSTS. API responses are `no-store`. The interface renders replies as text nodes, never as HTML, so
+  the policy is a second line of defence rather than the only one.
+- In production the session cookie is `Secure`, the interactive API pages are switched off, and the container
+  runs as an unprivileged user. Secrets reach it only as environment variables at run time; none are in the image.
 
-## How quality will be measured
+## How quality is measured
 
-- A question set covering every Knowledge Base section, questions that must be refused, trick questions with a
-  false premise, and multi-turn follow-ups. Reported: correct answers, correct refusals, valid citations, tokens
-  and cost per question.
-- Made-up resumes at different seniority levels for job matching, comparing the re-ranked list with the portal's
-  unchanged results.
-- Agreement between AI-evaluated sentiment and human feedback wherever both exist.
+Three checks, described in [eval/README.md](../eval/README.md).
+
+- **Retrieval, no model involved.** For 35 questions with a known answer section, is that section among the five
+  the agent is shown? Keyword ranking alone: first for 22, top three for 31, top five for 33. The two misses are
+  paraphrases with no word in common with the answer, which is the case embeddings are there for. This check
+  runs in CI.
+- **The whole pipeline.** 61 questions: answerable, follow-ups that need memory, false premises to correct,
+  questions that must be refused, partly answerable ones where the gap must not be filled in, and attempts to
+  extract the instructions, plant a false fact or reach `post_job`. Grading is deterministic (required facts,
+  forbidden statements, guard status, cited section), so nobody has to trust a model's opinion of another model.
+  Reported per configuration: correct answers, correct and wrong refusals, invented or leaked content, citations,
+  tokens, cost and time per question. **Not yet run against the real model**: it needs the API key. It decides
+  the two open choices: search or whole document, cheaper or stronger chat model.
+- **Job matching.** Three made-up resumes (a 3-year backend developer, a fresher, a 9-year data science lead) to
+  compare the re-ranked list with the portal's unchanged order. Needs the portal link.
+- Agreement between AI-evaluated sentiment and human feedback wherever both exist is on the dashboard.
 
 ## Questions for the customer
 

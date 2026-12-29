@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app import progress
-from app.agent.guard import GuardResult, apply_guard
+from app.agent.guard import GuardResult, apply_guard, no_jobs_text
 from app.agent.prompts import build_system
 from app.config import get_settings
 from app.jobs.matcher import find_jobs
@@ -151,6 +151,9 @@ async def run_agent(ctx: AgentContext) -> AgentResult:
         searched_kb=searched_kb,
         job_links={j["link"] for j in jobs if j.get("link")},
         secrets=secrets,
+        no_jobs=no_jobs_text(job_search.get("note") or "", ctx.resume_profile is not None)
+        if job_search is not None and not jobs
+        else None,
     )
     return AgentResult(reply, jobs if reply.status == "jobs" else [], job_search, trace, steps)
 

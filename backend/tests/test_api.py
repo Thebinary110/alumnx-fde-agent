@@ -373,3 +373,23 @@ async def test_no_database_connection_is_held_while_the_model_works(client, llm)
     streamed = await client.post(f"/api/conversations/{chat}/messages/stream", json={"text": "hi again"})
     assert streamed.status_code == 200 and "event: done" in streamed.text
     assert held == [0, 0]
+
+
+async def test_every_response_carries_browser_protections(client):
+    health = await client.get("/api/health")
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert health.headers["referrer-policy"] == "no-referrer"
+    policy = health.headers["content-security-policy"]
+    assert (
+        "default-src 'self'" in policy
+        and "script-src 'self'" in policy
+        and "frame-ancestors 'none'" in policy
+    )
+    assert "unsafe-inline" not in policy and "unsafe-eval" not in policy
+    # Personal data must not be kept by a browser or a proxy.
+    assert health.headers["cache-control"] == "no-store"
+    # Error responses are covered too, not only the happy path.
+    missing = await client.get("/api/conversations/does-not-exist")
+    assert missing.status_code in (401, 404)
+    assert missing.headers["cache-control"] == "no-store" and "content-security-policy" in missing.headers

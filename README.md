@@ -24,8 +24,10 @@ Built for the Alumnx AI FDE Talent Hunt.
 | Token and cost ledger, analytics dashboard, feedback | built |
 | Chat interface (desktop, mobile, dark mode) | built |
 | Runs against the real Gemini API and the real Alumnx Jobs portal | **not yet verified**: needs the API key and the personal MCP link |
-| Evaluation set and results | in progress |
-| Deployment | in progress |
+| Evaluation set and harness | built: 61 graded questions, retrieval check, three made-up resumes ([eval/](eval/README.md)) |
+| Evaluation results with the real model | **not yet run**: needs the API key |
+| Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
+| Public deployment | **not yet done**: needs a hosting account ([render.yaml](render.yaml) is ready) |
 
 ## Run it
 
@@ -52,6 +54,32 @@ interface and the tests work without a key; the health endpoint and the dashboar
 Without `ALUMNX_MCP_URL` the assistant says the jobs portal is not connected.
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the account that can open the dashboard.
+
+### With Docker
+
+```bash
+docker compose up --build     # the app and PostgreSQL, at http://localhost:8000
+```
+
+A `.env` file is read if present. The same image is what gets deployed.
+
+## Deploy
+
+The application is one container plus a PostgreSQL database. Any host that runs a Dockerfile works; the
+container listens on `$PORT` and answers health checks at `/api/health`.
+
+[render.yaml](render.yaml) describes both pieces for Render. Whatever the host, set these in its dashboard, never
+in the repository:
+
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `production` (secure cookie, HSTS, API explorer off; refuses to start without `SECRET_KEY`) |
+| `SECRET_KEY` | a long random string |
+| `DATABASE_URL` | the PostgreSQL URL the host gives you |
+| `GEMINI_API_KEY`, `ALUMNX_MCP_URL` | the two secrets |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the dashboard account |
+| `DEMO_EMAIL`, `DEMO_PASSWORD` | optional test login for reviewers |
+| `DAILY_COST_CAP_USD` | spend limit per day; the assistant stops answering when it is reached |
 
 ## Configuration
 
@@ -81,6 +109,19 @@ npx tsc --noEmit && npm run build
 python scripts/load_test.py --base http://127.0.0.1:8000 --users 100 --turns 3
 ```
 
+The same checks run on every push ([.github/workflows/ci.yml](.github/workflows/ci.yml)): lint, the tests on
+SQLite and on PostgreSQL, the retrieval check, and the frontend type-check and build.
+
+## Evaluation
+
+```bash
+cd backend
+uv run python ../eval/retrieval.py                 # needs no key
+uv run python ../eval/run.py --label hybrid        # 61 graded questions through the real pipeline
+```
+
+What is measured, the question set and the results so far are in [eval/README.md](eval/README.md).
+
 ## Repository layout
 
 ```
@@ -93,6 +134,8 @@ backend/app/api/      HTTP API: auth, chat (plain and streamed), admin analytics
 backend/tests/        tests
 frontend/src/         chat interface and dashboard (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
+eval/                 question set, graders, retrieval check, made-up resumes
 docs/                 architecture, diagram and its source
 scripts/              load test
+Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```

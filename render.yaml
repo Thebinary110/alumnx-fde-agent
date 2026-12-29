@@ -1,0 +1,36 @@
+# Blueprint for Render (render.com): one web service built from the Dockerfile, and one PostgreSQL database.
+# Keys marked "sync: false" are typed into the Render dashboard at first deploy. They are never in this file.
+
+services:
+  - type: web
+    name: alumnx-assistant
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: alumnx-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALUMNX_MCP_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: DAILY_COST_CAP_USD
+        value: "2.0"
+
+databases:
+  - name: alumnx-db
+    plan: free

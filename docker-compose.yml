@@ -1,0 +1,41 @@
+# The whole application with PostgreSQL, the way it runs in production:
+#
+#   cp .env.example .env      # optional: GEMINI_API_KEY, ALUMNX_MCP_URL, ADMIN_EMAIL / ADMIN_PASSWORD
+#   docker compose up --build
+#   open http://localhost:8000
+#
+# Without a Gemini key the app starts with a stand-in model so the interface can still be tried.
+
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development          # plain http on localhost; a real deployment sets production
+      DATABASE_URL: postgresql://alumnx:${POSTGRES_PASSWORD:-local-only}@db:5432/alumnx
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: alumnx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: alumnx
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alumnx -d alumnx"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  pgdata:

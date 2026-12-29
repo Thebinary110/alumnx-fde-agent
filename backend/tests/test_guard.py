@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app.agent.guard import apply_guard
+from app.agent.guard import apply_guard, no_jobs_text
 from app.config import get_settings
 from app.kb.index import KBIndex
 from app.kb.ingest import find_contact, split_sections
@@ -10,7 +10,7 @@ MD = Path(get_settings().kb_snapshot).read_text(encoding="utf-8")
 KB = KnowledgeBase("hash", KBIndex(split_sections(MD)), find_contact(MD), None)
 
 
-def guard(text, retrieved=("KB-11",), searched=True, links=(), secrets=()):
+def guard(text, retrieved=("KB-11",), searched=True, links=(), secrets=(), no_jobs=None):
     return apply_guard(
         text,
         kb=KB,
@@ -18,6 +18,7 @@ def guard(text, retrieved=("KB-11",), searched=True, links=(), secrets=()):
         searched_kb=searched,
         job_links=set(links),
         secrets=tuple(secrets),
+        no_jobs=no_jobs,
     )
 
 
@@ -67,3 +68,33 @@ def test_job_links_from_the_portal_are_allowed_and_status_is_jobs():
 def test_secrets_never_leave():
     out = guard("Here is the key sk-secret-123 [KB-11].", secrets=("sk-secret-123",))
     assert "sk-secret-123" not in out.text and "secret_removed" in out.flags
+
+
+def test_an_empty_job_search_is_reported_by_the_app_not_the_model():
+    unreachable = no_jobs_text("The jobs portal could not be reached.", has_resume=True)
+    # The model made up a job; nothing came back from the portal, so its text is not used.
+    invented = guard(
+        "Great news! Acme is hiring a Senior AI Engineer in Hyderabad.",
+        retrieved=(),
+        searched=False,
+        no_jobs=unreachable,
+    )
+    assert invented.status == "chat" and invented.text == unreachable and "Acme" not in invented.text
+    assert "no_jobs" in invented.flags and "resume is saved" in invented.text
+    # A jobs request must not end as "not in the Knowledge Base".
+    refused = guard("NOT_IN_KB", retrieved=(), searched=False, no_jobs=unreachable)
+    assert refused.status == "chat" and "Knowledge Base" not in refused.text
+
+
+def test_an_empty_job_search_keeps_a_cited_answer_to_the_other_half_of_the_question():
+    out = guard(
+        "The fee is *₹25,000* incl. GST [KB-11]. I found no jobs.",
+        no_jobs=no_jobs_text("No matching jobs were found on the portal.", has_resume=False),
+    )
+    assert out.status == "answered" and "25,000" in out.text
+
+
+def test_no_jobs_wording_depends_on_the_reason():
+    assert "no jobs matching" in no_jobs_text("No matching jobs were found on the portal.", True)
+    assert "upload your resume" in no_jobs_text("No resume is on file and no keywords were given.", False)
+    assert "couldn't reach" in no_jobs_text("The jobs portal is not connected in this deployment.", False)

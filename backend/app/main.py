@@ -69,9 +69,63 @@ async def lifespan(app: FastAPI):
     await drain_background()
 
 
-app = FastAPI(
-    title="Alumnx AI Labs assistant", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json"
+# Everything the page needs comes from this origin, so the policy can forbid the rest. If a reply or a job
+# posting ever carried markup, the browser would still refuse to run it or to send data elsewhere.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+    "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 )
+
+
+class SecurityHeaders:
+    """Adds browser protections to every response. Plain ASGI, so streamed replies pass through untouched."""
+
+    def __init__(self, inner, production: bool) -> None:
+        self.inner = inner
+        self.common = [
+            (b"x-content-type-options", b"nosniff"),
+            (b"x-frame-options", b"DENY"),
+            (b"referrer-policy", b"no-referrer"),
+            (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+            (b"content-security-policy", CONTENT_SECURITY_POLICY.encode()),
+        ]
+        if production:
+            self.common.append((b"strict-transport-security", b"max-age=31536000; includeSubDomains"))
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.inner(scope, receive, send)
+        path = scope.get("path", "")
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                present = {name.lower() for name, _ in headers}
+                headers += [h for h in self.common if h[0] not in present]
+                if b"cache-control" not in present:
+                    if path.startswith("/api/"):
+                        cache = b"no-store"  # personal data: never kept by a browser or a proxy
+                    elif path.startswith("/assets/"):
+                        cache = b"public, max-age=31536000, immutable"  # file names carry a content hash
+                    else:
+                        cache = b"no-cache"
+                    headers.append((b"cache-control", cache))
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.inner(scope, receive, send_with_headers)
+
+
+_production = get_settings().app_env == "production"
+app = FastAPI(
+    title="Alumnx AI Labs assistant",
+    lifespan=lifespan,
+    # The interactive API pages load scripts from a CDN and describe every endpoint; development only.
+    docs_url=None if _production else "/api/docs",
+    redoc_url=None,
+    openapi_url=None if _production else "/api/openapi.json",
+)
+app.add_middleware(SecurityHeaders, production=_production)
 if get_settings().cors_origins:
     app.add_middleware(
         CORSMiddleware,
