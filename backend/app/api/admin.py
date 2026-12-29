@@ -191,6 +191,9 @@ async def overview(days: int = Query(30, ge=1, le=365), session: AsyncSession = 
             "light": settings.light_model,
             "embedding": settings.embedding_model,
             "kb_mode": settings.kb_mode,
+            # True when no model key is configured: replies, token counts and costs are then placeholders.
+            "stand_in": settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value(),
+            "jobs_portal": bool(settings.alumnx_mcp_url and settings.alumnx_mcp_url.get_secret_value()),
         },
     }
 

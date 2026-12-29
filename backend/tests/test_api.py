@@ -242,6 +242,8 @@ async def test_dashboard_is_admin_only_and_separates_human_from_ai(client, llm):
     assert data["totals"]["cost_usd"] > 0 and data["usage"]["by_stage"]
     assert any(c["category"] for c in data["categories"])
     assert data["unanswered"], "refused questions from earlier tests should be listed"
+    # With no model key the page must say that its numbers come from the stand-in, not from real usage.
+    assert data["models"]["stand_in"] is True
 
     table = (await client.get("/api/admin/conversations")).json()
     row = next(r for r in table if r["id"] == chat_id)

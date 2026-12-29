@@ -422,3 +422,6 @@ h1, h2, h3, h4, p { margin: 0; }
   .feedback button { padding: 7px 11px; }
   .filters button { padding: 9px 14px; }
 }
+
+.dash-warning { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13.5px; line-height: 1.45; }
+.dash-warning strong { font-weight: 650; }

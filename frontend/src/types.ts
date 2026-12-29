@@ -138,7 +138,7 @@ export interface Overview {
   usage: Usage;
   daily: { date: string; input_tokens: number; output_tokens: number; cost_usd: number; calls: number }[];
   unanswered: { question: string; conversation_id: string; asked_at: string; category: string | null }[];
-  models: { chat: string; light: string; embedding: string; kb_mode: string };
+  models: { chat: string; light: string; embedding: string; kb_mode: string; stand_in: boolean; jobs_portal: boolean };
 }
 
 export interface AdminConversation {

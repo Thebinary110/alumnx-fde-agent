@@ -316,6 +316,13 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
         <span className="muted">Everything below covers this period. Days are counted in UTC.</span>
       </div>
 
+      {data.models.stand_in && (
+        <p className="dash-warning" role="status">
+          <strong>Stand-in model.</strong> No Gemini API key is configured, so replies come from a scripted stand-in.
+          Token counts and costs on this page are placeholders, not real usage.
+        </p>
+      )}
+
       <div className={loading ? "dash-body loading" : "dash-body"}>
       <section className="tiles">
         <Tile label="Conversations" value={String(t.conversations)} sub={`from ${t.users} learner${t.users === 1 ? "" : "s"}`} />
@@ -428,9 +435,10 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
 
         <Card wide title="Setup" note="What this deployment is running.">
           <dl className="setup">
-            <div><dt>Chat model</dt><dd>{data.models.chat}</dd></div>
+            <div><dt>Chat model</dt><dd>{data.models.stand_in ? "Stand-in (no key configured)" : data.models.chat}</dd></div>
             <div><dt>Analyst model</dt><dd>{data.models.light}</dd></div>
             <div><dt>Embedding model</dt><dd>{data.models.embedding}</dd></div>
+            <div><dt>Jobs portal</dt><dd>{data.models.jobs_portal ? "Connected over MCP" : "Not connected"}</dd></div>
             <div><dt>Knowledge Base mode</dt><dd>{data.models.kb_mode === "full" ? "Whole document in the prompt" : "Search per question"}</dd></div>
             <div><dt>Knowledge Base</dt><dd>{kb ? `${kb.sections} sections, version ${kb.content_hash.slice(0, 8)}` : "–"}</dd></div>
             <div><dt>Last synced</dt><dd>{kb?.synced_at ? `${dayLabel(kb.synced_at)} ${clock(kb.synced_at)}` : "–"}</dd></div>
