@@ -102,8 +102,8 @@ def draw() -> Sheet:
     s.path([(xa + 4, 201), (xa + 30, 201), (xa + 30, 214), (xa + 6, 214)], sw=1.2)
     q.n += 1
     s.badge(xa + 30, 207.5, q.n, r=7.6)
-    s.label(xa + 44, 204, "current_user()   check_limits()   _clean_text()", size=MONO, mono=True, fill=INK, anchor="start", pad=3)
-    s.label(xa + 44, 219, "refused requests end here with 401, 413, 422 or 429", size=9.8, fill=RED, anchor="start", pad=3)
+    s.label(xa + 44, 204, "current_user()   _clean_text()   check_limits()", size=MONO, mono=True, fill=INK, anchor="start", pad=3)
+    s.label(xa + 44, 219, "refused requests end here with 401, 404, 413, 422 or 429", size=9.8, fill=RED, anchor="start", pad=3)
     q.msg(236, "api", "browser", "200  text/event-stream", kind="ret")
     q.msg(262, "api", "turn", "create_task(run())", kind="async")
     q.msg(288, "turn", "db", "INSERT messages (role = user)    SELECT last 10, summary, notes, resume profile    COMMIT")

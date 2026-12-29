@@ -330,9 +330,9 @@
 <text x="313.0" y="848.5" font-size="9.58" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">both of the above</text>
 <text x="569.0" y="848.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">conversations that have both: how many carry the same value</text>
 <line x1="44.0" y1="854.0" x2="1070.0" y2="854.0" stroke="#c3c7cd" stroke-width="0.8"/>
-<text x="51.0" y="866.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">Tokens and cost by day, stage, model</text>
+<text x="51.0" y="866.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">Tokens and cost by day and by stage</text>
 <text x="313.0" y="866.5" font-size="9.58" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">model_calls</text>
-<text x="569.0" y="866.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">sums grouped by created_at day, stage and model</text>
+<text x="569.0" y="866.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">sums grouped by created_at day and by stage; each stage lists the models it used</text>
 <line x1="44.0" y1="872.0" x2="1070.0" y2="872.0" stroke="#c3c7cd" stroke-width="0.8"/>
 <text x="51.0" y="884.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">Cost per conversation</text>
 <text x="313.0" y="884.5" font-size="9.58" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">model_calls.cost_usd</text>
@@ -501,7 +501,7 @@
 <text x="860.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Agent design set · AAL-DS-05</text>
 <line x1="1150.0" y1="1122.0" x2="1150.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1160.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DRAWN FROM</text>
-<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit dd4cc38</text>
+<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 39bd962</text>
 <line x1="1340.0" y1="1122.0" x2="1340.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1350.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DATE</text>
 <text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">29 Dec 2026</text>

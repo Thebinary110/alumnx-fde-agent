@@ -167,7 +167,7 @@ def draw() -> Sheet:
         ("+Satisfaction, human provided", "feedback.rating", "the latest rating in each conversation"),
         ("+Satisfaction, AI evaluated", "conversations.ai_sentiment", "counted only where the conversation has no human rating"),
         ("Agreement of the two", "both of the above", "conversations that have both: how many carry the same value"),
-        ("Tokens and cost by day, stage, model", "model_calls", "sums grouped by created_at day, stage and model"),
+        ("Tokens and cost by day and by stage", "model_calls", "sums grouped by created_at day and by stage; each stage lists the models it used"),
         ("Cost per conversation", "model_calls.cost_usd", "total ÷ conversations that have at least one call"),
         ("Knowledge gaps", "messages.status = not_in_kb", "the question before each refusal, the 25 most recent"),
         ("Budget used today", "model_calls.cost_usd", "sum since 00:00 UTC, against DAILY_COST_CAP_USD"),
