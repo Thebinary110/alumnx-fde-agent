@@ -351,3 +351,25 @@ async def test_streamed_resume_error_arrives_as_an_error_event(client, llm):
     events = read_events(response.text)
     assert events[-1][0] == "error" and events[-1][1]["status"] == 422
     assert [name for name, _ in events if name == "done"] == []
+
+
+async def test_no_database_connection_is_held_while_the_model_works(client, llm):
+    """A turn waits seconds on the model; holding a connection meanwhile would cap concurrency at the pool size."""
+    from app.chat import drain_background
+    from app.db import engine
+
+    await new_user(client)
+    chat = await new_chat(client)
+    await drain_background()
+    held: list[int] = []
+
+    def step(turns):
+        held.append(engine.pool.checkedout())
+        return result(text="Hello! How can I help?")
+
+    llm.script = [step]
+    await say(client, chat, "hi")
+    llm.script = [step]
+    streamed = await client.post(f"/api/conversations/{chat}/messages/stream", json={"text": "hi again"})
+    assert streamed.status_code == 200 and "event: done" in streamed.text
+    assert held == [0, 0]

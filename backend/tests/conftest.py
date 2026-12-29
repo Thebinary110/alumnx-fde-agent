@@ -9,7 +9,8 @@ from pathlib import Path
 _tmp = Path(tempfile.mkdtemp(prefix="alumnx-test-"))
 os.environ.update(
     APP_ENV="test",
-    DATABASE_URL=f"sqlite+aiosqlite:///{_tmp / 'test.db'}",
+    # Set TEST_DATABASE_URL to run the same tests against PostgreSQL (an empty, throwaway database).
+    DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite+aiosqlite:///{_tmp / 'test.db'}",
     GEMINI_API_KEY="",
     ALUMNX_MCP_URL="",
     ANALYST_MODE="inline",

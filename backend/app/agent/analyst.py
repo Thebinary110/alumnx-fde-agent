@@ -96,6 +96,7 @@ async def analyse(conversation_id: str, user_message_id: str, assistant_message_
         transcript = "\n".join(
             f"{'Learner' if m.role == 'user' else 'Assistant'}: {render(m)[:500]}" for m in reversed(rows)
         )
+        await session.commit()  # nothing to save yet; this returns the connection while the model works
         try:
             result = await llm.generate(
                 model=settings.light_model,

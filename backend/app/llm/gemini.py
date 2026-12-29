@@ -14,6 +14,8 @@ from app.llm.base import LLMError, LLMResult, ToolCall, ToolSpec, Turn
 from app.llm.pricing import Usage
 
 _RETRYABLE = {429, 500, 502, 503, 504}
+# The model produced nothing usable (a known, occasional failure of tool calling); asking again usually works.
+_EMPTY_FINISH = {"MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "MALFORMED_RESPONSE"}
 
 
 def _usage(meta: Any) -> Usage:
@@ -91,31 +93,39 @@ class GeminiLLM:
         if json_schema is not None:
             config.response_mime_type = "application/json"
             config.response_json_schema = json_schema
-        budget = self._settings.thinking_budget
-        if budget is not None and model == self._settings.chat_model:
-            config.thinking_config = types.ThinkingConfig(thinking_budget=budget)
+        level = self._settings.thinking_level.strip()
+        if level and model == self._settings.chat_model:
+            config.thinking_config = types.ThinkingConfig(thinking_level=level.upper())
 
         started = time.perf_counter()
-        response = await self._with_retry(
-            lambda: self._client.aio.models.generate_content(
-                model=model, contents=_contents(turns), config=config
+        usage = Usage()
+        for attempt in range(2):
+            response = await self._with_retry(
+                lambda: self._client.aio.models.generate_content(
+                    model=model, contents=_contents(turns), config=config
+                )
             )
-        )
+            usage += _usage(
+                response.usage_metadata
+            )  # a discarded attempt is still billed, so it is still counted
+            candidate = response.candidates[0] if response.candidates else None
+            parts = (candidate.content.parts if candidate and candidate.content else None) or []
+            text = "".join(p.text for p in parts if p.text and not p.thought)
+            calls = [
+                ToolCall(
+                    name=p.function_call.name, args=dict(p.function_call.args or {}), id=p.function_call.id
+                )
+                for p in parts
+                if p.function_call
+            ]
+            finish = str(candidate.finish_reason.name) if candidate and candidate.finish_reason else None
+            if text.strip() or calls or finish not in _EMPTY_FINISH or attempt == 1:
+                break
         latency_ms = int((time.perf_counter() - started) * 1000)
-
-        candidate = response.candidates[0] if response.candidates else None
-        parts = (candidate.content.parts if candidate and candidate.content else None) or []
-        text = "".join(p.text for p in parts if p.text and not p.thought)
-        calls = [
-            ToolCall(name=p.function_call.name, args=dict(p.function_call.args or {}), id=p.function_call.id)
-            for p in parts
-            if p.function_call
-        ]
-        finish = str(candidate.finish_reason.name) if candidate and candidate.finish_reason else None
         return LLMResult(
             text=text.strip(),
             tool_calls=calls,
-            usage=_usage(response.usage_metadata),
+            usage=usage,
             model=model,
             latency_ms=latency_ms,
             raw=candidate.content if candidate else None,

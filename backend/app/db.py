@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -30,7 +31,35 @@ def _normalise(url: str) -> str:
     return url
 
 
-engine = create_async_engine(_normalise(get_settings().database_url), pool_pre_ping=True)
+def _engine_options(url: str) -> dict:
+    options: dict = {"pool_pre_ping": True}
+    if url.startswith("postgresql"):
+        settings = get_settings()
+        # Connections are held only for short reads and writes, never across a model call, so a small pool
+        # serves many concurrent turns. Keep (pool + overflow) x app instances under the database's limit.
+        options.update(
+            pool_size=settings.db_pool_size, max_overflow=settings.db_max_overflow, pool_recycle=1800
+        )
+    return options
+
+
+_url = _normalise(get_settings().database_url)
+engine = create_async_engine(_url, **_engine_options(_url))
+
+if _url.startswith("sqlite"):
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _sqlite_pragmas(connection, _record) -> None:
+        """SQLite allows one writer at a time. These settings make concurrent requests wait their turn
+        instead of failing with "database is locked", and switch on the foreign-key rules PostgreSQL enforces."""
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.execute("PRAGMA busy_timeout=20000")
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 

@@ -78,6 +78,7 @@ async def refresh_summary(
     transcript = "\n".join(
         f"{'Learner' if m.role == 'user' else 'Assistant'}: {render(m)[:600]}" for m in overflow
     )
+    await session.commit()  # returns the connection while the model works
     result = await llm.generate(
         model=settings.light_model,
         system=SUMMARY_SYSTEM,

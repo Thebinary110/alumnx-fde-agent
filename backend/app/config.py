@@ -19,15 +19,20 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "production", "test"] = "development"
     database_url: str = "sqlite+aiosqlite:///./alumnx.db"
+    db_pool_size: int = 5  # PostgreSQL only
+    db_max_overflow: int = 10
     secret_key: SecretStr = SecretStr(DEV_SECRET)
     session_hours: int = 24 * 7
 
     # Models. Names and prices are configuration so that a change needs no code edit.
     gemini_api_key: SecretStr | None = None
-    chat_model: str = "gemini-2.5-flash"
-    light_model: str = "gemini-2.5-flash-lite"
+    # Model names checked against the provider's model and deprecation pages on 29 Dec 2026.
+    chat_model: str = "gemini-3.5-flash-lite"  # compared with gemini-3.8-flash by the evaluation
+    light_model: str = "gemini-3.1-flash-lite"  # labels and summaries; shuts down 7 May 2027
     embedding_model: str = "gemini-embedding-001"
-    thinking_budget: int | None = 0  # tokens the chat model may spend thinking; None leaves the model default
+    # minimal | low | medium | high for the chat model; empty leaves the model's own default
+    # (minimal on gemini-3.5-flash-lite, medium on gemini-3.8-flash, which does not accept minimal).
+    thinking_level: str = ""
     pricing_json: str | None = None  # optional override, see app/llm/pricing.py
 
     # Knowledge Base

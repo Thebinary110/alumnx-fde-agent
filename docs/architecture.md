@@ -71,13 +71,33 @@ sequenceDiagram
 
 | Service | Used for |
 |---|---|
-| Gemini API, chat model | agent loop, resume profile extraction, job re-ranking, conversation analyst |
+| Gemini API, chat model | agent loop, resume profile extraction, job re-ranking |
+| Gemini API, light model | conversation analyst (topic, sentiment), rolling summary |
 | Gemini API, embedding model | Knowledge Base search |
 | Alumnx Jobs MCP server | job search (`search_jobs_by_keyword`, `search_jobs_by_resume`) |
 | Google Docs export | Knowledge Base sync (Markdown export, versioned by content hash) |
 | PostgreSQL | everything that must survive a restart |
 
-Model names and prices per million tokens live in configuration, not in code, so a price change is a one-line edit.
+Models and prices, checked against Google's model, deprecation and pricing pages on 29 Dec 2026 (US dollars per
+million tokens, paid tier):
+
+| Role | Default | Input | Cached input | Output | Note |
+|---|---|---|---|---|---|
+| Chat | `gemini-3.5-flash-lite` | 0.30 | 0.03 | 2.50 | thinks minimally by default |
+| Chat, alternative | `gemini-3.8-flash` | 0.75 | 0.075 | 3.75 | doubles to 1.50 / 0.15 / 7.50 on 1 Jan 2027 |
+| Light | `gemini-3.1-flash-lite` | 0.25 | 0.025 | 1.50 | shuts down 7 May 2027; replacement is 3.5 Flash-Lite |
+| Embedding | `gemini-embedding-001` | 0.15 | | | text only, supported until May 2028 |
+
+Two things in that table shaped the code:
+
+- **Model names go stale.** `gemini-2.5-flash`, a common default in tutorials, was retired in December 2026 and
+  now silently routes to a different model at different rates. Model names are configuration, and the
+  dashboard shows which models a deployment is really using.
+- **Prices change on a date.** The ledger prices each call by the day it was made, so a price change does not
+  rewrite history and the January numbers will be right without a deploy on New Year's Eve. Prices can also be
+  overridden from an environment variable.
+
+Whether the cheaper chat model is good enough is a question for the evaluation, not for a guess.
 
 ## Decisions and their trade-offs
 
@@ -91,9 +111,53 @@ Model names and prices per million tokens live in configuration, not in code, so
   simpler without a layer in between.
 - **One agent, not several.** The three jobs share one conversation and one memory. Separate agents would add
   hand-offs and cost without adding capability.
-- **A typing indicator, not token streaming.** WhatsApp shows "typing…" and then the whole message. Sending the
-  whole message also lets the answer guard run before the user sees anything.
+- **Live steps, not token streaming.** WhatsApp shows "typing…" and then the whole message. This app streams what
+  the agent is doing ("Searching the Knowledge Base", "Ranking 12 jobs against your resume") over server-sent
+  events, and sends the reply whole. Streaming the model's words would show text the answer guard has not
+  checked yet, and a retracted sentence is worse than a two-second wait.
+- **A turn outlives its connection.** The streamed turn runs in its own task. If the browser closes mid-turn the
+  reply is still stored and is there on reload.
 - **PostgreSQL in production, SQLite for local development**, through the same SQLAlchemy models.
+
+## From one cohort to many customers
+
+The design choice that matters most for scale is small: **a turn never holds a database connection while it
+waits for the model.** A turn is two short transactions (store the message, store the reply and its ledger rows)
+with seconds of model time in between. An earlier version of this code kept one transaction open for the whole
+turn, which caps a server at one concurrent turn per pooled connection, 15 with default settings. A test now
+fails if a connection is checked out during a model call.
+
+Measured with `scripts/load_test.py` on one process limited to three CPU cores, with the model replaced by a
+stand-in that takes a fixed 0.9 s per call (so 1.8 s per turn is the floor; everything above it is this
+application's overhead):
+
+| Database | Simultaneous users | Turns | Failed | Median turn | 95th percentile |
+|---|---|---|---|---|---|
+| SQLite, before the fix | 100 | 300 | 12 | 3.03 s | 4.38 s |
+| SQLite, after | 100 | 300 | 0 | 2.38 s | 2.55 s |
+| PostgreSQL 16 | 100 | 300 | 0 | 2.06 s | 2.49 s |
+| PostgreSQL 16 | 300 | 900 | 0 | 2.57 s | 3.64 s |
+
+At 300 simultaneous users the process used 142 MB and six database connections. This says nothing about the
+model provider's rate limits or real latency; those are the first ceiling a real deployment will meet.
+
+What is deliberately simple today, and what replaces it when the numbers call for it:
+
+| Today | Holds until | Then |
+|---|---|---|
+| One app process | one process is CPU-bound; the measurement above reached 300 turns in flight with no failures | more instances behind a load balancer; the app keeps no session state in memory |
+| Per-conversation lock in memory | a second instance exists | nothing to add for correctness: a unique (conversation, sequence) rule in the database already catches two servers writing at once, and the writer retries with the next number |
+| Rate limits and daily budget in memory | a second instance exists | shared counters in Redis or PostgreSQL |
+| Analyst runs as a background task in the app | restarts lose in-flight labels, or cost matters | a job queue, and Gemini's batch mode at half price, since analytics can wait minutes |
+| Dashboard aggregates raw rows on each load | roughly a million ledger rows | daily roll-up table; monthly partitions for the ledger |
+| Knowledge Base index in memory, 45 sections | thousands of sections, or several Knowledge Bases | `pgvector` with the same hybrid ranking; PostgreSQL full-text search for the keyword half |
+| One customer | a second customer | a tenant id on every table, one Knowledge Base and one tool allowlist per tenant |
+| Web chat | the customer wants real WhatsApp | a WhatsApp Business webhook as a second front door; the turn pipeline does not know which channel called it |
+| One model provider | an outage or a better price elsewhere | a second adapter behind the same four-method interface the stand-in model already implements |
+
+Two cost levers are designed for but not built: caching answers to stand-alone questions that many learners
+ask word for word (keyed by question and Knowledge Base version), and routing easy questions to the cheaper
+model. Both need the evaluation set first, to prove they do not cost accuracy.
 
 ## Security
 

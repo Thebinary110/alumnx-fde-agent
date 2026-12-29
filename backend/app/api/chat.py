@@ -178,6 +178,9 @@ async def _resume_turn(
 ) -> dict[str, Any]:
     """Analyses an uploaded resume, stores only the derived profile, then runs the job-matching turn."""
     ledger = Ledger(user_id=user.id, conversation_id=conversation.id)
+    await (
+        session.commit()
+    )  # ends the read transaction, so no connection is held while the model reads the resume
     await progress.report("resume", "Reading your resume")
     try:
         text = extract_text(filename, data)
@@ -292,7 +295,9 @@ async def send_message_stream(
     text = _clean_text(body)
     await _own_conversation(session, user, conversation_id)
     await check_limits(session, user.id)
-    return _stream(user.id, conversation_id, lambda s, u, c: _text_turn(s, u, c, text))
+    user_id = user.id
+    await session.close()  # the turn runs in its own session; do not keep this one open for the whole stream
+    return _stream(user_id, conversation_id, lambda s, u, c: _text_turn(s, u, c, text))
 
 
 @router.post("/conversations/{conversation_id}/resume")
@@ -317,10 +322,11 @@ async def upload_resume_stream(
 ):
     await _own_conversation(session, user, conversation_id)
     await check_limits(session, user.id)
-    filename, data = await _read_upload(
-        file
-    )  # read before the response starts; the upload closes with the request
-    return _stream(user.id, conversation_id, lambda s, u, c: _resume_turn(s, u, c, filename, data))
+    # Read the file before the response starts: the upload is closed when the request handler returns.
+    filename, data = await _read_upload(file)
+    user_id = user.id
+    await session.close()
+    return _stream(user_id, conversation_id, lambda s, u, c: _resume_turn(s, u, c, filename, data))
 
 
 @router.get("/resume")

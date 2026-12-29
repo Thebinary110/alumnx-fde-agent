@@ -8,6 +8,7 @@ from collections import defaultdict
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import analyst
@@ -96,6 +97,11 @@ async def run_turn(
             summary=conversation.summary,
             history=history,
         )
+        # Store the user's message and hand the database connection back before the slow part. Model and
+        # portal calls take seconds; a turn that kept its connection while waiting would cap a server at
+        # one concurrent turn per pooled connection.
+        await session.commit()
+
         status, content, reply_meta = "error", ERROR_TEXT, {}
         try:
             result = await run_agent(context)
@@ -114,18 +120,27 @@ async def run_turn(
             log.exception("agent crashed")
 
         reply_meta["usage"] = ledger.summary()
-        assistant_message = Message(
-            conversation_id=conversation.id,
-            seq=user_message.seq + 1,
-            role="assistant",
-            kind="jobs" if reply_meta.get("jobs") else "text",
-            content=content,
-            meta=reply_meta,
-            status=status,
-        )
-        session.add(assistant_message)
-        conversation.updated_at = now()
-        await session.flush()
+        for attempt in range(3):
+            assistant_message = Message(
+                conversation_id=conversation.id,
+                seq=await _next_seq(session, conversation.id),
+                role="assistant",
+                kind="jobs" if reply_meta.get("jobs") else "text",
+                content=content,
+                meta=reply_meta,
+                status=status,
+            )
+            session.add(assistant_message)
+            conversation.updated_at = now()
+            try:
+                await session.flush()
+                break
+            except IntegrityError:
+                # Another server stored a message in this conversation at the same moment (the lock above
+                # only covers this process). The unique (conversation, seq) rule caught it; take the next seq.
+                await session.rollback()
+                if attempt == 2:
+                    raise
         await ledger.flush(session, message_id=assistant_message.id)
         await session.commit()
 
