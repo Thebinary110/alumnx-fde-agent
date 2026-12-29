@@ -12,7 +12,17 @@ A WhatsApp-style web chat for Alumnx AI Labs with one AI agent behind it. The ag
 
 Built for the Alumnx AI FDE Talent Hunt.
 
-![Agent architecture](docs/architecture.png)
+![System architecture](docs/design/01-hld-system-architecture.png)
+
+The full design set is five sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
+
+| Sheet | What it shows |
+|---|---|
+| [1. System architecture](docs/design/01-hld-system-architecture.png) | High-level design: users, the parts inside the one container, the three outside services, the database |
+| [2. Backend modules and HTTP API](docs/design/02-lld-modules-and-api.png) | Low-level design: every module by layer, an import matrix computed from the code, the 23 endpoints, the tool and event contracts |
+| [3. Sequence of one chat turn](docs/design/03-sequence-chat-turn.png) | A Knowledge Base question, message by message, from the browser to the stored and checked reply |
+| [4. Resume upload to matched jobs](docs/design/04-flow-resume-to-jobs.png) | Flowchart: the checks that can stop an upload, and how the job cards are chosen |
+| [5. Data model and cost ledger](docs/design/05-lld-data-model-and-ledger.png) | Low-level design: the eight tables, the cost formula, where each dashboard number comes from |
 
 ## Status
 
@@ -148,7 +158,7 @@ backend/tests/        tests
 frontend/src/         chat interface and dashboard (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
 eval/                 question set, graders, retrieval check, made-up resumes
-docs/                 architecture, diagram and its source
+docs/                 architecture notes; design/ holds the five design sheets, diagrams/ their source
 scripts/              load test, preflight for Gemini and the jobs portal
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```

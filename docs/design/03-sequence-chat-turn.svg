@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1680 1188" width="1680" height="1188" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" style="white-space:pre">
+<title>Sequence of one chat turn</title>
+<defs><marker id="tri-ink" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#15181c"/></marker><marker id="open-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#15181c" stroke-width="1.5"/></marker><marker id="tri-ink-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#15181c"/></marker><marker id="tri-sub" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#474c54"/></marker><marker id="open-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#474c54" stroke-width="1.5"/></marker><marker id="tri-sub-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#474c54"/></marker><marker id="tri-teal" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#0b6b5a"/></marker><marker id="open-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#0b6b5a" stroke-width="1.5"/></marker><marker id="tri-teal-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#0b6b5a"/></marker><marker id="tri-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#a1382a"/></marker><marker id="open-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#a1382a" stroke-width="1.5"/></marker><marker id="tri-red-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#a1382a"/></marker><marker id="tri-faint" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#7f858e"/></marker><marker id="open-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#7f858e" stroke-width="1.5"/></marker><marker id="tri-faint-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#7f858e"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a1382a" stroke-width="0.7" opacity="0.38"/></pattern></defs>
+<rect width="1680" height="1188" fill="#ffffff"/>
+<rect x="20" y="20" width="1640" height="1148" fill="none" stroke="#15181c" stroke-width="1.4"/>
+<line x1="96.0" y1="154.0" x2="96.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="380.0" y1="154.0" x2="380.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="530.0" y1="154.0" x2="530.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="700.0" y1="154.0" x2="700.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="920.0" y1="154.0" x2="920.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="1062.0" y1="154.0" x2="1062.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="1186.0" y1="154.0" x2="1186.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="1300.0" y1="154.0" x2="1300.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<line x1="1424.0" y1="909.0" x2="1424.0" y2="982.0" stroke="#7f858e" stroke-width="0.9" stroke-dasharray="4 4"/>
+<rect x="58.0" y="326.0" width="1052.0" height="312.0" rx="3" fill="none" stroke="#474c54" stroke-width="1.0"/>
+<path d="M 58 326 L 101.221 326 L 101.221 339 L 93.221 347 L 58 347 Z" fill="#ffffff" stroke="#474c54" stroke-width="1.0"/>
+<text x="67.0" y="341.0" font-size="11.00" fill="#474c54" font-weight="700" text-anchor="start">loop</text>
+<text x="106.0" y="341.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start" font-style="italic">[ at most 4 model steps, until the model writes text ]</text>
+<rect x="642.0" y="678.0" width="596.0" height="92.0" rx="3" fill="none" stroke="#474c54" stroke-width="1.0"/>
+<path d="M 642 678 L 674.837 678 L 674.837 691 L 666.837 699 L 642 699 Z" fill="#ffffff" stroke="#474c54" stroke-width="1.0"/>
+<text x="651.0" y="693.0" font-size="11.00" fill="#474c54" font-weight="700" text-anchor="start">alt</text>
+<text x="716.0" y="693.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start" font-style="italic">[ a cited section was retrieved in this turn ]</text>
+<line x1="642.0" y1="722.0" x2="1238.0" y2="722.0" stroke="#474c54" stroke-width="0.9" stroke-dasharray="6 4"/>
+<text x="716.0" y="736.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start" font-style="italic">[ NOT_IN_KB, or no valid citation after a search ]</text>
+<rect x="546.0" y="853.0" width="1090.0" height="125.0" rx="3" fill="none" stroke="#474c54" stroke-width="1.0"/>
+<path d="M 546 853 L 754.892 853 L 754.892 866 L 746.892 874 L 546 874 Z" fill="#ffffff" stroke="#474c54" stroke-width="1.0"/>
+<text x="555.0" y="868.0" font-size="11.00" fill="#474c54" font-weight="700" text-anchor="start">after the reply, in a background task</text>
+<rect x="376.0" y="180.0" width="8.0" height="665.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="526.0" y="262.0" width="8.0" height="635.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="696.0" y="314.0" width="8.0" height="480.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="916.0" y="384.0" width="8.0" height="24.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="916.0" y="460.0" width="8.0" height="24.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="916.0" y="600.0" width="8.0" height="24.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="916.0" y="925.0" width="8.0" height="14.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="1058.0" y="510.0" width="8.0" height="38.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="1182.0" y="666.0" width="8.0" height="90.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="1296.0" y="288.0" width="8.0" height="14.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="1296.0" y="815.0" width="8.0" height="14.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="1296.0" y="952.0" width="8.0" height="14.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<rect x="1420.0" y="909.0" width="8.0" height="63.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<path d="M 101.0 180.0 L 375.0 180.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="111" cy="180" r="7.6" fill="#0b6b5a"/>
+<text x="111.0" y="183.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<rect x="121.0" y="164.2" width="247.4" height="13.9" fill="#ffffff"/>
+<text x="124.0" y="174.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">POST /api/conversations/{id}/messages/stream</text>
+<rect x="121.0" y="183.4" width="156.8" height="13.6" fill="#ffffff"/>
+<text x="124.0" y="193.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">session cookie  ·  body {&quot;text&quot;: &quot;…&quot;}</text>
+<path d="M 384.0 201.0 L 405.0 201.0 Q 410.0 201.0 410.0 206.0 L 410.0 209.0 Q 410.0 214.0 405.0 214.0 L 386.0 214.0" fill="none" stroke="#15181c" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="410" cy="207.5" r="7.6" fill="#0b6b5a"/>
+<text x="410.0" y="211.1" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<rect x="421.0" y="194.2" width="263.9" height="13.9" fill="#ffffff"/>
+<text x="424.0" y="204.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">current_user()   check_limits()   _clean_text()</text>
+<rect x="421.0" y="209.2" width="233.7" height="13.9" fill="#ffffff"/>
+<text x="424.0" y="219.0" font-size="9.80" fill="#a1382a" font-weight="400" text-anchor="start">refused requests end here with 401, 413, 422 or 429</text>
+<path d="M 375.0 236.0 L 101.0 236.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="365" cy="236" r="7.6" fill="#0b6b5a"/>
+<text x="365.0" y="239.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<rect x="228.3" y="220.2" width="126.7" height="13.9" fill="#ffffff"/>
+<text x="352.0" y="230.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">200  text/event-stream</text>
+<path d="M 385.0 262.0 L 525.0 262.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
+<circle cx="395" cy="262" r="7.6" fill="#0b6b5a"/>
+<text x="395.0" y="265.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<rect x="405.0" y="246.2" width="104.8" height="13.9" fill="#ffffff"/>
+<text x="408.0" y="256.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">create_task(run())</text>
+<path d="M 535.0 288.0 L 1295.0 288.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="545" cy="288" r="7.6" fill="#0b6b5a"/>
+<text x="545.0" y="291.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<rect x="555.0" y="272.2" width="494.3" height="13.9" fill="#ffffff"/>
+<text x="558.0" y="282.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">INSERT messages (role = user)    SELECT last 10, summary, notes, resume profile    COMMIT</text>
+<path d="M 535.0 314.0 L 695.0 314.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="545" cy="314" r="7.6" fill="#0b6b5a"/>
+<text x="545.0" y="317.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+<rect x="555.0" y="298.2" width="132.2" height="13.9" fill="#ffffff"/>
+<text x="558.0" y="308.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">run_agent(AgentContext)</text>
+<path d="M 695.0 358.0 L 385.0 358.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
+<circle cx="685" cy="358" r="7.6" fill="#0b6b5a"/>
+<text x="685.0" y="361.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">7</text>
+<rect x="520.9" y="342.2" width="154.1" height="13.9" fill="#ffffff"/>
+<text x="672.0" y="352.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">progress.report(&quot;think&quot;, …)</text>
+<path d="M 375.0 358.0 L 101.0 358.0" fill="none" stroke="#0b6b5a" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-teal)"/>
+<rect x="173.0" y="342.2" width="198.0" height="13.9" fill="#ffffff"/>
+<text x="368.0" y="352.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">event: step  &quot;Reading your message&quot;</text>
+<path d="M 705.0 384.0 L 915.0 384.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="715" cy="384" r="7.6" fill="#0b6b5a"/>
+<text x="715.0" y="387.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">8</text>
+<rect x="725.0" y="368.2" width="192.5" height="13.9" fill="#ffffff"/>
+<text x="728.0" y="378.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">generate(chat_model, turns, tools)</text>
+<path d="M 915.0 408.0 L 705.0 408.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="905" cy="408" r="7.6" fill="#0b6b5a"/>
+<text x="905.0" y="411.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">9</text>
+<rect x="707.9" y="392.2" width="187.1" height="13.9" fill="#ffffff"/>
+<text x="892.0" y="402.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tool call search_knowledge_base()</text>
+<rect x="932.0" y="400.0" width="64.6" height="16.0" rx="3" fill="#ffffff" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="938.0" y="411.2" font-size="8.74" fill="#0b6b5a" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:plan</text>
+<path d="M 695.0 434.0 L 385.0 434.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
+<circle cx="685" cy="434" r="7.6" fill="#0b6b5a"/>
+<text x="685.0" y="437.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">10</text>
+<rect x="537.3" y="418.2" width="137.7" height="13.9" fill="#ffffff"/>
+<text x="672.0" y="428.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">progress.report(&quot;kb&quot;, …)</text>
+<path d="M 375.0 434.0 L 101.0 434.0" fill="none" stroke="#0b6b5a" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-teal)"/>
+<rect x="129.1" y="418.2" width="241.9" height="13.9" fill="#ffffff"/>
+<text x="368.0" y="428.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">event: step  &quot;Searching the Knowledge Base&quot;</text>
+<path d="M 705.0 460.0 L 915.0 460.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="715" cy="460" r="7.6" fill="#0b6b5a"/>
+<text x="715.0" y="463.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">11</text>
+<rect x="725.0" y="444.2" width="176.1" height="13.9" fill="#ffffff"/>
+<text x="728.0" y="454.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">embed(embedding_model, queries)</text>
+<path d="M 915.0 484.0 L 705.0 484.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="905" cy="484" r="7.6" fill="#0b6b5a"/>
+<text x="905.0" y="487.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">12</text>
+<rect x="793.6" y="467.6" width="101.4" height="14.8" fill="#ffffff"/>
+<text x="892.0" y="478.0" font-size="10.40" fill="#15181c" font-weight="400" text-anchor="end">one vector per query</text>
+<rect x="932.0" y="476.0" width="54.1" height="16.0" rx="3" fill="#ffffff" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="938.0" y="487.2" font-size="8.74" fill="#0b6b5a" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">kb:embed</text>
+<path d="M 705.0 510.0 L 1057.0 510.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="715" cy="510" r="7.6" fill="#0b6b5a"/>
+<text x="715.0" y="513.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">13</text>
+<rect x="725.0" y="494.2" width="225.5" height="13.9" fill="#ffffff"/>
+<text x="728.0" y="504.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">KBIndex.search(query, vector, top_k = 5)</text>
+<rect x="725.0" y="513.4" width="311.5" height="13.6" fill="#ffffff"/>
+<text x="728.0" y="523.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">per query: BM25 rank and cosine rank, fused by reciprocal rank (k = 60)</text>
+<path d="M 1057.0 548.0 L 705.0 548.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="1047" cy="548" r="7.6" fill="#0b6b5a"/>
+<text x="1047.0" y="551.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">14</text>
+<rect x="811.5" y="532.2" width="225.5" height="13.9" fill="#ffffff"/>
+<text x="1034.0" y="542.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">sections [{ref: &quot;KB-07&quot;, path, text}, …]</text>
+<path d="M 695.0 574.0 L 385.0 574.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
+<circle cx="685" cy="574" r="7.6" fill="#0b6b5a"/>
+<text x="685.0" y="577.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">15</text>
+<rect x="520.9" y="558.2" width="154.1" height="13.9" fill="#ffffff"/>
+<text x="672.0" y="568.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">progress.report(&quot;think&quot;, …)</text>
+<path d="M 375.0 574.0 L 101.0 574.0" fill="none" stroke="#0b6b5a" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-teal)"/>
+<rect x="189.4" y="558.2" width="181.6" height="13.9" fill="#ffffff"/>
+<text x="368.0" y="568.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">event: step  &quot;Writing the reply&quot;</text>
+<path d="M 705.0 600.0 L 915.0 600.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="715" cy="600" r="7.6" fill="#0b6b5a"/>
+<text x="715.0" y="603.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">16</text>
+<rect x="725.0" y="584.2" width="187.1" height="13.9" fill="#ffffff"/>
+<text x="728.0" y="594.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">generate(…, turns + tool results)</text>
+<path d="M 915.0 624.0 L 705.0 624.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="905" cy="624" r="7.6" fill="#0b6b5a"/>
+<text x="905.0" y="627.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">17</text>
+<rect x="707.9" y="608.2" width="187.1" height="13.9" fill="#ffffff"/>
+<text x="892.0" y="618.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">text citing [KB-07], or NOT_IN_KB</text>
+<rect x="932.0" y="616.0" width="75.2" height="16.0" rx="3" fill="#ffffff" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="938.0" y="627.2" font-size="8.74" fill="#0b6b5a" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:answer</text>
+<path d="M 705.0 666.0 L 1181.0 666.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="715" cy="666" r="7.6" fill="#0b6b5a"/>
+<text x="715.0" y="669.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">18</text>
+<rect x="725.0" y="650.2" width="368.1" height="13.9" fill="#ffffff"/>
+<text x="728.0" y="660.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">apply_guard(text, retrieved_refs, searched_kb, job_links, secrets)</text>
+<path d="M 1181.0 710.0 L 705.0 710.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="1171" cy="710" r="7.6" fill="#0b6b5a"/>
+<text x="1171.0" y="713.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">19</text>
+<rect x="930.0" y="694.2" width="231.0" height="13.9" fill="#ffffff"/>
+<text x="1158.0" y="704.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">GuardResult(status = &quot;answered&quot;, sources)</text>
+<path d="M 1181.0 756.0 L 705.0 756.0" fill="none" stroke="#a1382a" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-red)"/>
+<circle cx="1171" cy="756" r="7.6" fill="#0b6b5a"/>
+<text x="1171.0" y="759.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">20</text>
+<rect x="798.4" y="740.2" width="362.6" height="13.9" fill="#ffffff"/>
+<text x="1158.0" y="750.0" font-size="9.11" fill="#a1382a" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">GuardResult(status = &quot;not_in_kb&quot;)   refusal text + the KB contact</text>
+<path d="M 695.0 790.0 L 535.0 790.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="685" cy="790" r="7.6" fill="#0b6b5a"/>
+<text x="685.0" y="793.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">21</text>
+<rect x="553.8" y="774.2" width="121.2" height="13.9" fill="#ffffff"/>
+<text x="672.0" y="784.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">AgentResult(reply, …)</text>
+<path d="M 535.0 815.0 L 1295.0 815.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="545" cy="815" r="7.6" fill="#0b6b5a"/>
+<text x="545.0" y="818.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">22</text>
+<rect x="555.0" y="799.2" width="499.8" height="13.9" fill="#ffffff"/>
+<text x="558.0" y="809.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">INSERT messages (role = assistant, status, meta)    ledger.flush() → model_calls    COMMIT</text>
+<path d="M 525.0 841.0 L 385.0 841.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<circle cx="515" cy="841" r="7.6" fill="#0b6b5a"/>
+<text x="515.0" y="844.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">23</text>
+<rect x="394.8" y="825.2" width="110.2" height="13.9" fill="#ffffff"/>
+<text x="502.0" y="835.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">user_message, reply</text>
+<path d="M 375.0 841.0 L 101.0 841.0" fill="none" stroke="#0b6b5a" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-teal)"/>
+<rect x="140.0" y="825.2" width="231.0" height="13.9" fill="#ffffff"/>
+<text x="368.0" y="835.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">event: done  {user_message, reply, title}</text>
+<rect x="1370.0" y="873.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="1424.0" y="890.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Analyst</text>
+<text x="1424.0" y="905.5" font-size="8.93" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent.analyst</text>
+<path d="M 535.0 891.0 L 1370.0 891.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
+<circle cx="545" cy="891" r="7.6" fill="#0b6b5a"/>
+<text x="545.0" y="894.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">24</text>
+<rect x="575.0" y="875.2" width="423.0" height="13.9" fill="#ffffff"/>
+<text x="578.0" y="885.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">create_task(analyse(conversation_id, user_message_id, assistant_message_id))</text>
+<path d="M 1419.0 925.0 L 925.0 925.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="1409" cy="925" r="7.6" fill="#0b6b5a"/>
+<text x="1409.0" y="928.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">25</text>
+<rect x="1206.5" y="909.2" width="192.5" height="13.9" fill="#ffffff"/>
+<text x="1396.0" y="919.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">generate(light_model, json_schema)</text>
+<rect x="862.0" y="917.0" width="48.8" height="16.0" rx="3" fill="#ffffff" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="868.0" y="928.2" font-size="8.74" fill="#0b6b5a" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">analyst</text>
+<path d="M 1419.0 952.0 L 1305.0 952.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<circle cx="1409" cy="952" r="7.6" fill="#0b6b5a"/>
+<text x="1409.0" y="955.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">26</text>
+<rect x="1089.5" y="936.2" width="203.5" height="13.9" fill="#ffffff"/>
+<text x="1290.0" y="946.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">UPDATE category, ai_sentiment, notes</text>
+<rect x="1198.4" y="955.4" width="94.6" height="13.6" fill="#ffffff"/>
+<text x="1290.0" y="965.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="end">INSERT model_calls</text>
+<text x="1438.0" y="927.0" font-size="9.80" fill="#474c54" font-weight="400" text-anchor="start">then, once 8 messages lie beyond</text>
+<text x="1438.0" y="940.2" font-size="9.80" fill="#474c54" font-weight="400" text-anchor="start">the last 10: refresh_summary()</text>
+<rect x="1438.0" y="952.0" width="85.7" height="16.0" rx="3" fill="#ffffff" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="1444.0" y="963.2" font-size="8.74" fill="#0b6b5a" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">memory:summary</text>
+<rect x="42.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="96.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Browser</text>
+<text x="96.0" y="144.5" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">React app</text>
+<rect x="326.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="380.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Chat API</text>
+<text x="380.0" y="144.5" font-size="8.93" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">api.chat</text>
+<rect x="476.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="530.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Turn service</text>
+<text x="530.0" y="144.5" font-size="8.93" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">chat.run_turn()</text>
+<rect x="646.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="700.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Agent loop</text>
+<text x="700.0" y="144.5" font-size="8.93" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent.loop</text>
+<rect x="866.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#f1f2f3" stroke="#474c54" stroke-width="1.2"/>
+<text x="920.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Gemini API</text>
+<text x="920.0" y="144.5" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">outside service</text>
+<rect x="1008.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="1062.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">KB index</text>
+<text x="1062.0" y="144.5" font-size="8.93" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">kb.index</text>
+<rect x="1132.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="1186.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">Answer guard</text>
+<text x="1186.0" y="144.5" font-size="8.93" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent.guard</text>
+<rect x="1246.0" y="112.0" width="108.0" height="42.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="1300.0" y="129.5" font-size="11.80" fill="#15181c" font-weight="700" text-anchor="middle">PostgreSQL</text>
+<text x="1300.0" y="144.5" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">database</text>
+<rect x="1372.0" y="112.0" width="264.0" height="62.4" rx="2.5" fill="#f1f2f3" stroke="#7f858e" stroke-width="0.9"/>
+<text x="1382.0" y="129.5" font-size="11.20" fill="#15181c" font-weight="700" text-anchor="start">Checks run before the stream opens</text>
+<text x="1626.0" y="129.5" font-size="9.80" fill="#0b6b5a" font-weight="700" text-anchor="end">at 2</text>
+<text x="1382.0" y="146.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">A refused request gets an ordinary status code,</text>
+<text x="1382.0" y="160.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">not an error event inside a 200 response.</text>
+<rect x="1372.0" y="183.4" width="264.0" height="90.8" rx="2.5" fill="#f1f2f3" stroke="#7f858e" stroke-width="0.9"/>
+<text x="1382.0" y="200.9" font-size="11.20" fill="#15181c" font-weight="700" text-anchor="start">No database connection while waiting</text>
+<text x="1626.0" y="200.9" font-size="9.80" fill="#0b6b5a" font-weight="700" text-anchor="end">at 5</text>
+<text x="1382.0" y="217.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">The question is committed and the connection</text>
+<text x="1382.0" y="231.6" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">goes back to the pool before the first model</text>
+<text x="1382.0" y="245.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">call. Otherwise a pool of 15 connections would</text>
+<text x="1382.0" y="260.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">cap one server at 15 turns at a time.</text>
+<rect x="1372.0" y="283.2" width="264.0" height="76.6" rx="2.5" fill="#f1f2f3" stroke="#7f858e" stroke-width="0.9"/>
+<text x="1382.0" y="300.7" font-size="11.20" fill="#15181c" font-weight="700" text-anchor="start">The turn outlives the connection</text>
+<text x="1626.0" y="300.7" font-size="9.80" fill="#0b6b5a" font-weight="700" text-anchor="end">at 4</text>
+<text x="1382.0" y="317.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">run() is its own task with its own session. If the</text>
+<text x="1382.0" y="331.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">browser goes away, the reply is still stored and</text>
+<text x="1382.0" y="345.6" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">appears on reload.</text>
+<rect x="1372.0" y="368.8" width="264.0" height="76.6" rx="2.5" fill="#f1f2f3" stroke="#7f858e" stroke-width="0.9"/>
+<text x="1382.0" y="386.3" font-size="11.20" fill="#15181c" font-weight="700" text-anchor="start">Only progress is streamed</text>
+<text x="1626.0" y="386.3" font-size="9.80" fill="#0b6b5a" font-weight="700" text-anchor="end">at 7, 10, 15</text>
+<text x="1382.0" y="402.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">The reply is not sent token by token: the guard</text>
+<text x="1382.0" y="417.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">has to read the whole draft first. The learner</text>
+<text x="1382.0" y="431.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">sees what the agent is doing instead.</text>
+<rect x="1372.0" y="454.4" width="264.0" height="76.6" rx="2.5" fill="#f1f2f3" stroke="#7f858e" stroke-width="0.9"/>
+<text x="1382.0" y="471.9" font-size="11.20" fill="#15181c" font-weight="700" text-anchor="start">Every model call is recorded</text>
+<text x="1626.0" y="471.9" font-size="9.80" fill="#0b6b5a" font-weight="700" text-anchor="end">at 22</text>
+<text x="1382.0" y="488.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">ledger.add(stage, result) at each return; flush()</text>
+<text x="1382.0" y="502.6" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">writes one model_calls row per call, tied to the</text>
+<text x="1382.0" y="516.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">reply&#x27;s message id (stages are the teal tags).</text>
+<rect x="1372.0" y="540.0" width="264.0" height="76.6" rx="2.5" fill="#f1f2f3" stroke="#7f858e" stroke-width="0.9"/>
+<text x="1382.0" y="557.5" font-size="11.20" fill="#15181c" font-weight="700" text-anchor="start">Failure paths</text>
+<text x="1382.0" y="574.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">Embedding call fails: keyword search only.</text>
+<text x="1382.0" y="588.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">Agent raises: the reply is stored with status</text>
+<text x="1382.0" y="602.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">error and a plain apology. Nothing is invented.</text>
+<rect x="1372.0" y="629.6" width="264.0" height="183.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.0"/>
+<text x="1382.0" y="647.6" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">Legend</text>
+<line x1="1372.0" y1="655.6" x2="1636.0" y2="655.6" stroke="#15181c" stroke-width="0.8"/>
+<path d="M 1384.0 671.6 L 1414.0 671.6" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<text x="1426.0" y="675.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">call, waits for the result</text>
+<path d="M 1414.0 692.6 L 1384.0 692.6" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
+<text x="1426.0" y="696.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">result returned</text>
+<path d="M 1384.0 713.6 L 1414.0 713.6" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
+<text x="1426.0" y="717.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">message, does not wait</text>
+<rect x="1395.0" y="726.6" width="8.0" height="16.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="1426.0" y="738.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">the part is busy</text>
+<circle cx="1399" cy="755.6" r="8" fill="#0b6b5a"/>
+<text x="1399.0" y="759.2" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="1426.0" y="759.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">order of the messages</text>
+<rect x="1384.0" y="769.6" width="30.0" height="14.0" rx="3" fill="#ffffff" stroke="#0b6b5a" stroke-width="1.0"/>
+<text x="1399.0" y="779.6" font-size="8.37" fill="#0b6b5a" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">a:b</text>
+<text x="1426.0" y="780.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">stage recorded in the cost ledger</text>
+<path d="M 1414.0 797.6 L 1384.0 797.6" fill="none" stroke="#a1382a" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-red)"/>
+<text x="1426.0" y="801.6" font-size="11.00" fill="#474c54" font-weight="400" text-anchor="start">refusal</text>
+<text x="44.0" y="1004.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">Other turns follow the same sequence</text>
+<rect x="44.0" y="1014.0" width="1592.0" height="20.2" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="51.0" y="1027.7" font-size="10.00" fill="#15181c" font-weight="700" text-anchor="start">Turn</text>
+<text x="313.0" y="1027.7" font-size="10.00" fill="#15181c" font-weight="700" text-anchor="start">What differs</text>
+<text x="1243.0" y="1027.7" font-size="10.00" fill="#15181c" font-weight="700" text-anchor="start">Ledger stages recorded</text>
+<text x="51.0" y="1046.9" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">Jobs request, or a resume upload</text>
+<text x="313.0" y="1046.9" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">Message 9 is a call to find_jobs. The matcher searches the portal and ranks the results (sheet 4); the guard returns status jobs with the cards.</text>
+<text x="1243.0" y="1046.9" font-size="9.67" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">resume:profile  agent:plan  jobs:rerank  agent:answer</text>
+<line x1="44.0" y1="1052.4" x2="1636.0" y2="1052.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1065.1" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">Greeting or small talk</text>
+<text x="313.0" y="1065.1" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">No tool call: one model step writes the reply. There is no search and no citation, so the status is chat.</text>
+<text x="1243.0" y="1065.1" font-size="9.67" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:answer</text>
+<line x1="44.0" y1="1070.6" x2="1636.0" y2="1070.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1083.3" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">Question the Knowledge Base cannot answer</text>
+<text x="313.0" y="1083.3" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">Same messages. The model says NOT_IN_KB or cites nothing valid, and the guard replaces its text with the refusal (message 20).</text>
+<text x="1243.0" y="1083.3" font-size="9.67" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:plan  kb:embed  agent:answer</text>
+<line x1="44.0" y1="1088.8" x2="1636.0" y2="1088.8" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1101.5" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">KB_MODE = full, the evaluation baseline</text>
+<text x="313.0" y="1101.5" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">The whole Knowledge Base is in the system prompt and the search tool is not offered. Citations are checked in the same way.</text>
+<text x="1243.0" y="1101.5" font-size="9.67" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:answer</text>
+<line x1="44.0" y1="1107.0" x2="1636.0" y2="1107.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="44.0" y1="1034.2" x2="44.0" y2="1107.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1636.0" y1="1034.2" x2="1636.0" y2="1107.0" stroke="#15181c" stroke-width="1.0"/>
+<text x="44.0" y="60.0" font-size="10.70" fill="#0b6b5a" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">SEQ</text>
+<text x="77.3" y="60.0" font-size="21.00" fill="#15181c" font-weight="700" text-anchor="start">Sequence of one chat turn</text>
+<text x="44.0" y="82.0" font-size="12.60" fill="#474c54" font-weight="400" text-anchor="start">A Knowledge Base question, from the browser to the stored and checked reply. Time runs downward; the numbers give the order of the messages.</text>
+<line x1="44.0" y1="96.0" x2="1636.0" y2="96.0" stroke="#15181c" stroke-width="0.9"/>
+<line x1="20.0" y1="1122.0" x2="1660.0" y2="1122.0" stroke="#15181c" stroke-width="1.2"/>
+<text x="30.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">PROJECT</text>
+<text x="30.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="700" text-anchor="start">Alumnx AI Labs assistant</text>
+<line x1="350.0" y1="1122.0" x2="350.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="360.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">SHEET TITLE</text>
+<text x="360.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Sequence of one chat turn</text>
+<line x1="850.0" y1="1122.0" x2="850.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="860.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DOCUMENT</text>
+<text x="860.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Agent design set · AAL-DS-03</text>
+<line x1="1150.0" y1="1122.0" x2="1150.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="1160.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DRAWN FROM</text>
+<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit dd4cc38</text>
+<line x1="1340.0" y1="1122.0" x2="1340.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="1350.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DATE</text>
+<text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">29 Dec 2026</text>
+<line x1="1520.0" y1="1122.0" x2="1520.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="1530.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">SHEET</text>
+<text x="1530.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="700" text-anchor="start">3 of 5</text>
+</svg>
