@@ -53,3 +53,10 @@ def test_fusion_uses_both_rankings():
     index = KBIndex(SECTIONS, vectors)
     hits = index.search("qqqq wwww", query_vector=[1.0, 0.0], top_k=1)  # no keyword match: vectors decide
     assert hits and hits[0].section.ref == section_with("₹25,000").ref and hits[0].keyword_rank is None
+
+
+def test_sections_with_equal_scores_come_back_in_document_order():
+    # Every section gets the same vector and the query matches no keyword, so all scores tie.
+    index = KBIndex(SECTIONS, [[1.0, 0.0] for _ in SECTIONS])
+    hits = index.search("qqqq wwww", query_vector=[1.0, 0.0], top_k=5)
+    assert [h.section.ref for h in hits] == [s.ref for s in SECTIONS[:5]]

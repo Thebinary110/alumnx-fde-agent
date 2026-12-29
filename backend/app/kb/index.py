@@ -121,13 +121,15 @@ class KBIndex:
         return scores
 
     def search(self, query: str, query_vector: list[float] | None = None, top_k: int = 5) -> list[Hit]:
+        # Stable sorts throughout: sections with equal scores keep document order, so the same question
+        # returns the same sections on every machine. (The default sort breaks ties differently per CPU.)
         keyword = self._bm25(query)
-        keyword_order = [i for i in np.argsort(keyword)[::-1] if keyword[i] > 0]
+        keyword_order = [i for i in np.argsort(-np.asarray(keyword), kind="stable") if keyword[i] > 0]
         vector_order: list[int] = []
         if self._matrix is not None and query_vector:
             q = np.asarray(query_vector, dtype=np.float32)
             q = q / max(float(np.linalg.norm(q)), 1e-9)
-            vector_order = list(np.argsort(self._matrix @ q)[::-1][: max(top_k * 3, 10)])
+            vector_order = list(np.argsort(-(self._matrix @ q), kind="stable")[: max(top_k * 3, 10)])
 
         fused: dict[int, float] = {}
         for order in (keyword_order, vector_order):
