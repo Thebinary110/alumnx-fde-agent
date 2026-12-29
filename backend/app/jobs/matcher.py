@@ -14,6 +14,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from app import progress
 from app.config import get_settings
 from app.jobs.portal import Job, JobsPortal, PortalError
 from app.ledger import Ledger
@@ -153,6 +154,10 @@ async def find_jobs(
     if not requests:
         return MatchResult([], [], 0, "portal", "No resume is on file and no keywords were given.")
 
+    await progress.report(
+        "jobs",
+        f"Searching the Alumnx Jobs portal ({len(requests)} search{'es' if len(requests) != 1 else ''})",
+    )
     try:
         results = await portal.search_many(requests)
     except PortalError as exc:
@@ -198,6 +203,9 @@ async def find_jobs(
     pool = scored[:RERANK_POOL]
     ranked: list[RankedJob] = []
     ranked_by = "rules"
+    await progress.report(
+        "rank", f"Ranking {len(pool)} job{'s' if len(pool) != 1 else ''} against your resume"
+    )
     try:
         listing = "\n\n".join(
             f'<job id="{i}">\nTitle: {j.title}\nCompany: {j.company}\nLocation: {j.location}\nExperience: {j.experience}\n'

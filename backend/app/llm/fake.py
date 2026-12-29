@@ -7,9 +7,11 @@ top section.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import math
+import os
 import re
 from collections.abc import Callable
 from typing import Any, Literal
@@ -18,6 +20,8 @@ from app.llm.base import LLMResult, ToolCall, ToolSpec, Turn
 from app.llm.pricing import Usage
 
 Step = Callable[[list[Turn]], LLMResult] | LLMResult
+# Optional pause per call, so the interface can be tried without a key at a realistic pace.
+DELAY_S = float(os.environ.get("FAKE_LLM_DELAY_MS", "0") or 0) / 1000
 
 
 def _count(text: str) -> int:
@@ -53,6 +57,8 @@ class FakeLLM:
         self.calls.append(
             {"model": model, "system": system, "turns": turns, "tools": tools, "schema": json_schema}
         )
+        if DELAY_S:
+            await asyncio.sleep(DELAY_S)
         prompt = system + " ".join(t.text for t in turns)
         if self.script:
             step = self.script.pop(0)

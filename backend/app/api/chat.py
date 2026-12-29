@@ -1,16 +1,22 @@
 from __future__ import annotations
 
-from typing import Literal
+import asyncio
+import json
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.serializers import conversation_out, message_out
+from app import progress
+from app.api.serializers import conversation_out, iso, message_out
 from app.chat import run_turn
 from app.config import get_settings
-from app.db import get_session
+from app.db import SessionLocal, get_session
 from app.ledger import Ledger, summarise
 from app.limits import check_limits
 from app.llm import LLMError, get_llm
@@ -20,6 +26,8 @@ from app.resume.profile import build_profile
 from app.security import current_user
 
 router = APIRouter(prefix="/api", tags=["chat"])
+log = logging.getLogger(__name__)
+_turns: set[asyncio.Task] = set()  # streamed turns still running; kept so they finish if the browser leaves
 
 
 class NewMessage(BaseModel):
@@ -138,20 +146,25 @@ async def delete_conversation(
     await session.commit()
 
 
-@router.post("/conversations/{conversation_id}/messages")
-async def send_message(
-    conversation_id: str,
-    body: NewMessage,
-    user: User = Depends(current_user),
-    session: AsyncSession = Depends(get_session),
-):
+def _clean_text(body: NewMessage) -> str:
     text = body.text.strip()
     if not text:
         raise HTTPException(422, "Type a message first.")
     if len(text) > get_settings().max_message_chars:
         raise HTTPException(413, f"Please keep messages under {get_settings().max_message_chars} characters.")
-    conversation = await _own_conversation(session, user, conversation_id)
-    await check_limits(session, user.id)
+    return text
+
+
+async def _read_upload(file: UploadFile) -> tuple[str, bytes]:
+    limit = get_settings().max_upload_mb * 1024 * 1024
+    data = await file.read(limit + 1)  # never read more than the limit into memory
+    filename = (file.filename or "resume").replace("\\", "/").split("/")[-1][:120]
+    return filename, data
+
+
+async def _text_turn(
+    session: AsyncSession, user: User, conversation: Conversation, text: str
+) -> dict[str, Any]:
     user_message, reply = await run_turn(session, user, conversation, text)
     return {
         "user_message": message_out(user_message),
@@ -160,19 +173,12 @@ async def send_message(
     }
 
 
-@router.post("/conversations/{conversation_id}/resume")
-async def upload_resume(
-    conversation_id: str,
-    file: UploadFile = File(...),
-    user: User = Depends(current_user),
-    session: AsyncSession = Depends(get_session),
-):
-    conversation = await _own_conversation(session, user, conversation_id)
-    await check_limits(session, user.id)
-    limit = get_settings().max_upload_mb * 1024 * 1024
-    data = await file.read(limit + 1)  # never read more than the limit into memory
-    filename = (file.filename or "resume").replace("\\", "/").split("/")[-1][:120]
+async def _resume_turn(
+    session: AsyncSession, user: User, conversation: Conversation, filename: str, data: bytes
+) -> dict[str, Any]:
+    """Analyses an uploaded resume, stores only the derived profile, then runs the job-matching turn."""
     ledger = Ledger(user_id=user.id, conversation_id=conversation.id)
+    await progress.report("resume", "Reading your resume")
     try:
         text = extract_text(filename, data)
         profile = await build_profile(get_llm(), ledger, redact(text))
@@ -184,8 +190,6 @@ async def upload_resume(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "I couldn't analyse the resume right now. Please try again."
         ) from None
-    finally:
-        del data  # the file is never written to disk or to the database
 
     await session.execute(delete(ResumeProfile).where(ResumeProfile.user_id == user.id))
     session.add(ResumeProfile(user_id=user.id, filename=filename, profile=profile))
@@ -207,6 +211,118 @@ async def upload_resume(
     }
 
 
+def _sse(event: str, data: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
+
+
+def _stream(
+    user_id: str,
+    conversation_id: str,
+    work: Callable[[AsyncSession, User, Conversation], Awaitable[dict[str, Any]]],
+) -> StreamingResponse:
+    """Runs one turn in its own task and database session and relays its progress as server-sent events.
+
+    Events: `step` (what the agent is doing), then exactly one of `done` (the turn, same shape as the plain
+    endpoint) or `error`. The turn is not tied to the connection: if the browser goes away the reply is still
+    stored and appears on reload.
+    """
+    queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()
+
+    async def on_step(step: str, text: str) -> None:
+        await queue.put(("step", {"step": step, "text": text}))
+
+    async def run() -> None:
+        progress.listen(on_step)
+        try:
+            async with SessionLocal() as session:
+                user = await session.get(User, user_id)
+                conversation = await session.get(Conversation, conversation_id)
+                if user is None or conversation is None or conversation.user_id != user.id:
+                    raise HTTPException(status.HTTP_404_NOT_FOUND, "Conversation not found.")
+                payload = await work(session, user, conversation)
+            await queue.put(("done", payload))
+        except HTTPException as exc:
+            await queue.put(("error", {"status": exc.status_code, "detail": str(exc.detail)}))
+        except Exception:
+            log.exception("streamed turn failed")
+            await queue.put(("error", {"status": 500, "detail": "Something went wrong. Please try again."}))
+
+    async def events() -> AsyncIterator[str]:
+        task = asyncio.create_task(run())
+        _turns.add(task)
+        task.add_done_callback(_turns.discard)
+        while True:
+            try:
+                event, data = await asyncio.wait_for(queue.get(), timeout=15)
+            except TimeoutError:
+                yield ": keep-alive\n\n"  # stops proxies from closing a quiet connection
+                continue
+            yield _sse(event, data)
+            if event != "step":
+                return
+
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.post("/conversations/{conversation_id}/messages")
+async def send_message(
+    conversation_id: str,
+    body: NewMessage,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    text = _clean_text(body)
+    conversation = await _own_conversation(session, user, conversation_id)
+    await check_limits(session, user.id)
+    return await _text_turn(session, user, conversation, text)
+
+
+@router.post("/conversations/{conversation_id}/messages/stream")
+async def send_message_stream(
+    conversation_id: str,
+    body: NewMessage,
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    """Same turn as the plain endpoint, with live progress. Checks run first so refusals keep their status code."""
+    text = _clean_text(body)
+    await _own_conversation(session, user, conversation_id)
+    await check_limits(session, user.id)
+    return _stream(user.id, conversation_id, lambda s, u, c: _text_turn(s, u, c, text))
+
+
+@router.post("/conversations/{conversation_id}/resume")
+async def upload_resume(
+    conversation_id: str,
+    file: UploadFile = File(...),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    conversation = await _own_conversation(session, user, conversation_id)
+    await check_limits(session, user.id)
+    filename, data = await _read_upload(file)
+    return await _resume_turn(session, user, conversation, filename, data)
+
+
+@router.post("/conversations/{conversation_id}/resume/stream")
+async def upload_resume_stream(
+    conversation_id: str,
+    file: UploadFile = File(...),
+    user: User = Depends(current_user),
+    session: AsyncSession = Depends(get_session),
+):
+    await _own_conversation(session, user, conversation_id)
+    await check_limits(session, user.id)
+    filename, data = await _read_upload(
+        file
+    )  # read before the response starts; the upload closes with the request
+    return _stream(user.id, conversation_id, lambda s, u, c: _resume_turn(s, u, c, filename, data))
+
+
 @router.get("/resume")
 async def get_resume(user: User = Depends(current_user), session: AsyncSession = Depends(get_session)):
     row = (
@@ -220,7 +336,7 @@ async def get_resume(user: User = Depends(current_user), session: AsyncSession =
         "on_file": True,
         "filename": row.filename,
         "profile": row.profile,
-        "uploaded_at": row.created_at.isoformat(),
+        "uploaded_at": iso(row.created_at),
     }
 
 

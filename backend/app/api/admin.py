@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.analyst import CATEGORIES, SENTIMENTS
-from app.api.serializers import message_out
+from app.api.serializers import iso, message_out
 from app.config import get_settings
 from app.db import get_session
 from app.kb.ingest import fetch_markdown
@@ -138,7 +138,7 @@ async def overview(days: int = Query(30, ge=1, le=365), session: AsyncSession = 
         {
             "question": q.content[:300],
             "conversation_id": r.conversation_id,
-            "asked_at": q.created_at.isoformat(),
+            "asked_at": iso(q.created_at),
             "category": q.category,
         }
         for r in replies
@@ -224,7 +224,7 @@ async def conversations_table(
                 "title": c.title,
                 "user": user.name if user else "deleted",
                 "email": _mask(user.email) if user else "",
-                "updated_at": c.updated_at.isoformat(),
+                "updated_at": iso(c.updated_at),
                 "user_messages": counts.get(c.id, 0),
                 "unanswered": unanswered.get(c.id, 0),
                 "top_category": topics[c.id].most_common(1)[0][0] if topics.get(c.id) else None,
@@ -298,7 +298,7 @@ async def kb_status(session: AsyncSession = Depends(get_session)):
         "sections": len(kb.sections),
         "embedding_model": kb.embedding_model,
         "source": doc.source if doc else None,
-        "synced_at": doc.synced_at.isoformat() if doc else None,
+        "synced_at": iso(doc.synced_at) if doc else None,
         "titles": [{"ref": s.ref, "path": s.path, "words": len(s.text.split())} for s in kb.sections],
     }
 

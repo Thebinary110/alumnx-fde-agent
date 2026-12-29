@@ -280,3 +280,74 @@ async def test_every_model_call_is_in_the_ledger(client, llm):
         assert len(rows) == len(llm.calls) + 1  # every generate call, plus the query embedding
         assert all(r.conversation_id == chat_id and r.message_id for r in rows)
         assert (await session.get(User, user["id"])).notes == []
+
+
+async def test_timestamps_carry_their_utc_offset_after_a_reload(client, llm):
+    """SQLite returns stored times without an offset; a browser would read those as local time."""
+    from datetime import datetime
+
+    await new_user(client)
+    chat = await new_chat(client)
+    llm.script = [result(text="Hello! How can I help?")]
+    await say(client, chat, "hi")
+    detail = (await client.get(f"/api/conversations/{chat}")).json()
+    stamps = [m["created_at"] for m in detail["messages"]] + [detail["created_at"], detail["updated_at"]]
+    assert len(stamps) == 4
+    assert all(datetime.fromisoformat(stamp).utcoffset() is not None for stamp in stamps)
+
+
+def read_events(body: str) -> list[tuple[str, dict]]:
+    events = []
+    for block in body.split("\n\n"):
+        lines = [line for line in block.splitlines() if line and not line.startswith(":")]
+        if lines:
+            name = next(line[7:] for line in lines if line.startswith("event: "))
+            data = next(line[6:] for line in lines if line.startswith("data: "))
+            events.append((name, json.loads(data)))
+    return events
+
+
+async def test_streamed_turn_reports_steps_then_the_same_guarded_reply(client, llm):
+    await new_user(client)
+    chat = await new_chat(client)
+    llm.script = [
+        result(calls=[ToolCall("search_knowledge_base", {"queries": ["founder of Alumnx"]})]),
+        result(
+            text="Alumnx AI Labs was founded by Vijender Pochampally [KB-99]."
+        ),  # a citation that was never retrieved
+    ]
+    response = await client.post(
+        f"/api/conversations/{chat}/messages/stream", json={"text": "Who is the founder?"}
+    )
+    assert response.status_code == 200 and response.headers["content-type"].startswith("text/event-stream")
+    events = read_events(response.text)
+    steps = [data["text"] for name, data in events if name == "step"]
+    assert steps[0] == "Reading your message" and "Searching the Knowledge Base" in steps
+    assert [name for name, _ in events if name != "step"] == ["done"] and events[-1][0] == "done"
+    done = events[-1][1]
+    # No draft text is ever streamed: the only reply is the one the guard let through.
+    assert "KB-99" not in response.text.split("event: done")[0]
+    assert done["reply"]["status"] in {"answered", "not_in_kb"} and "[KB-99]" not in done["reply"]["content"]
+    saved = (await client.get(f"/api/conversations/{chat}")).json()
+    assert [m["id"] for m in saved["messages"]] == [done["user_message"]["id"], done["reply"]["id"]]
+
+
+async def test_streamed_turn_refuses_before_the_stream_starts(client, llm):
+    await new_user(client)
+    chat = await new_chat(client)
+    other = await client.post("/api/conversations/not-a-real-id/messages/stream", json={"text": "hi"})
+    assert other.status_code == 404
+    empty = await client.post(f"/api/conversations/{chat}/messages/stream", json={"text": "   "})
+    assert empty.status_code == 422
+
+
+async def test_streamed_resume_error_arrives_as_an_error_event(client, llm):
+    await new_user(client)
+    chat = await new_chat(client)
+    response = await client.post(
+        f"/api/conversations/{chat}/resume/stream",
+        files={"file": ("cv.pdf", b"not a pdf at all", "application/pdf")},
+    )
+    events = read_events(response.text)
+    assert events[-1][0] == "error" and events[-1][1]["status"] == 422
+    assert [name for name, _ in events if name == "done"] == []

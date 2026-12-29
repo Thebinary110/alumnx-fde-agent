@@ -11,6 +11,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from app import progress
 from app.agent.guard import GuardResult, apply_guard
 from app.agent.prompts import build_system
 from app.config import get_settings
@@ -117,6 +118,7 @@ async def run_agent(ctx: AgentContext) -> AgentResult:
 
     for step in range(1, settings.max_agent_steps + 1):
         last_step = step == settings.max_agent_steps
+        await progress.report("think", "Writing the reply" if trace else "Reading your message")
         result = await ctx.llm.generate(
             model=settings.chat_model, system=system, turns=turns, tools=None if last_step else tools
         )
@@ -162,6 +164,7 @@ async def _run_tool(
         if isinstance(queries, str):
             queries = [queries]
         queries = [str(q)[:300] for q in queries if str(q).strip()][:3]
+        await progress.report("kb", "Searching the Knowledge Base")
         vectors: list[list[float] | None] = [None] * len(queries)
         if ctx.kb.index.has_vectors and queries:
             try:
@@ -189,6 +192,7 @@ async def _run_tool(
         return {"sections": list(found.values())}
 
     if call.name == READ_RESUME.name:
+        await progress.report("resume", "Checking your resume profile")
         trace.append({"tool": call.name, "on_file": ctx.resume_profile is not None})
         if not ctx.resume_profile:
             return {
