@@ -1,0 +1,151 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from app.jobs.matcher import find_jobs, merge, required_years, rule_score
+from app.jobs.portal import ALLOWED_TOOLS, Job, PortalError, parse_jobs
+from app.ledger import Ledger
+from app.llm.fake import result
+from tests import conftest
+
+PROFILE = {
+    "headline": "Backend developer, 3 years",
+    "target_roles": ["AI Engineer", "Forward Deployed Engineer"],
+    "skills": ["Python", "FastAPI", "RAG", "MCP", "Docker"],
+    "years_experience": 3,
+    "seniority": "mid",
+    "summary": "Builds APIs and agents.",
+}
+
+
+def test_post_job_is_not_on_the_allowlist():
+    assert "post_job" not in ALLOWED_TOOLS
+    assert {"search_jobs_by_keyword", "search_jobs_by_resume"} == ALLOWED_TOOLS
+
+
+async def test_post_job_cannot_be_called_through_the_client(portal):
+    conftest.posted.clear()
+    with pytest.raises(PortalError, match="not allowed"):
+        await portal.search_many([("post_job", "Fake role")])
+    assert conftest.posted == []
+
+
+async def test_keyword_and_resume_searches_run_over_one_connection(portal):
+    results = await portal.search_many(
+        [("search_jobs_by_keyword", "React"), ("search_jobs_by_resume", "Python, RAG, MCP")]
+    )
+    by_tool = {tool: jobs for tool, _, jobs, error in results if error is None}
+    assert [j.title for j in by_tool["search_jobs_by_keyword"]] == ["React Developer"]
+    assert {j.title for j in by_tool["search_jobs_by_resume"]} == {
+        "AI Engineer",
+        "Senior Data Scientist",
+        "Forward Deployed Engineer",
+    }
+    assert by_tool["search_jobs_by_keyword"][0].link == "https://alumnx.com/jobs/j3"  # the portal's own link
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"jobs": [{"title": "A", "company": "X", "url": "https://x/1"}]},
+        {"data": {"results": [{"job_title": "A", "companyName": "X", "applyLink": "https://x/1"}]}},
+        [{"role": "A", "employer": "X", "link": "https://x/1"}],
+    ],
+)
+def test_job_parsing_tolerates_different_response_shapes(payload):
+    as_text = SimpleNamespace(structured_content=None, content=[SimpleNamespace(text=json.dumps(payload))])
+    as_struct = SimpleNamespace(
+        structured_content=payload if isinstance(payload, dict) else {"result": payload}, content=[]
+    )
+    for response in (as_text, as_struct):
+        jobs = parse_jobs(response)
+        assert (
+            len(jobs) == 1
+            and jobs[0].title == "A"
+            and jobs[0].company == "X"
+            and jobs[0].link == "https://x/1"
+        )
+
+
+def test_rule_score_prefers_matching_skills_title_and_seniority():
+    fit = Job("1", "AI Engineer", description="Python, FastAPI and RAG. 2+ years.", skills=["Python", "RAG"])
+    senior = Job("2", "Senior Data Scientist", description="Statistics and SQL. 8+ years experience.")
+    assert required_years(senior) == 8
+    assert rule_score(fit, PROFILE)[0] > rule_score(senior, PROFILE)[0] + 30
+    assert set(rule_score(fit, PROFILE)[1]) == {"Python", "FastAPI", "RAG"}
+
+
+def test_merge_removes_duplicates_and_remembers_which_searches_found_a_job():
+    a = Job("1", "AI Engineer", company="X", link="https://x/1")
+    b = Job("1", "AI Engineer", company="X", link="https://x/1/")
+    merged = merge(
+        [("search_jobs_by_resume", "…", [a], None), ("search_jobs_by_keyword", "AI Engineer", [b], None)]
+    )
+    assert len(merged) == 1 and merged[0].found_by == ["resume search", "keyword: AI Engineer"]
+
+
+async def test_resume_match_fans_out_reranks_and_explains(portal, llm):
+    llm.script.append(
+        lambda turns: result(
+            json.dumps(
+                {
+                    "ranking": [
+                        {
+                            "id": 1,
+                            "fit": 91,
+                            "reason": "Your MCP and RAG work is exactly what this role deploys.",
+                            "matched_skills": ["Python", "MCP", "RAG"],
+                            "gaps": [],
+                        },
+                        {
+                            "id": 0,
+                            "fit": 84,
+                            "reason": "Strong Python and FastAPI match.",
+                            "matched_skills": ["Python", "FastAPI"],
+                            "gaps": ["LangGraph"],
+                        },
+                        {"id": 2, "fit": 20, "reason": "Needs far more experience.", "gaps": ["8+ years"]},
+                    ]
+                }
+            )
+        )
+    )
+    ledger = Ledger()
+    match = await find_jobs(portal, llm, ledger, profile=PROFILE, query=None, use_resume=True)
+    assert match.ranked_by == "model" and match.candidates == 3
+    assert [s["tool"] for s in match.searches] == [
+        "search_jobs_by_resume",
+        "search_jobs_by_keyword",
+        "search_jobs_by_keyword",
+    ]
+    assert [j.fit for j in match.jobs] == sorted((j.fit for j in match.jobs), reverse=True)
+    assert match.jobs[0].link.startswith("https://alumnx.com/jobs/") and match.jobs[0].reason
+    assert [r.stage for r in ledger.records] == ["jobs:rerank"]
+    assert "@" not in llm.calls[-1]["turns"][0].text  # only the redacted profile reaches the model
+
+
+async def test_rule_order_is_used_when_the_model_reply_is_unusable(portal, llm):
+    llm.script.append(result("not json"))
+    match = await find_jobs(portal, llm, Ledger(), profile=PROFILE, query=None, use_resume=True)
+    assert (
+        match.ranked_by == "rules"
+        and match.jobs
+        and match.jobs[0].title in {"AI Engineer", "Forward Deployed Engineer"}
+    )
+    assert match.jobs[-1].title == "Senior Data Scientist"
+
+
+async def test_keyword_search_without_a_resume_keeps_portal_order(portal, llm):
+    match = await find_jobs(portal, llm, Ledger(), profile=None, query="React", use_resume=False)
+    assert (
+        match.ranked_by == "portal"
+        and [j.title for j in match.jobs] == ["React Developer"]
+        and match.jobs[0].fit is None
+    )
+    assert llm.calls == []  # no model call when there is nothing to rank against
+
+
+async def test_missing_portal_is_reported_not_raised(llm):
+    match = await find_jobs(None, llm, Ledger(), profile=PROFILE, query=None, use_resume=True)
+    assert match.jobs == [] and "not connected" in match.note

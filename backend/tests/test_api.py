@@ -1,0 +1,282 @@
+"""End-to-end through the HTTP API, with the scripted model and the in-process jobs portal."""
+
+from __future__ import annotations
+
+import io
+import json
+import uuid
+
+from docx import Document
+from sqlalchemy import select
+
+from app.db import SessionLocal
+from app.llm import ToolCall
+from app.llm.fake import result
+from app.models import ModelCall, ResumeProfile, User
+from tests import conftest
+from tests.conftest import RESUME_LINES
+
+
+async def new_user(client) -> dict:
+    client.cookies.clear()
+    email = f"u{uuid.uuid4().hex[:10]}@example.com"
+    response = await client.post(
+        "/api/auth/signup", json={"name": "Asha", "email": email, "password": "correct-horse"}
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def new_chat(client) -> str:
+    return (await client.post("/api/conversations")).json()["id"]
+
+
+async def say(client, chat_id: str, text: str) -> dict:
+    response = await client.post(f"/api/conversations/{chat_id}/messages", json={"text": text})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+async def test_requires_sign_in(client):
+    client.cookies.clear()
+    assert (await client.get("/api/conversations")).status_code == 401
+    assert (await client.get("/api/admin/overview")).status_code == 401
+
+
+async def test_wrong_password_and_unknown_email_get_the_same_answer(client):
+    user = await new_user(client)
+    a = await client.post("/api/auth/login", json={"email": user["email"], "password": "wrong-password"})
+    b = await client.post(
+        "/api/auth/login", json={"email": "nobody@example.com", "password": "wrong-password"}
+    )
+    assert a.status_code == b.status_code == 401 and a.json() == b.json()
+
+
+async def test_knowledge_base_answer_has_sources_and_a_cost_breakdown(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    out = await say(client, chat_id, "What is the fee for the AI FDE Accelerator with placement support?")
+    reply = out["reply"]
+    assert reply["status"] == "answered" and reply["sources"], reply
+    assert "[KB-" not in reply["content"]
+    assert reply["usage"]["input_tokens"] > 0 and reply["usage"]["cost_usd"] > 0
+    assert out["title"].startswith("What is the fee")
+
+    usage = (await client.get(f"/api/messages/{reply['id']}/usage")).json()
+    stages = {s["stage"] for s in usage["by_stage"]}
+    assert {"agent:plan", "kb:embed", "agent:answer", "analyst"} <= stages
+    assert usage["trace"][0]["tool"] == "search_knowledge_base"
+
+    whole = (await client.get(f"/api/conversations/{chat_id}/usage")).json()
+    assert whole["total"]["cost_usd"] >= usage["total"]["cost_usd"] and whole["user_messages"] == 1
+
+
+async def test_question_outside_the_knowledge_base_is_refused_not_invented(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    llm.script += [
+        result(calls=[ToolCall("search_knowledge_base", {"queries": ["refund policy"]})]),
+        result("NOT_IN_KB"),
+    ]
+    reply = (await say(client, chat_id, "What is your refund policy?"))["reply"]
+    assert reply["status"] == "not_in_kb" and reply["sources"] == []
+    assert (
+        "couldn't find that in the Alumnx Knowledge Base" in reply["content"]
+        and "support@alumnx.com" in reply["content"]
+    )
+
+
+async def test_invented_answer_without_citation_is_replaced(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    llm.script += [
+        result(calls=[ToolCall("search_knowledge_base", {"queries": ["refund"]})]),
+        result("Refunds are given within 30 days."),
+    ]
+    reply = (await say(client, chat_id, "Do you give refunds?"))["reply"]
+    assert reply["status"] == "not_in_kb" and "30 days" not in reply["content"]
+
+
+async def test_history_is_kept_and_sent_back_on_the_next_turn(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    await say(client, chat_id, "Who founded Alumnx AI Labs?")
+    await say(client, chat_id, "And where did he study?")
+    last_prompt = [t.text for t in llm.calls[-3]["turns"] if t.text]  # the planning call of the second turn
+    assert any("Who founded Alumnx AI Labs?" in t for t in last_prompt)
+    detail = (await client.get(f"/api/conversations/{chat_id}")).json()
+    assert [m["role"] for m in detail["messages"]] == ["user", "assistant", "user", "assistant"]
+    listed = (await client.get("/api/conversations")).json()
+    assert listed[0]["id"] == chat_id and listed[0]["message_count"] == 4
+
+
+async def test_one_user_cannot_read_another_users_chat(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    reply = (await say(client, chat_id, "Who founded Alumnx AI Labs?"))["reply"]
+    await new_user(client)  # a different person
+    assert (await client.get(f"/api/conversations/{chat_id}")).status_code == 404
+    assert (
+        await client.post(f"/api/conversations/{chat_id}/messages", json={"text": "hi"})
+    ).status_code == 404
+    assert (await client.get(f"/api/messages/{reply['id']}/usage")).status_code == 404
+    assert (
+        await client.post(f"/api/messages/{reply['id']}/feedback", json={"rating": "happy"})
+    ).status_code == 404
+
+
+async def test_feedback_is_stored_and_can_be_changed(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    reply = (await say(client, chat_id, "Who founded Alumnx AI Labs?"))["reply"]
+    assert (
+        await client.post(f"/api/messages/{reply['id']}/feedback", json={"rating": "not_happy"})
+    ).status_code == 200
+    assert (
+        await client.post(f"/api/messages/{reply['id']}/feedback", json={"rating": "happy"})
+    ).status_code == 200
+    assert (
+        await client.post(f"/api/messages/{reply['id']}/feedback", json={"rating": "ecstatic"})
+    ).status_code == 422
+    detail = (await client.get(f"/api/conversations/{chat_id}")).json()
+    assert detail["messages"][1]["feedback"] == "happy"
+
+
+async def test_resume_upload_gives_ranked_jobs_with_portal_links(client, llm):
+    user = await new_user(client)
+    chat_id = await new_chat(client)
+    document = Document()
+    for line in RESUME_LINES:
+        document.add_paragraph(line)
+    buffer = io.BytesIO()
+    document.save(buffer)
+    profile = {
+        "is_resume": True,
+        "headline": "Backend developer, 3 years",
+        "target_roles": ["AI Engineer"],
+        "skills": ["Python", "FastAPI", "RAG", "MCP"],
+        "years_experience": 3,
+        "seniority": "mid",
+        "summary": "Builds APIs and agents.",
+    }
+    llm.script += [
+        result(json.dumps(profile)),  # resume profile
+        result(calls=[ToolCall("find_jobs", {"use_resume": True})]),  # the agent decides to search
+        result(
+            json.dumps(
+                {
+                    "ranking": [
+                        {
+                            "id": 0,
+                            "fit": 88,
+                            "reason": "Python and RAG match.",
+                            "matched_skills": ["Python", "RAG"],
+                            "gaps": [],
+                        },
+                        {"id": 1, "fit": 70, "reason": "Good MCP fit.", "gaps": []},
+                    ]
+                }
+            )
+        ),  # re-rank
+        result("I matched your profile against the portal. The best fit is the first role."),
+    ]
+    conftest.posted.clear()
+    response = await client.post(
+        f"/api/conversations/{chat_id}/resume",
+        files={"file": ("asha_cv.docx", buffer.getvalue(), "application/octet-stream")},
+    )
+    assert response.status_code == 200, response.text
+    out = response.json()
+    assert out["user_message"]["kind"] == "resume" and out["user_message"]["filename"] == "asha_cv.docx"
+    jobs = out["reply"]["jobs"]
+    assert out["reply"]["status"] == "jobs" and len(jobs) >= 2 and jobs[0]["fit"] == 88
+    assert all(j["link"].startswith("https://alumnx.com/jobs/") for j in jobs)
+    assert conftest.posted == []  # post_job was never reached
+
+    usage = (await client.get(f"/api/messages/{out['reply']['id']}/usage")).json()
+    assert {"resume:profile", "agent:plan", "jobs:rerank", "agent:answer"} <= {
+        s["stage"] for s in usage["by_stage"]
+    }
+    async with SessionLocal() as session:
+        stored = (
+            (await session.execute(select(ResumeProfile).where(ResumeProfile.user_id == user["id"])))
+            .scalars()
+            .one()
+        )
+        assert "asha.rao@example.com" not in json.dumps(stored.profile) and "98765" not in json.dumps(
+            stored.profile
+        )
+    assert (await client.get("/api/auth/me")).json()["has_resume"] is True
+    assert (await client.delete("/api/resume")).status_code == 204
+    assert (await client.get("/api/resume")).json() == {"on_file": False}
+
+
+async def test_bad_upload_is_refused_with_a_clear_message(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    response = await client.post(
+        f"/api/conversations/{chat_id}/resume",
+        files={"file": ("cv.pdf", b"MZ not a pdf" * 50, "application/pdf")},
+    )
+    assert response.status_code == 422 and "PDF or Word" in response.json()["detail"]
+
+
+async def test_dashboard_is_admin_only_and_separates_human_from_ai(client, llm):
+    await new_user(client)
+    chat_id = await new_chat(client)
+    reply = (await say(client, chat_id, "Who founded Alumnx AI Labs?"))["reply"]
+    await client.post(f"/api/messages/{reply['id']}/feedback", json={"rating": "not_happy"})
+    other = await new_chat(client)
+    await say(client, other, "What is the AI FDE Accelerator?")  # no human feedback here
+    assert (await client.get("/api/admin/overview")).status_code == 403
+
+    client.cookies.clear()
+    login = await client.post(
+        "/api/auth/login", json={"email": "admin@example.com", "password": "admin-password"}
+    )
+    assert login.status_code == 200 and login.json()["role"] == "admin"
+    data = (await client.get("/api/admin/overview")).json()
+    assert data["sentiment_by_source"]["human"]["not_happy"] >= 1
+    assert sum(data["sentiment_by_source"]["ai"].values()) >= 1
+    assert data["agreement"]["conversations"] >= 1
+    assert data["totals"]["cost_usd"] > 0 and data["usage"]["by_stage"]
+    assert any(c["category"] for c in data["categories"])
+    assert data["unanswered"], "refused questions from earlier tests should be listed"
+
+    table = (await client.get("/api/admin/conversations")).json()
+    row = next(r for r in table if r["id"] == chat_id)
+    assert (
+        row["sentiment"]["source"] == "human"
+        and row["sentiment"]["human"] == "not_happy"
+        and row["sentiment"]["ai"]
+    )
+    assert "*" in row["email"]
+    ai_row = next(r for r in table if r["id"] == other)
+    assert ai_row["sentiment"]["source"] == "ai"
+    detail = (await client.get(f"/api/admin/conversations/{chat_id}")).json()
+    assert detail["messages"][1]["usage_detail"]["total"]["calls"] >= 2
+    assert (await client.get("/api/admin/kb")).json()["sections"] >= 40
+
+
+async def test_daily_cost_cap_stops_new_messages(client, llm, monkeypatch):
+    from app.config import get_settings
+
+    await new_user(client)
+    chat_id = await new_chat(client)
+    monkeypatch.setattr(get_settings(), "daily_cost_cap_usd", 0.0)
+    response = await client.post(f"/api/conversations/{chat_id}/messages", json={"text": "hello"})
+    assert response.status_code == 429 and "budget" in response.json()["detail"]
+    assert llm.calls == []  # refused before any model call
+
+
+async def test_every_model_call_is_in_the_ledger(client, llm):
+    user = await new_user(client)
+    chat_id = await new_chat(client)
+    await say(client, chat_id, "Who founded Alumnx AI Labs?")
+    async with SessionLocal() as session:
+        rows = (
+            (await session.execute(select(ModelCall).where(ModelCall.user_id == user["id"]))).scalars().all()
+        )
+        assert len(rows) == len(llm.calls) + 1  # every generate call, plus the query embedding
+        assert all(r.conversation_id == chat_id and r.message_id for r in rows)
+        assert (await session.get(User, user["id"])).notes == []
