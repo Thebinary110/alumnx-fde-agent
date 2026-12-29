@@ -47,8 +47,13 @@ def grade(item: dict, status: str, text: str, sources: list[dict], trace: list[d
     forbidden = [pattern for pattern in item.get("exclude", []) if re.search(pattern, text, flags)]
     source_ok = None
     if item.get("source") and status == "answered":
-        wanted = item["source"].lower()
-        source_ok = any(wanted in f"{s.get('path', '')} {s.get('title', '')}".lower() for s in sources)
+        # Right if a cited section lies under the expected part of the document, or is one of the sections
+        # listed as stating the fact (some facts are stated in more than one place).
+        wanted, stated_in = item["source"].lower(), set(item.get("answer_in", []))
+        source_ok = any(
+            wanted in f"{s.get('path', '')} {s.get('title', '')}".lower() or s.get("title") in stated_in
+            for s in sources
+        )
     checks = {
         "status": status in item["status"],
         "facts": not missing,
