@@ -1,0 +1,58 @@
+{
+ "question": "What is the fee for the AI FDE Accelerator?",
+ "run_at": "2026-12-30T11:52:48+00:00",
+ "status": "answered",
+ "reply": "Hi Asha! The AI FDE Accelerator comes in two plans:\n\n• **Standard**: **₹20,060** (incl. GST)\n• **With Placement Support**: **₹25,000** (incl. GST)\n\nThe placement support plan includes additional training, mock interviews, and personal support from Vijender for deserving candidates. Would you like to know more about what's included in these plans?",
+ "sources": [
+  "3. Our programs and curriculum",
+  "3. Our programs and curriculum > 3.1 AI FDE Accelerator > The two plans"
+ ],
+ "searched_for": [
+  "AI FDE Accelerator fee",
+  "What is the fee for the AI FDE Accelerator?"
+ ],
+ "sections_shown": 6,
+ "settings": {
+  "kb_top_k": 5,
+  "kb_max_sections": 8
+ },
+ "calls": [
+  {
+   "stage": "agent:plan",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 1228,
+   "output_tokens": 22,
+   "cost_usd": 0.00034,
+   "seconds": 1.17
+  },
+  {
+   "stage": "kb:embed",
+   "model": "gemini-embedding-001",
+   "input_tokens": 16,
+   "output_tokens": 0,
+   "cost_usd": 2e-06,
+   "seconds": 0.0
+  },
+  {
+   "stage": "agent:answer",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 2718,
+   "output_tokens": 117,
+   "cost_usd": 0.000855,
+   "seconds": 1.09
+  },
+  {
+   "stage": "analyst",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 237,
+   "output_tokens": 58,
+   "cost_usd": 0.000146,
+   "seconds": 0.95
+  }
+ ],
+ "total": {
+  "input_tokens": 4199,
+  "output_tokens": 197,
+  "cost_usd": 0.001343
+ }
+}

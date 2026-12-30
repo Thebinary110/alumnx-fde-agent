@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from app.agent.prompts import build_system, kb_outline
 from app.config import get_settings
 from app.kb.index import KBIndex
 from app.kb.ingest import clean_markdown, find_contact, split_sections
@@ -60,3 +61,22 @@ def test_sections_with_equal_scores_come_back_in_document_order():
     index = KBIndex(SECTIONS, [[1.0, 0.0] for _ in SECTIONS])
     hits = index.search("qqqq wwww", query_vector=[1.0, 0.0], top_k=5)
     assert [h.section.ref for h in hits] == [s.ref for s in SECTIONS[:5]]
+
+
+def test_instructions_name_the_parts_of_the_knowledge_base_from_its_own_headings():
+    paths = [s.path for s in SECTIONS]
+    outline = kb_outline(paths)
+    assert outline.count("\n") == 1
+    assert "; 4. AI and ML career advice; 5. Projects and success stories; " in outline
+    assert "4.7 Common mistakes" not in outline and kb_outline(paths, depth=0) == ""
+    deeper = kb_outline(paths, depth=2)
+    assert "  4. AI and ML career advice: 4.1 Know the roles; " in deeper
+    assert "4.7 Common mistakes" in deeper and "6. FDE Talent Hunt: Prizes; " in deeper
+    split = ["Fees > Plans (part 1 of 2)", "Fees > Plans (part 2 of 2)"]  # one long section, cut in two
+    assert kb_outline(split, depth=2).endswith("  Fees: Plans\n")
+    assert "Refund policy" in kb_outline(["Refund policy"])  # a part added tomorrow is named too
+
+    common = {"name": "Asha", "notes": [], "resume": None, "summary": ""}
+    assert outline in build_system(**common, kb_text=None, kb_paths=paths)
+    # with the whole document in the prompt every heading is already there
+    assert "has these parts" not in build_system(**common, kb_text="[KB-01] Overview", kb_paths=paths)

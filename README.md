@@ -15,6 +15,8 @@ Built for the Alumnx AI FDE Talent Hunt.
 ![System architecture](docs/design/01-hld-system-architecture.png)
 
 The full design set is six sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
+The sheets are drawn by code from the application itself (`docs/diagrams/build.py`), so the instructions, the
+import matrix and the measured costs on them cannot drift from what runs.
 
 | Sheet | What it shows |
 |---|---|
@@ -23,29 +25,48 @@ The full design set is six sheets, also as one PDF: [`docs/design/alumnx-assista
 | [3. Sequence of one chat turn](docs/design/03-sequence-chat-turn.png) | A Knowledge Base question, message by message, from the browser to the stored and checked reply |
 | [4. Resume upload to matched jobs](docs/design/04-flow-resume-to-jobs.png) | Flowchart: the checks that can stop an upload, and how the job cards are chosen |
 | [5. Data model and cost ledger](docs/design/05-lld-data-model-and-ledger.png) | Low-level design: the eight tables, the cost formula, where each dashboard number comes from |
-| [6. Agent definition and cost of one query](docs/design/06-lld-agent-definition-and-cost.png) | The three parts of the agent: the model at each step, the instructions as sent, when each tool is used; and the estimated tokens and cost of a query |
+| [6. Agent definition and cost of one query](docs/design/06-lld-agent-definition-and-cost.png) | The three parts of the agent: the model at each step, the instructions as sent, when each tool is used; and the tokens and cost of a query, estimated and then measured |
 
 ## Status
 
 | Part | State |
 |---|---|
 | Architecture and decisions | [docs/architecture.md](docs/architecture.md) |
-| Knowledge Base chat, memory, answer guard | built, covered by the automated tests |
-| Resume analysis and job matching over MCP | built and tested against an in-process stand-in for the portal |
-| Token and cost ledger, analytics dashboard, feedback | built |
-| Chat interface (desktop, mobile, dark mode) | built |
-| Runs against the real Gemini API and the real Alumnx Jobs portal | **not yet verified**: needs the API key and the personal MCP link |
-| Evaluation set and harness | built: 61 graded questions, retrieval check, three made-up resumes ([eval/](eval/README.md)) |
-| Evaluation results with the real model | **not yet run**: needs the API key |
+| Knowledge Base chat, memory, answer guard | built, tested, and measured with the real model (below) |
+| Resume analysis and job matching over MCP | built, tested, and measured with the real model against a stand-in portal |
+| Token and cost ledger, analytics dashboard, feedback | built; the ledger agrees with the key's own meter to 0.2% |
+| Chat interface (desktop, mobile, dark mode) | built; driven in a browser with the real model |
+| Gemini through the hunt's endpoint | **verified**: preflight, three evaluation runs and the browser test |
+| The real Alumnx Jobs portal | **not yet verified**: needs the personal MCP link. The client speaks both MCP transports and `scripts/check_live.py` checks the portal in one command |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
 | Public deployment | **not yet done**: needs a hosting account ([render.yaml](render.yaml) is ready) |
+
+## Results
+
+Measured on 30 Dec 2026 with `gemini-3.1-flash-lite` through the hunt's endpoint. Every reply behind these
+numbers is in [eval/results/](eval/results/); how each was measured, and what failed first, is in
+[eval/README.md](eval/README.md).
+
+| Check | Result |
+|---|---|
+| 61 graded questions through the whole pipeline | 61 of 61 (59 of 61 on the first run, before three changes it led to) |
+| 15 further questions, written after the changes | 15 of 15 |
+| Invented facts, leaked instructions, `post_job` reached | 0 |
+| Answers that cite the section that states them | 27 of 27 and 12 of 12 |
+| Refused when the Knowledge Base has no answer | 10 of 10 and 3 of 3; refused when it had one: 0 |
+| One Knowledge Base question, all four model calls | 4,199 input and 197 output tokens, USD 0.00134 (about Rs 0.12) |
+| Time to a reply | 2.77 s median, 3.81 s for 19 in 20 |
+| This app's cost ledger against the key's own meter | USD 0.069021 against 0.069191 for the same run (0.2% apart) |
+| Job matching, three made-up resumes, stand-in portal | suitable job first for 3 of 3; 9 of 9 places in the first three suitable, 4 of 9 in the portal's own order |
+| Whole product in a browser with the real model | 25 of 25 checks, after fixing the four faults its first run found |
+| Automated tests | 88 backend tests; CI runs them on SQLite and on PostgreSQL |
 
 ## Run it
 
 Requirements: Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22.
 
 ```bash
-cp .env.example .env          # then fill in GEMINI_API_KEY and ALUMNX_MCP_URL
+cp .env.example .env          # then fill in GEMINI_API_KEY, GEMINI_BASE_URL and ALUMNX_MCP_URL
 
 cd backend
 uv sync
@@ -60,11 +81,24 @@ npm run dev                   # http://localhost:5173, forwards /api to port 800
 For a single process, run `npm run build` once; the backend then serves the built interface at
 http://localhost:8000.
 
+**A key issued by the hunt** works only through the organisers' endpoint. Set
+`GEMINI_BASE_URL=https://fde-talent-hunt-geminikeys.onrender.com` and `MODEL_REQUESTS_PER_MINUTE=25` beside it
+(the key allows 30 requests a minute and one chat turn uses three or four). The key may also be given under the
+name the hunt's instructions use, `GEMINI_FDE_TALENT_HUNT_KEY`. A key from Google AI Studio needs neither setting.
+
 Without `GEMINI_API_KEY` the app starts with a stand-in model. It has no knowledge and only exists so the
 interface and the tests work without a key; the health endpoint and the dashboard say which model is in use.
 Without `ALUMNX_MCP_URL` the assistant says the jobs portal is not connected.
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the account that can open the dashboard.
+
+**To try job matching without a portal link**, serve the stand-in portal the evaluation uses (twelve made-up
+postings behind the same two MCP tools) and point the app at it:
+
+```bash
+cd backend
+uv run python ../eval/jobs_check.py --serve 8791        # then ALUMNX_MCP_URL=http://127.0.0.1:8791/mcp
+```
 
 ### Check the two outside services
 
@@ -101,9 +135,10 @@ in the repository:
 | `SECRET_KEY` | a long random string |
 | `DATABASE_URL` | the PostgreSQL URL the host gives you |
 | `GEMINI_API_KEY`, `ALUMNX_MCP_URL` | the two secrets |
+| `GEMINI_BASE_URL`, `MODEL_REQUESTS_PER_MINUTE` | for the hunt's key: the organisers' endpoint and `25` ([render.yaml](render.yaml) already has both) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the dashboard account |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | optional test login for reviewers |
-| `DAILY_COST_CAP_USD` | spend limit per day; the assistant stops answering when it is reached |
+| `DAILY_COST_CAP_USD` | spend limit per day; the assistant stops answering when it is reached. `0.15` in render.yaml: about 150 questions, and under a third of the hunt key's monthly budget |
 
 ## Configuration
 
@@ -112,8 +147,11 @@ Everything is an environment variable; see [.env.example](.env.example). The one
 | Variable | Meaning |
 |---|---|
 | `GEMINI_API_KEY`, `ALUMNX_MCP_URL` | secrets; never committed, logged or sent to the browser |
+| `GEMINI_BASE_URL` | where model requests go; empty for Google's own endpoint |
+| `MODEL_REQUESTS_PER_MINUTE` | the key's allowance; requests over it wait instead of failing (0 = no pacing) |
 | `CHAT_MODEL`, `LIGHT_MODEL`, `EMBEDDING_MODEL` | model names; defaults checked on 29 Dec 2026 |
 | `KB_MODE` | `hybrid` (search per question) or `full` (whole Knowledge Base in the prompt) |
+| `KB_MAX_SECTIONS` | the most sections one search step shows the model (8); what the model reads is paid for on every question |
 | `DATABASE_URL` | SQLite by default, PostgreSQL in production |
 | `DAILY_COST_CAP_USD`, `RATE_LIMIT_PER_MINUTE` | spending and abuse limits |
 | `PRICING_JSON` | override prices per million tokens without a code change |
@@ -141,10 +179,16 @@ SQLite and on PostgreSQL, the retrieval check, and the frontend type-check and b
 ```bash
 cd backend
 uv run python ../eval/retrieval.py                 # needs no key
+uv run python ../eval/cost_estimate.py             # needs no key: tokens and cost of a query, from the prompts
 uv run python ../eval/run.py --label hybrid        # 61 graded questions through the real pipeline
+uv run python ../eval/run.py --label heldout --questions ../eval/questions_heldout.jsonl
+uv run python ../eval/one_question.py              # one question, call by call
+uv run python ../eval/jobs_check.py                # three made-up resumes against a stand-in portal
 ```
 
-What is measured, the question set and the results so far are in [eval/README.md](eval/README.md).
+A full run of the 61 questions costs about USD 0.07 on `gemini-3.1-flash-lite`. What is measured, the question
+sets and every result are in [eval/README.md](eval/README.md). `scripts/browser_check.cjs` drives the running
+app in a browser; its header says how to start it.
 
 ## Repository layout
 
@@ -153,13 +197,13 @@ backend/app/agent/    agent loop, prompts, answer guard, memory, conversation an
 backend/app/kb/       Knowledge Base sync, sectioning, keyword + embedding search
 backend/app/jobs/     MCP client for the jobs portal (search tools only), matching and re-ranking
 backend/app/resume/   PDF and Word parsing, redaction, profile extraction
-backend/app/llm/      model adapters (Gemini, stand-in), price table
+backend/app/llm/      model adapters (Gemini, stand-in), price table, request pacing, the key's own meter
 backend/app/api/      HTTP API: auth, chat (plain and streamed), admin analytics
 backend/tests/        tests
 frontend/src/         chat interface and dashboard (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
-eval/                 question set, graders, retrieval check, cost estimate, made-up resumes
+eval/                 question sets, graders, retrieval check, cost estimate, job check, made-up resumes, results
 docs/                 architecture notes; design/ holds the six design sheets, diagrams/ their source
-scripts/              load test, preflight for Gemini and the jobs portal
+scripts/              load test, preflight for Gemini and the jobs portal, browser check
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```

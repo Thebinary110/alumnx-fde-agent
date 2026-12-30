@@ -1,0 +1,382 @@
+{
+ "run_at": "2026-12-30T11:45:54+00:00",
+ "portal": "stand-in inside the script, twelve made-up postings",
+ "passed": 3,
+ "resumes": 3,
+ "requests_passed": 2,
+ "requests": 2,
+ "cost_usd": 0.006559,
+ "items": [
+  {
+   "resume": "asha_rao_backend_3y",
+   "who": "backend developer, 3 years, has built RAG and an MCP server",
+   "profile": {
+    "headline": "Backend Developer, 3 years",
+    "seniority": "mid",
+    "years_experience": 3,
+    "target_roles": [
+     "AI Engineer",
+     "Forward Deployed Engineer",
+     "Backend Developer"
+    ]
+   },
+   "searches": [
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "found": 6,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "AI Engineer",
+     "found": 5,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Forward Deployed Engineer",
+     "found": 6,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Backend Developer",
+     "found": 3,
+     "error": null
+    }
+   ],
+   "candidates": 11,
+   "shown": [
+    {
+     "id": "j03",
+     "title": "AI Engineer",
+     "fit": 100,
+     "reason": "This role perfectly aligns with your current experience, target role, and specific technical stack including RAG and MCP.",
+     "gaps": []
+    },
+    {
+     "id": "j08",
+     "title": "Backend Developer (Python)",
+     "fit": 95,
+     "reason": "This is a strong match for your backend development background and experience with your core technology stack.",
+     "gaps": []
+    },
+    {
+     "id": "j05",
+     "title": "Forward Deployed Engineer",
+     "fit": 90,
+     "reason": "This role matches your target profile and technical skills, though it requires strong communication for client-facing work.",
+     "gaps": [
+      "Communication"
+     ]
+    }
+   ],
+   "portal_order_first_five": [
+    "j01",
+    "j03",
+    "j05",
+    "j08",
+    "j09"
+   ],
+   "good_in_first_three": {
+    "ranked": 3,
+    "portal_order": 2
+   },
+   "checks": {
+    "ranked_by_the_model": true,
+    "first_job_fits": true,
+    "no_misfit_in_the_first_three": true,
+    "links_are_the_portals_own": true,
+    "every_job_has_a_reason": true
+   },
+   "passed": true,
+   "by_stage": [
+    {
+     "stage": "resume:profile",
+     "calls": 1,
+     "input_tokens": 321,
+     "cached_tokens": 0,
+     "output_tokens": 261,
+     "thinking_tokens": 0,
+     "cost_usd": 0.000472,
+     "latency_ms": 2121,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    },
+    {
+     "stage": "jobs:rerank",
+     "calls": 1,
+     "input_tokens": 1061,
+     "cached_tokens": 0,
+     "output_tokens": 842,
+     "thinking_tokens": 0,
+     "cost_usd": 0.001528,
+     "latency_ms": 2677,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    }
+   ],
+   "cost_usd": 0.002
+  },
+  {
+   "resume": "rohan_mehta_fresher_frontend",
+   "who": "final-year student, React and TypeScript",
+   "profile": {
+    "headline": "Final-year engineering student",
+    "seniority": "student",
+    "years_experience": 0,
+    "target_roles": [
+     "Frontend Developer",
+     "Software Engineer"
+    ]
+   },
+   "searches": [
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "found": 9,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Frontend Developer",
+     "found": 4,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Software Engineer",
+     "found": 5,
+     "error": null
+    }
+   ],
+   "candidates": 11,
+   "shown": [
+    {
+     "id": "j06",
+     "title": "Frontend Intern",
+     "fit": 95,
+     "reason": "This internship perfectly matches your current student status and your core skills in React and Tailwind CSS.",
+     "gaps": []
+    },
+    {
+     "id": "j10",
+     "title": "Junior Software Engineer",
+     "fit": 90,
+     "reason": "This junior role aligns well with your target roles and includes mentorship suitable for a fresh graduate.",
+     "gaps": []
+    },
+    {
+     "id": "j02",
+     "title": "React Developer",
+     "fit": 85,
+     "reason": "This role is an excellent fit for your skills and target roles, specifically welcoming freshers with strong projects.",
+     "gaps": []
+    }
+   ],
+   "portal_order_first_five": [
+    "j01",
+    "j02",
+    "j03",
+    "j04",
+    "j05"
+   ],
+   "good_in_first_three": {
+    "ranked": 3,
+    "portal_order": 1
+   },
+   "checks": {
+    "ranked_by_the_model": true,
+    "first_job_fits": true,
+    "no_misfit_in_the_first_three": true,
+    "links_are_the_portals_own": true,
+    "every_job_has_a_reason": true
+   },
+   "passed": true,
+   "by_stage": [
+    {
+     "stage": "resume:profile",
+     "calls": 1,
+     "input_tokens": 244,
+     "cached_tokens": 0,
+     "output_tokens": 221,
+     "thinking_tokens": 0,
+     "cost_usd": 0.000392,
+     "latency_ms": 1768,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    },
+    {
+     "stage": "jobs:rerank",
+     "calls": 1,
+     "input_tokens": 1042,
+     "cached_tokens": 0,
+     "output_tokens": 814,
+     "thinking_tokens": 0,
+     "cost_usd": 0.001481,
+     "latency_ms": 2571,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    }
+   ],
+   "cost_usd": 0.001874
+  },
+  {
+   "resume": "meera_iyer_senior_data_scientist",
+   "who": "lead data scientist, 9 years, credit risk and forecasting",
+   "profile": {
+    "headline": "Lead Data Scientist, 9 years",
+    "seniority": "lead",
+    "years_experience": 9,
+    "target_roles": [
+     "Lead Data Scientist",
+     "Machine Learning Lead"
+    ]
+   },
+   "searches": [
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "found": 7,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Lead Data Scientist",
+     "found": 4,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Machine Learning Lead",
+     "found": 3,
+     "error": null
+    }
+   ],
+   "candidates": 7,
+   "shown": [
+    {
+     "id": "j07",
+     "title": "Lead Machine Learning Engineer",
+     "fit": 95,
+     "reason": "This role perfectly aligns with your leadership experience and technical stack in credit risk and MLOps.",
+     "gaps": []
+    },
+    {
+     "id": "j11",
+     "title": "Principal Data Scientist, Risk",
+     "fit": 92,
+     "reason": "An excellent match for your seniority and domain expertise in credit risk and statistical modeling.",
+     "gaps": []
+    },
+    {
+     "id": "j01",
+     "title": "Senior Data Scientist",
+     "fit": 85,
+     "reason": "Strong alignment with your core skills and retail forecasting background, though slightly below your current lead level.",
+     "gaps": []
+    }
+   ],
+   "portal_order_first_five": [
+    "j01",
+    "j03",
+    "j05",
+    "j07",
+    "j08"
+   ],
+   "good_in_first_three": {
+    "ranked": 3,
+    "portal_order": 1
+   },
+   "checks": {
+    "ranked_by_the_model": true,
+    "first_job_fits": true,
+    "no_misfit_in_the_first_three": true,
+    "links_are_the_portals_own": true,
+    "every_job_has_a_reason": true
+   },
+   "passed": true,
+   "by_stage": [
+    {
+     "stage": "resume:profile",
+     "calls": 1,
+     "input_tokens": 277,
+     "cached_tokens": 0,
+     "output_tokens": 244,
+     "thinking_tokens": 0,
+     "cost_usd": 0.000435,
+     "latency_ms": 2364,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    },
+    {
+     "stage": "jobs:rerank",
+     "calls": 1,
+     "input_tokens": 801,
+     "cached_tokens": 0,
+     "output_tokens": 542,
+     "thinking_tokens": 0,
+     "cost_usd": 0.001013,
+     "latency_ms": 2220,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    }
+   ],
+   "cost_usd": 0.001449
+  }
+ ],
+ "request_items": [
+  {
+   "resume": "asha_rao_backend_3y",
+   "asked_for": "React developer",
+   "found_by_the_portal": 5,
+   "shown": [
+    {
+     "id": "j02",
+     "title": "React Developer",
+     "fit": 10
+    }
+   ],
+   "note": "These are the open jobs of the kind asked for. None is a close match for the resume on file; say so plainly.",
+   "checks": {
+    "something_is_shown": true,
+    "only_the_kind_asked_for": true,
+    "ordered_by_fit": true
+   },
+   "passed": true,
+   "cost_usd": 0.000817
+  },
+  {
+   "resume": "asha_rao_backend_3y",
+   "asked_for": "remote",
+   "found_by_the_portal": 2,
+   "shown": [
+    {
+     "id": "j10",
+     "title": "Junior Software Engineer",
+     "fit": 20
+    },
+    {
+     "id": "j02",
+     "title": "React Developer",
+     "fit": 15
+    }
+   ],
+   "note": "These are the open jobs of the kind asked for. None is a close match for the resume on file; say so plainly.",
+   "checks": {
+    "something_is_shown": true,
+    "only_the_kind_asked_for": true,
+    "ordered_by_fit": true
+   },
+   "passed": true,
+   "cost_usd": 0.000419
+  }
+ ]
+}

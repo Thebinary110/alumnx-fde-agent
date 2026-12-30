@@ -127,7 +127,11 @@ export interface Overview {
     resume_matches: number;
     errors: number;
   };
-  budget: { spent_today_usd: number; daily_cap_usd: number };
+  budget: {
+    spent_today_usd: number;
+    daily_cap_usd: number;
+    provider: { budget_usd: number; spent_usd: number; remaining_usd: number; requests: number } | null;
+  };
   categories: { category: string; count: number }[];
   uncategorised: number;
   reply_status: { status: string; count: number }[];

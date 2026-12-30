@@ -6,14 +6,20 @@ import asyncio
 import time
 from typing import Any, Literal
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
-from app.config import get_settings
-from app.llm.base import LLMError, LLMResult, ToolCall, ToolSpec, Turn
+from app.config import Settings, get_settings
+from app.llm.base import BudgetExhausted, LLMError, LLMResult, ToolCall, ToolSpec, Turn
+from app.llm.pacing import Pacer
 from app.llm.pricing import Usage
 
 _RETRYABLE = {429, 500, 502, 503, 504}
+# Seconds to wait before each further attempt. A per-minute limit is waited out for a whole minute in all:
+# a slow answer is better than none, and the pacer normally keeps a request from getting here.
+_WAITS = {429: (8.0, 22.0, 32.0)}
+_DEFAULT_WAITS = (1.0, 3.0)
 # The model produced nothing usable (a known, occasional failure of tool calling); asking again usually works.
 _EMPTY_FINISH = {"MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "MALFORMED_RESPONSE"}
 
@@ -45,22 +51,53 @@ def _contents(turns: list[Turn]) -> list[types.Content]:
     return out
 
 
+def client_options(settings: Settings) -> types.HttpOptions:
+    """Where requests go and how long one may take. A key issued for another endpoint is useless without it."""
+    return types.HttpOptions(
+        base_url=settings.gemini_base_url.strip() or None, timeout=int(settings.model_timeout_s * 1000)
+    )
+
+
+def classify(code: int | None, message: str) -> str:
+    """What a failed request calls for: "budget" (stop), "retry" (wait and ask again) or "fail"."""
+    if code == 429 and "budget" in message.lower():
+        return "budget"
+    return "retry" if code in _RETRYABLE else "fail"
+
+
 class GeminiLLM:
-    def __init__(self, api_key: str) -> None:
-        self._client = genai.Client(api_key=api_key)
+    def __init__(self, api_key: str, *, sleep=asyncio.sleep) -> None:
         self._settings = get_settings()
+        self._key = api_key
+        self._client = genai.Client(api_key=api_key, http_options=client_options(self._settings))
+        self._pacer = Pacer(self._settings.model_requests_per_minute)
+        self._sleep = sleep
 
     async def _with_retry(self, call):
-        delay = 1.0
-        for attempt in range(3):
+        attempt = 0
+        while True:
+            await self._pacer.wait()  # every attempt is a request the provider counts
             try:
                 return await call()
             except errors.APIError as exc:
-                if exc.code in _RETRYABLE and attempt < 2:
-                    await asyncio.sleep(delay)
-                    delay *= 3
+                message = str(exc.message or exc).replace(self._key, "[hidden]")
+                kind = classify(exc.code, message)
+                if kind == "budget":
+                    raise BudgetExhausted("the key's budget is used up") from None
+                waits = _WAITS.get(exc.code, _DEFAULT_WAITS)
+                if kind == "retry" and attempt < len(waits):
+                    if exc.code == 429:
+                        self._pacer.hold(waits[attempt])
+                    await self._sleep(waits[attempt])
+                    attempt += 1
                     continue
-                raise LLMError(f"model call failed ({exc.code}): {exc.message}") from None
+                raise LLMError(f"model call failed ({exc.code}): {message[:300]}") from None
+            except httpx.HTTPError as exc:  # no answer at all: a sleeping endpoint, a dropped connection
+                if attempt < len(_DEFAULT_WAITS):
+                    await self._sleep(_DEFAULT_WAITS[attempt])
+                    attempt += 1
+                    continue
+                raise LLMError(f"model endpoint did not answer ({type(exc).__name__})") from None
 
     async def generate(
         self,

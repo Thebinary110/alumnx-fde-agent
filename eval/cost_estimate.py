@@ -54,12 +54,15 @@ def tokens(text: str) -> int:
 def measured() -> dict:
     """Sizes counted from the repository's own text."""
     settings = get_settings()
+    sections = ingest.split_sections(ingest.clean_markdown(settings.kb_snapshot.read_text(encoding="utf-8")))
     system = prompts.build_system(
         name="Asha",
         notes=["final-year CSE student", "wants an AI Engineer role"],
         resume="yes (Backend engineer, 3 years; call read_resume for details)",
         summary="none (this is the start)",
         kb_text=None,
+        kb_paths=[s.path for s in sections],
+        outline_depth=settings.kb_outline_depth,
     )
     tools = json.dumps(
         [
@@ -67,22 +70,25 @@ def measured() -> dict:
             for t in (loop.SEARCH_KB, loop.READ_RESUME, loop.FIND_JOBS)
         ]
     )
-    sections = ingest.split_sections(ingest.clean_markdown(settings.kb_snapshot.read_text(encoding="utf-8")))
     index = kb_index.KBIndex(sections, None)
-    questions, retrieved = [], []
+    questions, retrieved, retrieved_most = [], [], []
+
+    def size(hits) -> int:
+        return sum(
+            tokens(json.dumps({"ref": h.section.ref, "path": h.section.path, "text": h.section.text}))
+            for h in hits
+        )
+
     for line in (REPO / "eval" / "questions.jsonl").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         question = json.loads(line)["turns"][-1]
-        hits = index.search(question, None, top_k=settings.kb_top_k)
         questions.append(tokens(question))
-        retrieved.append(
-            sum(
-                tokens(json.dumps({"ref": h.section.ref, "path": h.section.path, "text": h.section.text}))
-                for h in hits
-            )
-        )
+        retrieved.append(size(index.search(question, None, top_k=settings.kb_top_k)))
+        # several searches in one step are ranked together and cut to this many sections
+        retrieved_most.append(size(index.search(question, None, top_k=settings.kb_max_sections)))
     retrieved.sort()
+    retrieved_most.sort()
     resumes = [
         tokens(extract.redact(extract.extract_text(p.name, p.read_bytes())))
         for p in sorted((REPO / "eval" / "resumes").glob("*.docx"))
@@ -93,6 +99,9 @@ def measured() -> dict:
         "question": round(statistics.mean(questions)),
         "retrieved_median": round(statistics.median(retrieved)),
         "retrieved_p90": retrieved[int(0.9 * len(retrieved))],
+        "retrieved_most_p90": retrieved_most[int(0.9 * len(retrieved_most))],
+        "max_sections": settings.kb_max_sections,
+        "carried_messages": memory.SUMMARISE_EVERY,
         "kb_sections": len(sections),
         "kb_tokens": sum(tokens(s.searchable) for s in sections),
         "resume": max(RESUME_PAGE, round(statistics.mean(resumes)) if resumes else 0),
@@ -125,10 +134,13 @@ def scenarios(m: dict) -> list[dict]:
             ("agent:answer", "chat", plan + TOOL_CALL + retrieved, out),
         ]
 
-    worst, plan = [], fixed + history + m["question"]
+    # The longest prompt the limits allow: the recent window, the messages still waiting for the summary, and
+    # on every search step as many sections as one step may show.
+    longest_history = history + (m["carried_messages"] // 2) * exchange
+    worst, plan = [], fixed + longest_history + m["question"]
     for _ in range(m["max_steps"] - 1):  # every step but the last may search; the last must answer
-        worst += [("agent:plan", "chat", plan, TOOL_CALL), ("kb:embed", "embedding", 3 * m["question"], 0)]
-        plan += TOOL_CALL + m["retrieved_p90"]
+        worst += [("agent:plan", "chat", plan, TOOL_CALL), ("kb:embed", "embedding", 4 * m["question"], 0)]
+        plan += TOOL_CALL + m["retrieved_most_p90"]
     worst += [("agent:answer", "chat", plan, 2 * ANSWER), ("analyst", "light", labels_later, LABELS)]
 
     jobs_plan = fixed + history + m["question"]
@@ -156,7 +168,7 @@ def scenarios(m: dict) -> list[dict]:
         },
         {
             "id": "kb_worst",
-            "name": f"Worst case: all {m['max_steps']} steps used, large sections",
+            "name": f"Worst case: {m['max_steps']} steps, {m['max_sections']} large sections in each",
             "calls": worst,
         },
         {

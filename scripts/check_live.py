@@ -145,17 +145,18 @@ async def check_gemini(settings, secrets: list[str]) -> None:
 
 async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> None:
     """`target` is the personal MCP link (or, in a test, an in-process server)."""
-    from mcp import Client
-
     from app.jobs.portal import ALLOWED_TOOLS, JobsPortal, _find_items
 
     print("\nAlumnx Jobs portal (MCP)")
+    portal = JobsPortal(target, timeout_s)
     try:
-        async with asyncio.timeout(timeout_s + 10):
-            async with Client(target, read_timeout_seconds=timeout_s) as client:
+        async with asyncio.timeout(timeout_s + 20):
+            async with portal.connect() as client:  # streamable HTTP or SSE, whichever the link answers on
                 listed = await client.list_tools()
                 names = [t.name for t in listed.tools]
-                report(True, "connected and listed tools", ", ".join(names))
+                report(
+                    True, "connected and listed tools", f"{', '.join(names)} (transport: {portal.transport})"
+                )
                 for wanted in sorted(ALLOWED_TOOLS):
                     found = next((t for t in listed.tools if t.name == wanted), None)
                     if found is None:
@@ -175,7 +176,6 @@ async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> N
         report(False, "connect to the portal", scrub(type(exc).__name__, secrets))
         return
 
-    portal = JobsPortal(target, timeout_s)
     try:
         ((tool, text, jobs, error),) = await portal.search_many([("search_jobs_by_keyword", "AI Engineer")])
     except Exception as exc:
@@ -203,7 +203,7 @@ async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> N
         )
     else:
         # Show the shape of the raw answer (keys only, no content) so the parser can be adapted.
-        async with Client(target, read_timeout_seconds=timeout_s) as client:
+        async with portal.connect() as client:
             raw = await client.call_tool(
                 "search_jobs_by_keyword", portal._arguments(tool, text, 20), read_timeout_seconds=timeout_s
             )

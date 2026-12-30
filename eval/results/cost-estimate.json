@@ -27,11 +27,14 @@
  },
  "inr_per_usd": 92.0,
  "measured": {
-  "system": 731,
-  "tools": 320,
+  "system": 912,
+  "tools": 358,
   "question": 12,
   "retrieved_median": 832,
   "retrieved_p90": 1403,
+  "retrieved_most_p90": 2100,
+  "max_sections": 8,
+  "carried_messages": 8,
   "kb_sections": 45,
   "kb_tokens": 8043,
   "resume": 800,
@@ -39,7 +42,7 @@
   "labels_prompt": 349,
   "summary_prompt": 90,
   "profile_prompt": 390,
-  "rank_prompt": 248,
+  "rank_prompt": 318,
   "rank_pool": 12,
   "rank_job": 215,
   "recent_messages": 10,
@@ -50,16 +53,16 @@
    "id": "kb_first",
    "name": "Knowledge Base question, first message",
    "model_calls": 3,
-   "input_tokens": 3456,
+   "input_tokens": 3894,
    "output_tokens": 185,
-   "usd": 0.00114,
-   "inr": 0.105,
-   "per_credit": 476,
+   "usd": 0.00125,
+   "inr": 0.115,
+   "per_credit": 434,
    "calls": [
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1063,
+     "input_tokens": 1282,
      "output_tokens": 25
     },
     {
@@ -71,7 +74,7 @@
     {
      "stage": "agent:answer",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1920,
+     "input_tokens": 2139,
      "output_tokens": 100
     },
     {
@@ -86,16 +89,16 @@
    "id": "kb_later",
    "name": "Knowledge Base question, later in a chat",
    "model_calls": 3,
-   "input_tokens": 5136,
+   "input_tokens": 5574,
    "output_tokens": 185,
-   "usd": 0.00156,
-   "inr": 0.144,
-   "per_credit": 348,
+   "usd": 0.00167,
+   "inr": 0.154,
+   "per_credit": 325,
    "calls": [
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1623,
+     "input_tokens": 1842,
      "output_tokens": 25
     },
     {
@@ -107,7 +110,7 @@
     {
      "stage": "agent:answer",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 2480,
+     "input_tokens": 2699,
      "output_tokens": 100
     },
     {
@@ -122,16 +125,16 @@
    "id": "kb_refusal",
    "name": "Question the Knowledge Base cannot answer",
    "model_calls": 3,
-   "input_tokens": 3456,
+   "input_tokens": 3894,
    "output_tokens": 125,
-   "usd": 0.00105,
-   "inr": 0.097,
-   "per_credit": 517,
+   "usd": 0.00116,
+   "inr": 0.107,
+   "per_credit": 468,
    "calls": [
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1063,
+     "input_tokens": 1282,
      "output_tokens": 25
     },
     {
@@ -143,7 +146,7 @@
     {
      "stage": "agent:answer",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1920,
+     "input_tokens": 2139,
      "output_tokens": 40
     },
     {
@@ -156,54 +159,54 @@
   },
   {
    "id": "kb_worst",
-   "name": "Worst case: all 4 steps used, large sections",
+   "name": "Worst case: 4 steps, 8 large sections in each",
    "model_calls": 5,
-   "input_tokens": 16189,
+   "input_tokens": 23075,
    "output_tokens": 335,
-   "usd": 0.004539,
-   "inr": 0.418,
-   "per_credit": 119,
+   "usd": 0.006257,
+   "inr": 0.576,
+   "per_credit": 86,
    "calls": [
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1623,
+     "input_tokens": 2290,
      "output_tokens": 25
     },
     {
      "stage": "kb:embed",
      "model": "gemini-embedding-001",
-     "input_tokens": 36,
+     "input_tokens": 48,
      "output_tokens": 0
     },
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 3051,
+     "input_tokens": 4415,
      "output_tokens": 25
     },
     {
      "stage": "kb:embed",
      "model": "gemini-embedding-001",
-     "input_tokens": 36,
+     "input_tokens": 48,
      "output_tokens": 0
     },
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 4479,
+     "input_tokens": 6540,
      "output_tokens": 25
     },
     {
      "stage": "kb:embed",
      "model": "gemini-embedding-001",
-     "input_tokens": 36,
+     "input_tokens": 48,
      "output_tokens": 0
     },
     {
      "stage": "agent:answer",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 5907,
+     "input_tokens": 8665,
      "output_tokens": 200
     },
     {
@@ -218,28 +221,28 @@
    "id": "jobs",
    "name": "Job matches for a resume on file",
    "model_calls": 4,
-   "input_tokens": 7670,
+   "input_tokens": 8178,
    "output_tokens": 995,
-   "usd": 0.00341,
-   "inr": 0.314,
-   "per_credit": 159,
+   "usd": 0.003537,
+   "inr": 0.325,
+   "per_credit": 153,
    "calls": [
     {
      "stage": "agent:plan",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 1623,
+     "input_tokens": 1842,
      "output_tokens": 25
     },
     {
      "stage": "jobs:rerank",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 2978,
+     "input_tokens": 3048,
      "output_tokens": 840
     },
     {
      "stage": "agent:answer",
      "model": "gemini-3.1-flash-lite",
-     "input_tokens": 2048,
+     "input_tokens": 2267,
      "output_tokens": 70
     },
     {

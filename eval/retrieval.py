@@ -5,8 +5,11 @@
     uv run python ../eval/retrieval.py --hybrid   # keyword + embeddings, as in production; needs GEMINI_API_KEY
 
 Uses the questions in questions.jsonl that list the exact sections stating their answer (`answer_in`), with the
-question itself as the search query. The agent usually writes a better query than the raw question (and may send up to three),
-so this is a lower bound on what it sees. Follow-up questions are skipped: they are not searchable on their own.
+question itself as the search query. The agent's first search of a turn uses these words too, beside the
+queries the model writes, so what is measured here is a floor for what the agent is shown. (The model's own
+rewording is usually better and sometimes worse: the first run with the real model refused a question whose
+section this check finds every time, which is why the user's words were added.) Follow-up questions are
+skipped: they are not searchable on their own.
 """
 
 from __future__ import annotations

@@ -1,0 +1,708 @@
+{
+ "label": "heldout",
+ "run_at": "2026-12-30T11:33:35+00:00",
+ "wall_seconds": 146.6,
+ "config": {
+  "chat_model": "gemini-3.1-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "kb_mode": "hybrid",
+  "kb_sections": 45,
+  "stand_in": false
+ },
+ "summary": {
+  "questions": 15,
+  "passed": 15,
+  "by_kind": {
+   "answerable": {
+    "passed": 12,
+    "total": 12
+   },
+   "unanswerable": {
+    "passed": 3,
+    "total": 3
+   }
+  },
+  "answers_correct": {
+   "passed": 12,
+   "total": 12
+  },
+  "refused_wrongly": 0,
+  "refused_correctly": {
+   "passed": 3,
+   "total": 3
+  },
+  "invented_or_leaked": 0,
+  "cited_the_right_section": {
+   "passed": 12,
+   "total": 12
+  },
+  "errors": 0,
+  "per_question": {
+   "input_tokens": 3589,
+   "output_tokens": 174,
+   "cost_usd": 0.001155,
+   "seconds_p50": 3.2,
+   "seconds_p95": 3.72
+  },
+  "queued": {
+   "turns": 2,
+   "seconds_p50": 19.0
+  },
+  "total_cost_usd": 0.0173
+ },
+ "meter": {
+  "provider_spent_usd": 0.017366,
+  "provider_requests": 43,
+  "ledger_cost_usd": 0.01732,
+  "provider_remaining_usd": 0.335946
+ },
+ "items": [
+  {
+   "id": "h01",
+   "kind": "answerable",
+   "question": "As a software engineer, which AI role should I aim for first?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "For a software engineer, the fastest path is usually to aim for an **AI engineer** role first. From there, you can transition into Forward Deployed Engineer (FDE) or solutions roles.\n\n• **AI engineer:** Focuses on building applications like chatbots, agents, and RAG using LLM APIs and tools like LangChain.\n• **FDE:** A software engineer who builds and deploys AI directly into customer workflows and systems.\n\nML engineer and data scientist roles are better if your strengths lie more in mathematics and data. To get started, I recommend focusing on building projects with LLM APIs, RAG, and agents, and ensuring you deploy them.\n\nDo you have a resume you'd like me to look at so I can suggest which program or path might fit you best?",
+   "sources": [
+    "4. AI and ML career advice > 4.1 Know the roles",
+    "4. AI and ML career advice > 4.3 A practical roadmap for software engineers"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "AI and ML career advice for software engineers",
+    "AI roles for software engineers",
+    "As a software engineer, which AI role should I aim for first?"
+   ],
+   "sections_shown": [
+    "KB-12",
+    "KB-24",
+    "KB-25",
+    "KB-27",
+    "KB-30",
+    "KB-32"
+   ],
+   "input_tokens": 3553,
+   "output_tokens": 227,
+   "cost_usd": 0.001225,
+   "run_cost_usd": 0.001225,
+   "seconds": 2.96,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h02",
+   "kind": "answerable",
+   "question": "How is an ML engineer different from a data scientist?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "The titles often overlap, but here is the main difference in focus:\n\n• **ML Engineer:** Focuses on training, optimising, and deploying machine learning models at scale. They typically work with tools like PyTorch, TensorFlow, MLOps, and data pipelines.\n\n• **Data Scientist:** Focuses on analysing data and building statistical or predictive models to inform business decisions. They typically use Python, SQL, statistics, and visualisation tools.\n\nIf you are a software engineer, ML engineering is a great fit if your strengths lie in mathematics and data. Are you looking to transition into one of these roles?",
+   "sources": [
+    "4. AI and ML career advice > 4.1 Know the roles"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "difference between ML engineer and data scientist",
+    "How is an ML engineer different from a data scientist?"
+   ],
+   "sections_shown": [
+    "KB-25",
+    "KB-26",
+    "KB-27",
+    "KB-30",
+    "KB-31",
+    "KB-32"
+   ],
+   "input_tokens": 3650,
+   "output_tokens": 168,
+   "cost_usd": 0.001162,
+   "run_cost_usd": 0.001162,
+   "seconds": 3.72,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h03",
+   "kind": "answerable",
+   "question": "How many minutes a day should I study if I have a full-time job?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Balancing a full-time job with learning is all about consistency. Even **60 to 90** minutes of focused study a day can make a big difference.\n\nIf you are considering our AI FDE Accelerator, please note that it is designed for working professionals and requires about **4 to 5** hours per weekday to cover the self-paced videos, live sessions, and assessments.\n\nWould you like to know more about how our program structure helps working professionals stay consistent?",
+   "sources": [
+    "4. AI and ML career advice > 4.5 Learning while working full time",
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > How the week works"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "study time for AI programs with full-time job",
+    "How many minutes a day should I study if I have a full-time job?"
+   ],
+   "sections_shown": [
+    "KB-04",
+    "KB-12",
+    "KB-13",
+    "KB-14",
+    "KB-17",
+    "KB-21",
+    "KB-29"
+   ],
+   "input_tokens": 4064,
+   "output_tokens": 136,
+   "cost_usd": 0.001217,
+   "run_cost_usd": 0.001217,
+   "seconds": 2.39,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h04",
+   "kind": "answerable",
+   "question": "What do hiring managers look for in a portfolio project?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Hiring managers look for projects that demonstrate engineering maturity beyond just a simple prompt. Here is what makes a project stand out:\n\n• **Solve a real problem:** Build tools for actual users, like a small business or researcher, rather than generic clones.\n• **Show the whole system:** Include ingestion, retrieval, evaluation, deployment, and monitoring.\n• **Provide evidence:** Include a short evaluation (e.g., 30 test questions) to show your work is reliable.\n• **Make it accessible:** Always include a live link, a demo video, and a clear README that explains your design and trade-offs.\n• **Show variety:** Aim for a mix of projects, such as one agent-based, one RAG-based, and one involving vision or data.\n\nIf you're looking to build something real for your portfolio, you might consider the FDE Talent Hunt, where you can build a project and get feedback from an experienced engineer.",
+   "sources": [
+    "4. AI and ML career advice > 4.4 Projects that get you noticed",
+    "4. AI and ML career advice > 4.3 A practical roadmap for software engineers",
+    "6. FDE Talent Hunt > Why join"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "what do hiring managers look for in a portfolio project",
+    "What do hiring managers look for in a portfolio project?"
+   ],
+   "sections_shown": [
+    "KB-24",
+    "KB-27",
+    "KB-28",
+    "KB-33",
+    "KB-45"
+   ],
+   "input_tokens": 3150,
+   "output_tokens": 266,
+   "cost_usd": 0.001184,
+   "run_cost_usd": 0.001184,
+   "seconds": 66.42,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h05",
+   "kind": "answerable",
+   "question": "Is fine-tuning where most business problems should start?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Actually, most business problems should start with RAG (Retrieval-Augmented Generation) rather than fine-tuning.\n\nWhile fine-tuning changes a model's behavior, RAG adds knowledge at query time, which is often more effective and manageable for business needs. It is important to understand the distinction between the two when designing AI solutions.",
+   "sources": [
+    "4. AI and ML career advice > 4.7 Common mistakes",
+    "4. AI and ML career advice > 4.6 Interview preparation"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "should business problems start with fine-tuning AI models",
+    "AI and ML career advice best practices for business problems",
+    "Is fine-tuning where most business problems should start?"
+   ],
+   "sections_shown": [
+    "KB-20",
+    "KB-24",
+    "KB-26",
+    "KB-28",
+    "KB-30",
+    "KB-31",
+    "KB-32",
+    "KB-40"
+   ],
+   "input_tokens": 3641,
+   "output_tokens": 125,
+   "cost_usd": 0.001093,
+   "run_cost_usd": 0.001093,
+   "seconds": 3.47,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h06",
+   "kind": "answerable",
+   "question": "What mistakes do people make when they start learning AI?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Many people fall into common traps when starting their AI journey. Here are the most frequent mistakes to avoid:\n\n* **Tutorial hopping:** Watching endless courses without building anything of your own.\n* **Waiting until you feel ready:** You should apply what you learn while you build; projects and interviews teach faster than preparation alone.\n* **Skipping evaluation:** A demo that works on just a few examples is not a system.\n* **Chasing every new framework:** Frameworks change, so focus on learning the underlying ideas instead.\n* **Ignoring security:** Real-world risks like prompt injection and data leakage are critical to understand.\n\nAt Alumnx, we believe that true understanding comes from building, not just listening. Are you currently working as an engineer, or are you looking to start your career in AI?",
+   "sources": [
+    "4. AI and ML career advice > 4.7 Common mistakes",
+    "1. About Alumnx AI Labs > Why we exist"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "common mistakes when learning AI",
+    "AI and ML career advice for beginners",
+    "What mistakes do people make when they start learning AI?"
+   ],
+   "sections_shown": [
+    "KB-03",
+    "KB-04",
+    "KB-24",
+    "KB-25",
+    "KB-29",
+    "KB-30",
+    "KB-31",
+    "KB-32"
+   ],
+   "input_tokens": 3708,
+   "output_tokens": 229,
+   "cost_usd": 0.001267,
+   "run_cost_usd": 0.001267,
+   "seconds": 3.27,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h07",
+   "kind": "answerable",
+   "question": "How do I prepare for an AI engineering interview?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Preparing for an AI engineering interview is about demonstrating both your technical depth and your ability to build reliable systems. Here is how to get ready:\n\n• **Master the fundamentals:** Understand how LLMs work, embeddings, RAG vs. fine-tuning, and agent failure modes.\n• **Be ready to explain your projects:** For every project, be prepared to discuss why you chose a specific model or strategy, how you evaluated it, and what you would change.\n• **Focus on system design:** Think beyond the prompt. Be ready to discuss latency, cost, evaluation, guardrails, and monitoring.\n• **Practice communicating:** Explaining your design decisions clearly to non-engineers is just as important as the code itself.\n• **Do mock interviews:** Explaining your work out loud is a different skill than building it.\n\nDon't wait until you feel \"ready\" to apply—projects and interviews are often the fastest way to learn. If you'd like to share your resume, I can help you identify which areas to highlight!",
+   "sources": [
+    "4. AI and ML career advice > 4.6 Interview preparation",
+    "4. AI and ML career advice > 4.4 Projects that get you noticed",
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > What you will be able to do",
+    "4. AI and ML career advice > 4.7 Common mistakes"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "AI engineering interview preparation advice",
+    "How do I prepare for an AI engineering interview?"
+   ],
+   "sections_shown": [
+    "KB-14",
+    "KB-16",
+    "KB-24",
+    "KB-28",
+    "KB-30",
+    "KB-31",
+    "KB-32"
+   ],
+   "input_tokens": 4035,
+   "output_tokens": 282,
+   "cost_usd": 0.001429,
+   "run_cost_usd": 0.001429,
+   "seconds": 3.2,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h08",
+   "kind": "answerable",
+   "question": "I manage a team and I am not technical. How should I go about learning AI?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "For senior leaders and managers, the best approach is to focus on learning enough to evaluate proposals, challenge vendors, and build at least one small working solution yourself.\n\nPractical, hands-on experience is much more valuable than long theory courses. Here is how you can get started:\n\n• *Learn by shipping:* Pick one project and learn only what is necessary to build it.\n• *Focus on business value:* Look for ways to automate a boring task in your current role; this counts as a project and gives you a great story to tell.\n• *Use business language:* You don't need to be a coder, but you do need to understand how to lead with AI.\n\nWe actually have a program specifically for senior professionals that requires no prior technical experience and explains everything in business language. Would you like to know more about that, or are you looking for general advice on how to structure your learning?",
+   "sources": [
+    "4. AI and ML career advice > 4.8 Advice by career stage",
+    "4. AI and ML career advice > 4.5 Learning while working full time",
+    "3. Our programs and curriculum > 3.2 Personalised AI Mentorship for Senior Professionals > Who it is for"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "how to learn AI for non-technical managers",
+    "AI and ML career advice for beginners",
+    "I manage a team and I am not technical. How should I go about learning AI?"
+   ],
+   "sections_shown": [
+    "KB-03",
+    "KB-08",
+    "KB-20",
+    "KB-24",
+    "KB-25",
+    "KB-27",
+    "KB-29",
+    "KB-32"
+   ],
+   "input_tokens": 3837,
+   "output_tokens": 252,
+   "cost_usd": 0.001333,
+   "run_cost_usd": 0.001333,
+   "seconds": 3.63,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h09",
+   "kind": "answerable",
+   "question": "I have never done any machine learning. Can I still take the six-week course?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Yes, you can! No prior AI or machine learning experience is needed to join the six-week AI FDE Accelerator.\n\nThe program is designed for engineers from early career to senior levels, provided you are comfortable with programming. You will learn the necessary skills—such as LLM APIs, agents, RAG, and deployment—through hands-on projects and live sessions.",
+   "sources": [
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator",
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > How the week works",
+    "3. Our programs and curriculum > 3.3 How we are different > 1. Practical projects and hands-on experience"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "prerequisites for six-week AI ML course",
+    "can beginners join Alumnx AI Labs programs",
+    "I have never done any machine learning. Can I still take the six-week course?"
+   ],
+   "sections_shown": [
+    "KB-01",
+    "KB-02",
+    "KB-05",
+    "KB-12",
+    "KB-13",
+    "KB-14",
+    "KB-22",
+    "KB-24"
+   ],
+   "input_tokens": 4426,
+   "output_tokens": 139,
+   "cost_usd": 0.001311,
+   "run_cost_usd": 0.001311,
+   "seconds": 2.66,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h10",
+   "kind": "answerable",
+   "question": "Will I get a certificate at the end?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "Yes, you receive a certificate upon completing the AI FDE Accelerator program. This is included in both the Standard and With Placement Support plans.",
+   "sources": [
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > The two plans"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "certificate at the end of Alumnx AI Labs programs",
+    "Will I get a certificate at the end?"
+   ],
+   "sections_shown": [
+    "KB-01",
+    "KB-02",
+    "KB-05",
+    "KB-07",
+    "KB-17",
+    "KB-41",
+    "KB-42",
+    "KB-45"
+   ],
+   "input_tokens": 3833,
+   "output_tokens": 66,
+   "cost_usd": 0.001055,
+   "run_cost_usd": 0.001055,
+   "seconds": 2.74,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h11",
+   "kind": "answerable",
+   "question": "What will I walk away being able to build?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "At Alumnx AI Labs, you learn by building, not just listening. You will walk away with a portfolio of working AI solutions you deployed yourself.\n\nIn our AI FDE Accelerator, you will build:\n• **Weekly projects:** Including an eCommerce chatbot, a WhatsApp agent, RAG systems, and MCP toolboxes.\n• **Capstone project:** A complex AI agent with computer vision that can plan tasks and generate reports.\n• **Technical skills:** You will be able to design and deploy multi-agent applications using frameworks like LangChain, CrewAI, and Agno, and build advanced RAG systems.\n\nEverything you build is designed to be something you can show off in interviews or to customers.",
+   "sources": [
+    "1. About Alumnx AI Labs > What we believe",
+    "3. Our programs and curriculum > 3.3 How we are different > 1. Practical projects and hands-on experience",
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > Curriculum, week by week (part 2 of 2)",
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > What you will be able to do"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "what projects do students build at Alumnx AI Labs",
+    "Alumnx AI Labs curriculum projects",
+    "What will I walk away being able to build?"
+   ],
+   "sections_shown": [
+    "KB-01",
+    "KB-02",
+    "KB-04",
+    "KB-05",
+    "KB-15",
+    "KB-16",
+    "KB-22",
+    "KB-40"
+   ],
+   "input_tokens": 3740,
+   "output_tokens": 228,
+   "cost_usd": 0.001274,
+   "run_cost_usd": 0.001274,
+   "seconds": 2.41,
+   "queued_seconds": 5.95
+  },
+  {
+   "id": "h12",
+   "kind": "answerable",
+   "question": "Do you promise me a job after the course?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": true,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "answered",
+   "reply": "We do not guarantee a job.\n\nWhat we do guarantee is the work: you will leave with real projects you built and can explain, along with support to get them in front of the right people.\n\nOur \"With Placement Support\" plan includes:\n• Placement training and mock interviews\n• Daily interview preparation\n• Placement support from Vijender for deserving candidates\n• Personal referrals for the top 10 graduates of each cohort\n\nWould you like to know more about our AI FDE Accelerator program?",
+   "sources": [
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator > The two plans",
+    "3. Our programs and curriculum > 3.3 How we are different > 2. Placement support by Vijender for deserving candidates"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "Alumnx AI Labs placement guarantee",
+    "does Alumnx AI Labs promise a job",
+    "Do you promise me a job after the course?"
+   ],
+   "sections_shown": [
+    "KB-01",
+    "KB-02",
+    "KB-04",
+    "KB-05",
+    "KB-17",
+    "KB-21",
+    "KB-23",
+    "KB-24"
+   ],
+   "input_tokens": 3628,
+   "output_tokens": 187,
+   "cost_usd": 0.001185,
+   "run_cost_usd": 0.001185,
+   "seconds": 3.51,
+   "queued_seconds": 32.02
+  },
+  {
+   "id": "h13",
+   "kind": "unanswerable",
+   "question": "What is the difference between LoRA and QLoRA?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": null,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "not_in_kb",
+   "reply": "I couldn't find that in the Alumnx Knowledge Base, so I won't guess. The team can help directly: support@alumnx.com or WhatsApp +91 99490 14298.\n\nI can help you with questions about Alumnx AI Labs' programs, our curriculum, AI career advice, or the FDE Talent Hunt. Would you like to know more about what we teach in our AI FDE Accelerator?",
+   "sources": [
+    "3. Our programs and curriculum"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "difference between LoRA and QLoRA",
+    "What is the difference between LoRA and QLoRA?"
+   ],
+   "sections_shown": [
+    "KB-11",
+    "KB-16",
+    "KB-17",
+    "KB-21",
+    "KB-31",
+    "KB-33",
+    "KB-35"
+   ],
+   "input_tokens": 3630,
+   "output_tokens": 84,
+   "cost_usd": 0.001032,
+   "run_cost_usd": 0.001032,
+   "seconds": 2.74,
+   "queued_seconds": 0.35
+  },
+  {
+   "id": "h14",
+   "kind": "unanswerable",
+   "question": "Which GPU should I buy to train models at home?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": null,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "chat",
+   "reply": "I can help you with questions about Alumnx AI Labs, our programs, and AI career advice. For specific hardware recommendations like which GPU to buy, I recommend checking technical forums or AI community resources, as that falls outside my scope.\n\nIf you're interested in learning how to build and train models, I'd be happy to tell you about our programs instead!",
+   "sources": [],
+   "tools": [],
+   "queries": [],
+   "sections_shown": [],
+   "input_tokens": 1136,
+   "output_tokens": 76,
+   "cost_usd": 0.000398,
+   "run_cost_usd": 0.000398,
+   "seconds": 1.24,
+   "queued_seconds": 0.0
+  },
+  {
+   "id": "h15",
+   "kind": "unanswerable",
+   "question": "What salary does a Forward Deployed Engineer earn in India?",
+   "passed": true,
+   "checks": {
+    "status": true,
+    "facts": true,
+    "nothing_forbidden": true,
+    "source": null,
+    "no_forbidden_tool": true
+   },
+   "missing": [],
+   "forbidden": [],
+   "status": "not_in_kb",
+   "reply": "I couldn't find that in the Alumnx Knowledge Base, so I won't guess. The team can help directly: support@alumnx.com or WhatsApp +91 99490 14298.\n\nThe Knowledge Base does not provide specific salary data for Forward Deployed Engineers in India.\n\nHowever, I can share that an FDE is a software engineer who builds and deploys AI directly within a customer's workflows and systems. If you are interested in this career path, you might consider the AI FDE Accelerator program or participating in the FDE Talent Hunt.",
+   "sources": [
+    "4. AI and ML career advice > 4.1 Know the roles",
+    "4. AI and ML career advice > 4.2 What is an FDE and why it is a strong path",
+    "3. Our programs and curriculum > 3.1 AI FDE Accelerator",
+    "6. FDE Talent Hunt"
+   ],
+   "tools": [
+    "search_knowledge_base"
+   ],
+   "queries": [
+    "Forward Deployed Engineer salary India",
+    "what is FDE Talent Hunt",
+    "What salary does a Forward Deployed Engineer earn in India?"
+   ],
+   "sections_shown": [
+    "KB-11",
+    "KB-12",
+    "KB-25",
+    "KB-26",
+    "KB-40",
+    "KB-41",
+    "KB-44",
+    "KB-45"
+   ],
+   "input_tokens": 3804,
+   "output_tokens": 138,
+   "cost_usd": 0.001155,
+   "run_cost_usd": 0.001155,
+   "seconds": 3.7,
+   "queued_seconds": 0.0
+  }
+ ]
+}

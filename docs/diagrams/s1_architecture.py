@@ -40,14 +40,14 @@ def draw() -> Sheet:
     s.text(440, 345, "check_limits()", size=11.2, mono=True, fill=SUB)
 
     s.box(348, 420, 156, 140, "Turn service", ["`run_turn()", "stores the user message,", "loads memory, commits", "before any model call,", "then stores the reply", "and its ledger rows"])
-    s.box(524, 420, 146, 140, "Memory", ["`recent_turns()", "last 10 messages", "+ rolling summary", "+ durable user notes", "+ resume profile"])
+    s.box(524, 420, 146, 140, "Memory", ["`recent_turns()", "unsummarised messages", "+ rolling summary", "+ durable user notes", "+ resume profile"])
     s.box(690, 420, 196, 140, "Agent loop", ["`run_agent()", "Gemini function calling,", "hand-written, at most 4 steps:", "pick a tool, read the result,", "write the reply; reports", "progress steps as it goes"], stroke=TEAL, sw=1.6)
     s.box(906, 420, 152, 140, "Answer guard", ["`apply_guard()", "deterministic, no model:", "citations ⊆ retrieved", "links ⊆ KB + portal", "secrets stripped", "else refusal + contact"], stroke=TEAL, sw=1.6)
 
     tools = [
         (348, "search_knowledge_base", ["45 sections, split on headings", "keyword (BM25) + embeddings,", "reciprocal rank fusion, top 5", "returns the section ids to cite"]),
         (591, "read_resume", ["the stored profile only:", "roles, skills, years, seniority", "or \"no resume on file\"", ""]),
-        (834, "find_jobs", ["portal searches fanned out,", "merged, rule-scored, top 12", "re-ranked by the model, top 5", "with fit, reason, gaps, link"]),
+        (834, "find_jobs", ["portal searches fanned out,", "merged, rule-scored, top 12", "re-ranked; poor fits left out;", "fit, reason, gaps, link"]),
     ]
     for x, title, lines in tools:
         s.box(x, 606, 224, 112, title, lines, stereo="tool the model may call", title_mono=True, title_size=12.6)
@@ -68,7 +68,7 @@ def draw() -> Sheet:
     # ---- outside services
     s.box(1330, 420, 306, 140, "Google Gemini API", [
         "text: gemini-3.1-flash-lite, for every step that", "writes or decides (sheet 6 lists the steps)",
-        "embeddings: gemini-embedding-001", "model names and prices are configuration,", "checked against the provider's pages",
+        "embeddings: gemini-embedding-001", "model names, prices and the endpoint are", "configuration; requests are paced to the", "key's allowance of requests a minute",
     ], stereo="outside service", fill=WASH, stroke=SUB, body=10.8)
     s.box(1330, 606, 306, 112, "Alumnx Jobs portal", [
         "`search_jobs_by_keyword   search_jobs_by_resume", "the link shown on each job card is the one", "the portal returned, unchanged",

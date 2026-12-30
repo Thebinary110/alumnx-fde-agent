@@ -106,7 +106,7 @@ def draw() -> Sheet:
     s.label(xa + 44, 219, "refused requests end here with 401, 404, 413, 422 or 429", size=9.8, fill=RED, anchor="start", pad=3)
     q.msg(236, "api", "browser", "200  text/event-stream", kind="ret")
     q.msg(262, "api", "turn", "create_task(run())", kind="async")
-    q.msg(288, "turn", "db", "INSERT messages (role = user)    SELECT last 10, summary, notes, resume profile    COMMIT")
+    q.msg(288, "turn", "db", "INSERT messages (role = user)    SELECT messages after the summary, summary, notes, resume profile    COMMIT")
     q.msg(314, "turn", "agent", "run_agent(AgentContext)")
 
     # ---- the agent loop
@@ -118,8 +118,8 @@ def draw() -> Sheet:
     q.msg(460, "agent", "llm", "embed(embedding_model, queries)")
     q.msg(484, "llm", "agent", "one vector per query", kind="ret", mono=False)
     q.tag(932, 484, "kb:embed")
-    q.msg(510, "agent", "kb", "KBIndex.search(query, vector, top_k = 5)", sub="per query: BM25 rank and cosine rank, fused by reciprocal rank (k = 60)")
-    q.msg(548, "kb", "agent", 'sections [{ref: "KB-07", path, text}, …]', kind="ret")
+    q.msg(510, "agent", "kb", "KBIndex.search(query, vector, top_k = 5)", sub="per query, the user's own words included: BM25 and cosine ranks, fused by reciprocal rank")
+    q.msg(548, "kb", "agent", 'at most 8 sections [{ref: "KB-07", path, text}, …]', kind="ret")
     q.step(574, "think", "Writing the reply")
     q.msg(600, "agent", "llm", "generate(…, turns + tool results)")
     q.msg(624, "llm", "agent", "text citing [KB-07], or NOT_IN_KB", kind="ret")

@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +25,17 @@ class Settings(BaseSettings):
     session_hours: int = 24 * 7
 
     # Models. Names and prices are configuration so that a change needs no code edit.
-    gemini_api_key: SecretStr | None = None
+    # GEMINI_FDE_TALENT_HUNT_KEY is the name the hunt's instructions give the key; either name is read.
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("gemini_api_key", "gemini_fde_talent_hunt_key")
+    )
+    # Where model requests are sent. Empty means Google's own endpoint. The hunt's key works only through the
+    # organisers' endpoint, which meters the budget, limits requests per minute and logs what is sent.
+    gemini_base_url: str = ""
+    # Requests a minute the key allows, counted over every model and embedding call of this process.
+    # 0 means no pacing. The hunt's key allows 30, and one chat turn uses three or four.
+    model_requests_per_minute: int = 0
+    model_timeout_s: float = 60.0
     # Model names checked against the provider's model and deprecation pages on 29 and 30 Dec 2026.
     # One model for every text step: gemini-3.1-flash-lite, the cheapest current model that calls tools and
     # returns JSON to a schema, and the one the organisers prefer. It shuts down on 7 May 2027; its
@@ -43,7 +53,11 @@ class Settings(BaseSettings):
     kb_doc_id: str = "12lz4L7rbOod86ouZ_ir5pd_uwySbnuw6uUKwNaZcd84"
     kb_snapshot: Path = REPO_ROOT / "data" / "kb" / "alumnx_kb.md"
     kb_mode: Literal["hybrid", "full"] = "hybrid"
-    kb_top_k: int = 5
+    kb_top_k: int = 5  # sections each search returns
+    kb_max_sections: int = 8  # sections the model is shown for one search step, across its searches
+    # How much of the Knowledge Base's table of contents the instructions carry: 0 none, 1 its parts,
+    # 2 its parts and their sections (about 220 more input tokens on every model call).
+    kb_outline_depth: int = 1
 
     # Alumnx Jobs portal (personal MCP link)
     alumnx_mcp_url: SecretStr | None = None

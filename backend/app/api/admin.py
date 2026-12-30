@@ -25,6 +25,7 @@ from app.kb.store import get_kb, sync_kb
 from app.ledger import summarise
 from app.limits import spent_today
 from app.llm import get_llm
+from app.llm.budget import provider_usage
 from app.models import Conversation, Feedback, KBDocument, Message, ModelCall, User
 from app.security import admin_user
 
@@ -173,6 +174,10 @@ async def overview(days: int = Query(30, ge=1, le=365), session: AsyncSession = 
         "budget": {
             "spent_today_usd": round(await spent_today(session), 6),
             "daily_cap_usd": settings.daily_cost_cap_usd,
+            # The meter of the endpoint that issued the key, when it has one. It counts every request made
+            # with the key, from this deployment or anywhere else, so it is shown beside the ledger, not
+            # mixed into it.
+            "provider": await provider_usage(),
         },
         "categories": [
             {"category": c, "count": categories.get(c, 0)} for c in CATEGORIES if categories.get(c, 0)

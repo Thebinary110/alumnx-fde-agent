@@ -18,7 +18,7 @@ from app.config import get_settings
 from app.jobs.portal import JobsPortal
 from app.kb.store import get_kb
 from app.ledger import Ledger
-from app.llm import LLMError, get_llm
+from app.llm import BudgetExhausted, LLMError, get_llm
 from app.models import Conversation, Message, ResumeProfile, User, now
 
 log = logging.getLogger(__name__)
@@ -27,6 +27,10 @@ _background: set[asyncio.Task] = set()
 _portal: JobsPortal | None = None
 
 ERROR_TEXT = "Sorry, something went wrong on my side and I couldn't answer. Please try again in a moment."
+BUDGET_TEXT = (
+    "I can't answer right now: the assistant has used up its model budget. "
+    "Your message is saved, and the team can see that this happened."
+)
 
 
 def get_portal() -> JobsPortal | None:
@@ -114,6 +118,9 @@ async def run_turn(
                 "flags": result.reply.flags,
                 "steps": result.steps,
             }
+        except BudgetExhausted as exc:
+            content = BUDGET_TEXT
+            log.error("agent stopped: %s", exc)
         except LLMError as exc:
             log.error("agent failed: %s", exc)
         except Exception:

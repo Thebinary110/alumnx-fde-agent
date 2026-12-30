@@ -26,3 +26,4 @@ frontend/dist/
 
 # evaluation runs made with the stand-in model are harness checks, not results
 eval/results/stand-in*.json
+eval/results/*.partial.jsonl

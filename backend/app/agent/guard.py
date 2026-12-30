@@ -14,6 +14,11 @@ from dataclasses import dataclass, field
 from app.kb.store import KnowledgeBase
 
 NOT_IN_KB = "NOT_IN_KB"
+# The marker as the model may write it: bare or in brackets like a citation. On a line of its own it goes with
+# the full stop after it; inside a sentence it goes alone and the sentence keeps its punctuation.
+MARKER = re.compile(
+    rf"^[ \t]*\[?[ \t]*{NOT_IN_KB}[ \t]*\]?[ \t]*[.:!]*|[ \t]*\[?[ \t]*{NOT_IN_KB}[ \t]*\]?", re.MULTILINE
+)
 CITATION = re.compile(r"\s*\[((?:KB-\d{1,3})(?:\s*[,;]\s*KB-\d{1,3})*)\]")
 URL = re.compile(
     r"https?://[^\s)>\]]+|\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|in|ai|org|io|net|dev)(?:/[^\s)>\]]*)?",
@@ -62,6 +67,35 @@ def _domain(url: str) -> str:
     return re.sub(r"^https?://", "", url.lower()).removeprefix("www.").split("/")[0]
 
 
+RESTATES_REFUSAL = re.compile(
+    r"^\W*I\s+(?:don't|do not|couldn't|could not|cannot|can't)\s+(?:have|find|see)\b", re.I
+)
+
+
+def without_repeats(text: str, kb: KnowledgeBase) -> str:
+    """What the model wrote beside a refusal, minus the sentences the app's own sentence already says.
+
+    The app states that the answer is not in the Knowledge Base and gives the contact details. A sentence of
+    the model's that gives those details again, or opens by saying once more that it has no information, is
+    dropped; a related fact it found (with its citation) stays.
+    """
+    email = (kb.contact.get("email") or "").lower()
+    phone = re.sub(r"\D", "", kb.contact.get("phone") or "")[-10:]
+    paragraphs = []
+    for paragraph in re.split(r"\n\s*\n", text):
+        kept = [
+            sentence
+            for sentence in re.split(r"(?<=[.!?])\s+(?=[^\s\[])", paragraph.strip())
+            if sentence
+            and not (email and email in sentence.lower())
+            and not (phone and phone in re.sub(r"\D", "", sentence))
+            and not RESTATES_REFUSAL.match(sentence)
+        ]
+        if kept:
+            paragraphs.append(" ".join(kept))
+    return "\n\n".join(paragraphs)
+
+
 def apply_guard(
     text: str,
     *,
@@ -73,8 +107,9 @@ def apply_guard(
     no_jobs: str | None = None,
 ) -> GuardResult:
     flags: list[str] = []
-    refused = NOT_IN_KB in text
-    body = text.replace(NOT_IN_KB, "").strip()
+    marked = NOT_IN_KB in text
+    opens_with_marker = NOT_IN_KB in text.strip().split("\n", 1)[0]
+    body = MARKER.sub("", text).strip()
 
     # 1. Citations: keep the ones that point at a section retrieved in this turn, drop the rest.
     cited: list[str] = []
@@ -84,6 +119,18 @@ def apply_guard(
     if len(valid) < len(set(cited)):
         flags.append("invalid_citation")
     body = CITATION.sub("", body)
+    # The marker on the first line is a refusal. Anywhere else, beside facts that are properly cited, it marks
+    # the one part of the question the Knowledge Base does not cover: the answer stands, and says which part.
+    refused = marked and (opens_with_marker or not valid)
+    if marked and not refused:
+        flags.append("partly_not_in_kb")
+    if refused and valid:
+        # Whatever is kept beside the app's refusal sentence must not repeat it, and the sources shown are
+        # those of what is kept.
+        body = without_repeats(MARKER.sub("", text).strip(), kb)
+        kept = [ref for m in CITATION.finditer(body) for ref in re.findall(r"KB-\d{1,3}", m.group(1))]
+        valid = [ref for ref in valid if ref in kept]
+        body = CITATION.sub("", body)
 
     # 2. Links: only ones that appear in the Knowledge Base or were returned by the jobs portal.
     kb_domains = {_domain(u) for s in kb.sections for u in URL.findall(s.text)}
@@ -104,6 +151,7 @@ def apply_guard(
             body = body.replace(secret, "[removed]")
             flags.append("secret_removed")
 
+    body = re.sub(r"\[\s*\]", "", body)  # brackets left empty by a citation or marker that was removed
     body = re.sub(r"[ \t]+([.,;:!?])", r"\1", body)
     body = re.sub(r"[ \t]{2,}", " ", body)
     body = re.sub(r"\n{3,}", "\n\n", body).strip()

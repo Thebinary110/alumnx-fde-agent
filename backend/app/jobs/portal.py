@@ -8,15 +8,19 @@ never logged or sent to a model.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import re
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any
 
 from mcp import Client
+from mcp.client.sse import sse_client
 
 ALLOWED_TOOLS = frozenset({"search_jobs_by_keyword", "search_jobs_by_resume"})
+CONNECT_S = 10.0  # to connect and list the tools; the searches themselves get the portal's own timeout
 log = logging.getLogger(__name__)
 
 
@@ -162,6 +166,62 @@ class JobsPortal:
         self._target = target  # the personal MCP URL, or an in-process server in tests
         self._timeout = timeout_s
         self._schemas: dict[str, dict[str, Any]] | None = None
+        self._transport: str | None = None  # which of the two HTTP transports the portal answered on
+        self.transport: str | None = None  # the same, for whoever asks; "in-process" in tests
+        self.offered: list[str] = []  # every tool the portal lists, allowed here or not
+
+    def _transports(self) -> list[str]:
+        """The transports to try, in order.
+
+        An MCP link can speak streamable HTTP (the current transport) or the older SSE one, and the link alone
+        does not always say which. A path ending in /sse is tried as SSE first; anything else as streamable HTTP
+        first. Whichever answers is remembered, so only the first search ever pays for a wrong guess.
+        """
+        if not isinstance(self._target, str):
+            return ["in-process"]
+        if self._transport:
+            return [self._transport]
+        looks_like_sse = self._target.split("?", 1)[0].rstrip("/").endswith("/sse")
+        return ["sse", "streamable-http"] if looks_like_sse else ["streamable-http", "sse"]
+
+    def _server(self, transport: str) -> Any:
+        if transport == "sse":
+            return sse_client(self._target, timeout=CONNECT_S, sse_read_timeout=self._timeout + 5)
+        return self._target  # a link here means streamable HTTP to the client; an in-process server is itself
+
+    async def _connect(self, stack: contextlib.AsyncExitStack) -> Client:
+        """Opens a connection on the first transport that answers and leaves it on `stack` to be closed."""
+        transports = self._transports()
+        for transport in transports:
+            attempt = contextlib.AsyncExitStack()
+            try:
+                async with asyncio.timeout(CONNECT_S):  # a wrong transport must fail fast, not hang
+                    client = await attempt.enter_async_context(
+                        Client(self._server(transport), read_timeout_seconds=self._timeout)
+                    )
+                    if self._schemas is None:
+                        listed = await client.list_tools()
+                        self.offered = [t.name for t in listed.tools]
+                        self._schemas = {
+                            t.name: (t.input_schema or {}) for t in listed.tools if t.name in ALLOWED_TOOLS
+                        }
+            except Exception as exc:
+                with contextlib.suppress(Exception):
+                    await attempt.aclose()
+                # Never include the exception text: it can contain the personal MCP link.
+                log.warning("jobs portal did not answer over %s: %s", transport, type(exc).__name__)
+                continue
+            stack.push_async_callback(attempt.aclose)
+            self._transport = transport if isinstance(self._target, str) else None
+            self.transport = transport
+            return client
+        raise PortalError("The jobs portal could not be reached.")
+
+    @contextlib.asynccontextmanager
+    async def connect(self) -> AsyncIterator[Client]:
+        """A connected client, on whichever transport the portal answers."""
+        async with contextlib.AsyncExitStack() as stack:
+            yield await self._connect(stack)
 
     def _arguments(self, tool: str, text: str, limit: int | None) -> dict[str, Any]:
         """Maps our call onto whatever parameter names the portal's tool declares."""
@@ -201,14 +261,8 @@ class JobsPortal:
                 return tool, text, [], "the portal did not answer"
 
         try:
-            async with asyncio.timeout(self._timeout + 10):
-                async with Client(self._target, read_timeout_seconds=self._timeout) as client:
-                    if self._schemas is None:
-                        listed = await client.list_tools()
-                        self._schemas = {
-                            t.name: (t.input_schema or {}) for t in listed.tools if t.name in ALLOWED_TOOLS
-                        }
-                    return list(await asyncio.gather(*(one(client, tool, text) for tool, text in requests)))
+            async with asyncio.timeout(self._timeout + 2 * CONNECT_S), self.connect() as client:
+                return list(await asyncio.gather(*(one(client, tool, text) for tool, text in requests)))
         except PortalError:
             raise
         except Exception as exc:

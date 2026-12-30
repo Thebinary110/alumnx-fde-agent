@@ -65,8 +65,8 @@
 <path d="M 535.0 288.0 L 1295.0 288.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
 <circle cx="545" cy="288" r="7.6" fill="#0b6b5a"/>
 <text x="545.0" y="291.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-<rect x="555.0" y="272.2" width="494.3" height="13.9" fill="#ffffff"/>
-<text x="558.0" y="282.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">INSERT messages (role = user)    SELECT last 10, summary, notes, resume profile    COMMIT</text>
+<rect x="555.0" y="272.2" width="598.6" height="13.9" fill="#ffffff"/>
+<text x="558.0" y="282.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">INSERT messages (role = user)    SELECT messages after the summary, summary, notes, resume profile    COMMIT</text>
 <path d="M 535.0 314.0 L 695.0 314.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
 <circle cx="545" cy="314" r="7.6" fill="#0b6b5a"/>
 <text x="545.0" y="317.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
@@ -117,13 +117,13 @@
 <text x="715.0" y="513.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">13</text>
 <rect x="725.0" y="494.2" width="225.5" height="13.9" fill="#ffffff"/>
 <text x="728.0" y="504.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">KBIndex.search(query, vector, top_k = 5)</text>
-<rect x="725.0" y="513.4" width="311.5" height="13.6" fill="#ffffff"/>
-<text x="728.0" y="523.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">per query: BM25 rank and cosine rank, fused by reciprocal rank (k = 60)</text>
+<rect x="725.0" y="513.4" width="393.1" height="13.6" fill="#ffffff"/>
+<text x="728.0" y="523.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">per query, the user&#x27;s own words included: BM25 and cosine ranks, fused by reciprocal rank</text>
 <path d="M 1057.0 548.0 L 705.0 548.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" stroke-dasharray="5 3" marker-end="url(#open-ink)"/>
 <circle cx="1047" cy="548" r="7.6" fill="#0b6b5a"/>
 <text x="1047.0" y="551.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">14</text>
-<rect x="811.5" y="532.2" width="225.5" height="13.9" fill="#ffffff"/>
-<text x="1034.0" y="542.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">sections [{ref: &quot;KB-07&quot;, path, text}, …]</text>
+<rect x="756.7" y="532.2" width="280.3" height="13.9" fill="#ffffff"/>
+<text x="1034.0" y="542.0" font-size="9.11" fill="#15181c" font-weight="400" text-anchor="end" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">at most 8 sections [{ref: &quot;KB-07&quot;, path, text}, …]</text>
 <path d="M 695.0 574.0 L 385.0 574.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#open-ink)"/>
 <circle cx="685" cy="574" r="7.6" fill="#0b6b5a"/>
 <text x="685.0" y="577.6" font-size="9.20" fill="#ffffff" font-weight="700" text-anchor="middle">15</text>
@@ -319,7 +319,7 @@
 <text x="860.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Agent design set · AAL-DS-03</text>
 <line x1="1150.0" y1="1122.0" x2="1150.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1160.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DRAWN FROM</text>
-<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 4721671</text>
+<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 0b3587e</text>
 <line x1="1340.0" y1="1122.0" x2="1340.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1350.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DATE</text>
 <text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">30 Dec 2026</text>

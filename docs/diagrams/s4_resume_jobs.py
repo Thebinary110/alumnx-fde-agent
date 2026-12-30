@@ -115,7 +115,7 @@ def draw() -> Sheet:
     s.centred(SIDE_C + 58, 827, ["#Rule order kept", "reason = the", "matched skills"], size=10.0, fill=SUB)
     s.path([(SIDE_C + 58, 858), (SIDE_C + 58, 891), (c + CW, 891)], sw=1.3)
     down(s, CX, 844, 866, "yes")
-    s.process(c, 866, CW, 50, ["The best 5 become job cards", "link = the portal's own link, unchanged"], n=12)
+    s.process(c, 866, CW, 50, ["Fit of 50 or more, 5 at most, become cards", "link = the portal's own link, unchanged"], n=12)
     down(s, CX, 916, 936)
     s.process(c, 936, CW, 50, ["The model writes one short introduction;", "`apply_guard()  →  status jobs"], n=13)
     tag(s, SIDE_C, 961, "agent:answer")
@@ -166,10 +166,10 @@ def draw() -> Sheet:
     s.para(rx, y + 30, [
         "#Why rank at all",
         "The portal finds the candidates. The app",
-        "decides the order and gives a reason for",
-        "each one, so a learner sees why a job fits",
-        "and what is missing. If the model's ranking",
-        "fails, the rule order still produces cards.",
+        "decides the order, leaves out what the",
+        "ranking itself scores a poor fit, and gives",
+        "a reason for each card. If the model's",
+        "ranking fails, the rule order still gives cards.",
     ], size=10.4, lead=14.6)
     s.para(rx, y + 136, [
         "#Cost of one upload",

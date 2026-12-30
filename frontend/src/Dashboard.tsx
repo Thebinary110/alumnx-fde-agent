@@ -390,7 +390,7 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
             series={[{ key: "input_tokens", label: "Input tokens", tone: "blue" }, { key: "output_tokens", label: "Output tokens", tone: "orange" }]} />
         </Card>
 
-        <Card title="Estimated cost per day" note={`Today: ${usd(data.budget.spent_today_usd)} of the ${usd(data.budget.daily_cap_usd)} daily cap.`}
+        <Card title="Estimated cost per day" note={`Today: ${usd(data.budget.spent_today_usd)} of the ${usd(data.budget.daily_cap_usd)} daily cap.${data.budget.provider ? ` The key's own meter: ${usd(data.budget.provider.remaining_usd)} left of ${usd(data.budget.provider.budget_usd)}.` : ""}`}
           table={<DataTable head={["Day", "Estimated cost"]} rows={points.filter((p) => p.calls).map((p) => [shortDate(p.date), usd(p.cost_usd)])} />}>
           <DailyColumns points={points} format={usd} axis={axisUsd} series={[{ key: "cost_usd", label: "Estimated cost", tone: "aqua" }]} />
         </Card>
@@ -439,6 +439,9 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
             <div><dt>Analyst model</dt><dd>{data.models.light}</dd></div>
             <div><dt>Embedding model</dt><dd>{data.models.embedding}</dd></div>
             <div><dt>Jobs portal</dt><dd>{data.models.jobs_portal ? "Connected over MCP" : "Not connected"}</dd></div>
+            {data.budget.provider && (
+              <div><dt>Key's budget, as its endpoint meters it</dt><dd>{usd(data.budget.provider.spent_usd)} spent of {usd(data.budget.provider.budget_usd)}, over {data.budget.provider.requests} requests from every place the key is used</dd></div>
+            )}
             <div><dt>Knowledge Base mode</dt><dd>{data.models.kb_mode === "full" ? "Whole document in the prompt" : "Search per question"}</dd></div>
             <div><dt>Knowledge Base</dt><dd>{kb ? `${kb.sections} sections, version ${kb.content_hash.slice(0, 8)}` : "–"}</dd></div>
             <div><dt>Last synced</dt><dd>{kb?.synced_at ? `${dayLabel(kb.synced_at)} ${clock(kb.synced_at)}` : "–"}</dd></div>

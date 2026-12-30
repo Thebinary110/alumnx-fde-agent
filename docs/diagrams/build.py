@@ -1,12 +1,13 @@
 """Draws the agent design set into docs/design/ as SVG.
 
-    python docs/diagrams/build.py            # all six sheets (or name some: build.py 2 5)
+    cd backend && uv run python ../docs/diagrams/build.py     # all six sheets (or name some: build.py 2 5)
     NODE_PATH=<folder that contains playwright-core> node docs/diagrams/render.cjs    # PNG per sheet + one PDF
 
 Six A3 sheets. Every name set in monospace exists in the code; the import matrix on sheet 2 is computed from
 the import statements, and the build stops if a module imports from a layer above its own. Sheet 6 reads the
-model names, the instructions and the cost estimate from the code and from eval/results/cost-estimate.json
-(cd backend && uv run python ../eval/cost_estimate.py --json > ../eval/results/cost-estimate.json).
+model names and the instructions from the code, the cost estimate from eval/results/cost-estimate.json
+(eval/cost_estimate.py --json), and the measurements from eval/results/hybrid.json, heldout.json (eval/run.py) and
+one-question.json (eval/one_question.py --json). It imports the application, hence the backend's environment.
 """
 
 from __future__ import annotations

@@ -3,11 +3,12 @@ from __future__ import annotations
 from functools import lru_cache
 
 from app.config import get_settings
-from app.llm.base import LLM, LLMError, LLMResult, ToolCall, ToolSpec, Turn
+from app.llm.base import LLM, BudgetExhausted, LLMError, LLMResult, ToolCall, ToolSpec, Turn
 from app.llm.pricing import Usage, estimate_cost
 
 __all__ = [
     "LLM",
+    "BudgetExhausted",
     "LLMError",
     "LLMResult",
     "ToolCall",

@@ -17,6 +17,7 @@ from app.agent.prompts import build_system
 from app.config import get_settings
 from app.jobs.matcher import find_jobs
 from app.jobs.portal import JobsPortal
+from app.kb.index import RRF_K, tokenize
 from app.kb.store import KnowledgeBase
 from app.ledger import Ledger
 from app.llm import LLM, LLMError, ToolCall, ToolSpec, Turn
@@ -50,14 +51,16 @@ READ_RESUME = ToolSpec(
 )
 FIND_JOBS = ToolSpec(
     "find_jobs",
-    "Search the Alumnx Jobs portal and rank the results. Returns jobs with fit, reason and link. The app "
-    "displays them as cards.",
+    "Search the Alumnx Jobs portal and rank the results against the user's resume. Returns jobs with fit, "
+    "reason and link. The app shows them as cards directly under your reply.",
     {
         "type": "object",
         "properties": {
             "query": {
                 "type": "string",
-                "description": "Short keywords, e.g. 'AI Engineer' or 'React developer'. Omit to search by resume only.",
+                "description": "Only when the user names a kind of job: the role, skill or place as typed into a "
+                "job search box, one or two words, e.g. 'React', 'AI Engineer', 'remote'. Leave out to match "
+                "the resume on file.",
             },
             "use_resume": {
                 "type": "boolean",
@@ -96,6 +99,15 @@ def _resume_line(profile: dict[str, Any] | None) -> str | None:
     return f"yes ({profile.get('headline', 'profile available')}; call read_resume for details)"
 
 
+def _own_words(history: list[Turn]) -> str | None:
+    """The user's latest message, if it has enough content words to work as a search on its own."""
+    for turn in reversed(history):
+        if turn.role == "user":
+            text = " ".join(turn.text.split())[:300]
+            return text if len(tokenize(text)) >= 3 else None
+    return None
+
+
 async def run_agent(ctx: AgentContext) -> AgentResult:
     settings = get_settings()
     full_mode = settings.kb_mode == "full"
@@ -105,6 +117,8 @@ async def run_agent(ctx: AgentContext) -> AgentResult:
         resume=_resume_line(ctx.resume_profile),
         summary=ctx.summary,
         kb_text=ctx.kb.full_text() if full_mode else None,
+        kb_paths=[s.path for s in ctx.kb.sections],
+        outline_depth=settings.kb_outline_depth,
     )
     tools = [READ_RESUME, FIND_JOBS] if full_mode else [SEARCH_KB, READ_RESUME, FIND_JOBS]
     turns = list(ctx.history)
@@ -167,6 +181,13 @@ async def _run_tool(
         if isinstance(queries, str):
             queries = [queries]
         queries = [str(q)[:300] for q in queries if str(q).strip()][:3]
+        # The first search of a turn also uses the user's own words. The retrieval check measures those; the
+        # model's rewording is usually better, but when it drops the word that mattered, nothing else would
+        # bring the right section back.
+        own = _own_words(ctx.history)
+        first_search = not any(step.get("tool") == SEARCH_KB.name for step in trace)
+        if own and first_search and own.lower() not in {q.lower() for q in queries}:
+            queries.append(own)
         await progress.report("kb", "Searching the Knowledge Base")
         vectors: list[list[float] | None] = [None] * len(queries)
         if ctx.kb.index.has_vectors and queries:
@@ -178,13 +199,17 @@ async def _run_tool(
                 vectors = list(embedded)
             except LLMError as exc:
                 log.warning("query embedding failed, using keyword search only: %s", exc)
-        found: dict[str, dict[str, str]] = {}
+        # Each search returns up to five sections, and every section the model reads is paid for on every
+        # question. So the results are ranked across the searches (a section found by more of them, and
+        # nearer the top, comes first) and the list stops at kb_max_sections.
+        score: dict[str, float] = {}
         for query, vector in zip(queries, vectors, strict=True):
-            for hit in ctx.kb.index.search(query, vector, top_k=settings.kb_top_k):
-                found.setdefault(
-                    hit.section.ref,
-                    {"ref": hit.section.ref, "path": hit.section.path, "text": hit.section.text},
-                )
+            for rank, hit in enumerate(ctx.kb.index.search(query, vector, top_k=settings.kb_top_k)):
+                score[hit.section.ref] = score.get(hit.section.ref, 0.0) + 1.0 / (RRF_K + rank + 1)
+        found: dict[str, dict[str, str]] = {}
+        for ref in sorted(score, key=lambda r: score[r], reverse=True)[: settings.kb_max_sections]:
+            section = ctx.kb.index.by_ref[ref]
+            found[ref] = {"ref": ref, "path": section.path, "text": section.text}
         retrieved.update(found)
         trace.append({"tool": call.name, "queries": queries, "sections": list(found)})
         if not found:

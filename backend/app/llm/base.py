@@ -68,3 +68,7 @@ class LLM(Protocol):
 
 class LLMError(RuntimeError):
     """The provider failed or refused. The message is safe to log; it never contains a key."""
+
+
+class BudgetExhausted(LLMError):
+    """The key's budget is used up. Asking again cannot help until the provider resets it."""

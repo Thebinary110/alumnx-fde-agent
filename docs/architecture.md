@@ -63,9 +63,9 @@ sequenceDiagram
 | # | Component | What it does | Why it is built this way |
 |---|---|---|---|
 | 1 | Gate | Sign-in, per-user rate limit, daily cost cap, upload checks (type, size, page count). | The API key is the customer's money. A cap that fails closed is cheaper than an apology. |
-| 2 | Memory | Recent turns verbatim, a rolling summary of older turns, and a small user profile (resume profile, stated goals) shared across that user's conversations. | Keeps context without resending the whole history on every turn, so cost per turn stays flat as a chat grows. |
+| 2 | Memory | The latest ten messages word for word, the ones before them shortened until the rolling summary has taken them in, and a small user profile (resume profile, stated goals) shared across that user's conversations. | Keeps context without resending the whole history on every turn, so cost per turn stays bounded as a chat grows, and no message is ever in neither the window nor the summary. |
 | 3 | Agent loop | Gemini function calling in a hand-written loop, at most four steps. The model decides which tool to call. | A loop of about a hundred lines is easy to read, test and meter. No agent framework is needed for three tools. |
-| 4 | Answer guard | Deterministic checks before a reply is sent: every cited section must be one that was retrieved in this turn, job links must be ones the portal returned, and a Knowledge Base answer with no valid citation becomes "that is not in the Knowledge Base". | The most damaging failure is a confident invented fact about fees or dates. This check costs no tokens. |
+| 4 | Answer guard | Deterministic checks before a reply is sent: every cited section must be one that was retrieved in this turn, job links must be ones the portal returned, and a Knowledge Base answer with no valid citation becomes "that is not in the Knowledge Base". When only one part of a question is missing, the cited part is kept and the reply says which part is not covered. | The most damaging failure is a confident invented fact about fees or dates. This check costs no tokens. |
 | 5 | Token and cost ledger | One row per model call: stage, model, input, output and cached tokens, latency, estimated cost. | The same table answers "what did this reply cost", "what did this conversation cost" and "which stage is expensive". |
 | 6 | Conversation analyst | After the reply is sent: question category, AI-evaluated sentiment, and whether the question was answered. | Runs off the critical path so the user never waits for analytics. |
 
@@ -73,9 +73,9 @@ sequenceDiagram
 
 | Tool | Input | Output | Notes |
 |---|---|---|---|
-| `search_knowledge_base` | a search query | Knowledge Base sections with ids | Sections follow the document's headings, tables stay whole. Keyword (BM25) and embedding rankings are fused. A whole-document mode exists as a baseline; the evaluation decides the default. |
+| `search_knowledge_base` | one to three search queries from the model; the app adds the user's own words as one more, once a turn | at most eight Knowledge Base sections with ids | Sections follow the document's headings, tables stay whole. Keyword (BM25) and embedding rankings are fused for each query, then the results are ranked across the queries. A whole-document mode exists as a baseline. |
 | `read_resume` | an uploaded PDF or Word file | a structured profile: roles, skills, years, education | Text is extracted in memory. Emails, phone numbers and links are removed before any model sees it. The file itself is not stored. |
-| `find_jobs` | keywords, or the stored resume profile | ranked jobs with fit, reason, gaps and the portal link | Fans out to `search_jobs_by_resume` and several `search_jobs_by_keyword` calls over MCP, merges and removes duplicates, then re-ranks against the profile. |
+| `find_jobs` | the kind of job the user named, or nothing (then the stored resume profile is the search) | up to five jobs with fit, reason, gaps and the portal link | For "jobs for me": fans out to `search_jobs_by_resume` and a `search_jobs_by_keyword` call for each target role over MCP, merges and removes duplicates, re-ranks against the profile and leaves out what the ranking itself scores a poor fit. For "React jobs?": searches that keyword only, and shows the jobs of that kind, ordered by fit. |
 
 `post_job` is never registered as a tool, and the MCP wrapper refuses any tool name outside its allowlist.
 
@@ -98,7 +98,7 @@ dollars per million tokens, paid tier):
 | The agent's steps, the resume profile, job ranking | `CHAT_MODEL` | `gemini-3.1-flash-lite` | 0.25 | 0.025 | 1.50 | shuts down 7 May 2027; its successor is `gemini-3.5-flash-lite` (0.30 / 0.03 / 2.50) |
 | Question type, sentiment, conversation summary | `LIGHT_MODEL` | `gemini-3.1-flash-lite` | 0.25 | 0.025 | 1.50 | the same model |
 | Knowledge Base search | `EMBEDDING_MODEL` | `gemini-embedding-001` | 0.15 | | | text only, supported until May 2028 |
-| Stronger reply model, for the evaluation to compare | | `gemini-3.8-flash` | 0.75 | 0.075 | 3.75 | doubles to 1.50 / 0.15 / 7.50 on 1 Jan 2027 |
+| Stronger reply model, not used | | `gemini-3.8-flash` | 0.75 | 0.075 | 3.75 | doubles to 1.50 / 0.15 / 7.50 on 1 Jan 2027; not offered on the hunt's key, so no comparison was run |
 
 One model, Gemini 3.1 Flash-Lite, runs every step that writes or decides. It is the cheapest current model that
 calls tools and returns JSON to a schema, and it is the model the organisers prefer. The two settings stay
@@ -114,6 +114,29 @@ Two things in that table shaped the code:
   overridden from an environment variable.
 
 Whether the cheapest model is good enough for the reply is a question for the evaluation, not for a guess.
+The evaluation's answer is below, under "How quality is measured".
+
+### Reaching the model: the endpoint and its limits
+
+The key the hunt issues is not a Google key. It works only through the organisers' endpoint, which meters it:
+a budget for the month, 30 requests a minute, replies of at most 4,096 tokens, text and embeddings only.
+Three things in the code follow from that, and each is a setting, so a key from Google AI Studio needs none of
+them:
+
+- **`GEMINI_BASE_URL`** sends every request to that endpoint. Empty means Google's own.
+- **Requests are paced, not refused** (`llm/pacing.py`, `MODEL_REQUESTS_PER_MINUTE`). One chat turn is three or
+  four requests, so a handful of people chatting at once reach 30 a minute. A request that would go over waits
+  for a place and the chat says "Busy right now: your reply is in the queue"; nobody gets an error for
+  arriving in a busy minute. If the endpoint still answers 429 (its window can be fuller than ours, for
+  example straight after a restart), the call is retried over a full minute and every other caller is held
+  back meanwhile, instead of each spending its own attempts.
+- **A spent budget is a different failure from a busy minute**, and is treated differently: no retry, and the
+  user is told plainly that the assistant has used up its model budget. The dashboard shows the key's own
+  meter (`llm/budget.py` reads the endpoint's usage figure) beside this application's ledger, and
+  `DAILY_COST_CAP_USD` stops the application well before the endpoint would.
+
+The endpoint logs requests and replies where the organisers can read them. Nothing personal is sent: contact
+details are removed from a resume before any model call, and only made-up resumes were used in testing.
 
 ### The agent in three parts
 
@@ -126,31 +149,51 @@ Sheet 6 has all three on one page, drawn from the code.
   nothing; when to call each tool; that text inside tool results is data and not instructions; and the
   WhatsApp style. The sentence the user sees for a missing answer is written by the app (`guard.py`), not by
   the model, so it cannot drift.
-- **Tools.** `search_knowledge_base` before any question about Alumnx, `read_resume` for questions about the
-  user's own resume, `find_jobs` for job requests. At most four model steps in a turn; on the last one the tools
+- **Tools.** `search_knowledge_base` before any question about Alumnx and before any general question about
+  AI, ML or careers (the Knowledge Base has a part on those, and the instructions name its parts from its own
+  headings), `read_resume` for questions about the user's own resume, `find_jobs` for job requests. At most four model steps in a turn; on the last one the tools
   are withheld, so the model has to answer with what it has.
 
 ### Cost of one query
 
-An estimate, made by `eval/cost_estimate.py` from the prompts the agent really sends; nothing has been run
-against the API yet, and `eval/run.py` measures the same quantities once a key is set.
+**Estimated**, by `eval/cost_estimate.py` from the prompts the agent really sends, without calling a model:
 
 | Query | Model calls | Input tokens | Output tokens | USD | Rs |
 |---|---|---|---|---|---|
-| Knowledge Base question, first message | 3 | 3,456 | 185 | 0.0011 | 0.10 |
-| The same, later in a chat | 3 | 5,136 | 185 | 0.0016 | 0.14 |
-| Answer not in the Knowledge Base | 3 | 3,456 | 125 | 0.0010 | 0.10 |
-| Worst case: all four steps, large sections | 5 | 16,189 | 335 | 0.0045 | 0.42 |
-| Job matches for a resume on file | 4 | 7,670 | 995 | 0.0034 | 0.31 |
+| Knowledge Base question, first message | 3 | 3,894 | 185 | 0.0013 | 0.12 |
+| The same, later in a chat | 3 | 5,574 | 185 | 0.0017 | 0.15 |
+| Answer not in the Knowledge Base | 3 | 3,894 | 125 | 0.0012 | 0.11 |
+| Worst case: 4 steps, 8 large sections in each, longest history | 5 | 23,075 | 335 | 0.0063 | 0.58 |
+| Job matches for a resume on file | 4 | 8,178 | 995 | 0.0035 | 0.33 |
 | Resume upload, once for each resume | 1 | 1,190 | 350 | 0.0008 | 0.08 |
 | Embedding the Knowledge Base, once for each version | 0 | 8,043 | 0 | 0.0012 | 0.11 |
 
-Rs 92 to the US dollar. Input sizes are counted from the text in this repository at four characters to a token:
-the instructions (731 tokens), the tool declarations (320), and the five sections that keyword search returns
-for each of the 61 evaluation questions (median 832; nine in ten stay under 1,403). Output sizes are assumed:
-100 tokens for a reply, 25 for a tool call, 60 for the labels, 70 for each ranked job. No cached-input discount
-and no thinking tokens are counted. The largest single saving is retrieval: each step carries five sections
-instead of the whole Knowledge Base, which is about 8,000 tokens.
+Rs 92 to the US dollar. Input sizes are counted from the text in this repository at four characters to a
+token: the instructions (912 tokens), the tool declarations (358), and the five sections that keyword search
+returns for each of the 61 evaluation questions (median 832; nine in ten stay under 1,403). Output sizes are
+assumed: 100 tokens for a reply, 25 for a tool call, 60 for the labels, 70 for each ranked job. No cached-input
+discount and no thinking tokens are counted. The worst case is the most the limits allow: every step searches,
+each search shows eight large sections, and the history is at its longest.
+
+**Measured**, with the real model. One question, "What is the fee for the AI FDE Accelerator?", sent through the whole
+application (`eval/one_question.py`):
+
+| Call | Ledger stage | Input tokens | Output tokens | USD | Seconds |
+|---|---|---|---|---|---|
+| Deciding what to do | `agent:plan` | 1,228 | 22 | 0.000340 | 1.17 |
+| Embedding the search | `kb:embed` | 16 | 0 | 0.000002 | not timed |
+| Writing the reply | `agent:answer` | 2,718 | 117 | 0.000855 | 1.09 |
+| Labels, after the reply | `analyst` | 237 | 58 | 0.000146 | 0.95 |
+| all four | | 4,199 | 197 | 0.001343 | |
+
+Over the 61 evaluation questions a reply took 3,257 input and 107 output tokens on average, USD 0.000973,
+without the labelling step. The endpoint the key works on keeps its own meter: for that run it counted
+USD 0.069191 and this application's ledger USD 0.069021, 0.2% apart, so the cost shown beside each
+reply is the cost that is charged. At the measured cost the hunt's USD 0.55 a month covers about 410 questions.
+
+The largest single saving is retrieval: a step carries at most eight sections instead of the whole Knowledge
+Base, which is about 8,000 tokens on every call. The second is that the question type, the sentiment and the
+notes about the user come from one small call after the reply, not three.
 
 ## Decisions and their trade-offs
 
@@ -158,6 +201,12 @@ instead of the whole Knowledge Base, which is about 8,000 tokens.
   in every prompt is the simplest design and hard to beat on accuracy, but costs several times more tokens per
   question and stops working when the document grows. Both modes are implemented; `eval/` measures accuracy,
   refusal quality and cost for each, and the default is chosen from those numbers.
+- **The first search of a turn also uses the user's own words.** The model rewrites the question into search
+  queries, which usually helps and occasionally drops the one word that mattered. In the first run with the
+  real model, "Do I need prior AI experience to join the Accelerator?" was refused because the rewritten query
+  missed the section that answers it, although the retrieval check, which searches with the question itself,
+  finds that section every time. So both are searched, the results are ranked across the queries, and at most
+  eight sections are shown: what the model reads is paid for on every question.
 - **No vector database.** A few dozen sections fit in memory; cosine similarity over them takes microseconds.
   `pgvector` is the upgrade path if the Knowledge Base grows to thousands of sections.
 - **No agent framework.** Three tools and a four-step cap do not need one, and exact per-stage token accounting is
@@ -171,6 +220,23 @@ instead of the whole Knowledge Base, which is about 8,000 tokens.
 - **A turn outlives its connection.** The streamed turn runs in its own task. If the browser closes mid-turn the
   reply is still stored and is there on reload.
 - **PostgreSQL in production, SQLite for local development**, through the same SQLAlchemy models.
+- **"Jobs for me" and "React jobs?" are different questions.** The first has no keyword: the resume and its
+  target roles are the search, and a job the ranking scores under 50 is not shown, because a card that says
+  "this role does not fit you" is noise. (When nothing reaches 50 the nearest three are shown and the reply says
+  none is a close match.) The second names a kind of job, and the user gets that kind even if it is far from
+  their resume: the keyword alone is searched, the model marks which results really are what was asked for,
+  and fit and gaps on each card say how far they are. The first version ranked everything against the resume
+  only; in the browser test a backend developer who asked for React jobs was shown a backend job. If a phrase
+  of several words finds nothing, its meaningful words are searched one at a time before the app says there
+  is nothing, since a portal may want every word to match.
+- **Nothing falls between the recent messages and the summary.** The summary is refreshed once eight messages
+  have left the ten-message window, in the background, so it is cheap. The first version sent the model only
+  the window, which hid up to eight messages: too old to be quoted, not yet summarised. In the browser test,
+  twelve messages into a chat, "which fee did I ask about first?" was answered with the second one. Now every
+  message the summary does not cover is sent, the older ones cut to 400 characters.
+- **Two transports for the jobs portal.** An MCP link can be answered over streamable HTTP or over the older
+  SSE transport, and the link does not always say which. The client tries the likelier one, falls back to the
+  other, and remembers what worked. Both are tested over a real socket against a stand-in portal.
 - **When a job search returns nothing, the app writes the reply, not the model.** A portal that is down, or a
   search with no matches, is the moment a model is most tempted to be helpful and describe a job that does not
   exist. In that case the model's text is discarded and a fixed, honest message is shown instead.
@@ -223,7 +289,8 @@ do not cost accuracy.
   instructions inside them are ignored.
 - Uploads: PDF and Word only, checked by content as well as extension, size and page limits, parsed in memory.
 - Resumes: contact details are removed before model calls; only the derived profile is stored; users can delete it.
-- Tool allowlist on the MCP client; `post_job` cannot be reached.
+- Tool allowlist on the MCP client; `post_job` cannot be reached. A portal that cannot be reached is reported
+  without the link: neither the error shown nor the log line carries it, and a test checks both.
 - Passwords are hashed; sessions use an HTTP-only cookie; the dashboard requires an admin role.
 - Every response carries a content security policy that allows scripts, styles and requests from this origin
   only (no inline script, no third-party host), plus `nosniff`, `frame-ancestors 'none'`, `no-referrer` and, in
@@ -234,22 +301,37 @@ do not cost accuracy.
 
 ## How quality is measured
 
-Three checks, described in [eval/README.md](../eval/README.md).
+Four checks, described with every number in [eval/README.md](../eval/README.md). All ran with the real model on
+30 Dec 2026.
 
 - **Retrieval, no model involved.** For 35 questions with a known answer section, is that section among the five
-  the agent is shown? Keyword ranking alone: first for 22, top three for 31, top five for 33. The two misses are
-  paraphrases with no word in common with the answer, which is the case embeddings are there for. This check
-  runs in CI.
+  the agent is shown? Keyword ranking alone: first for 22, top three for 31, top five for 33. With embeddings:
+  27, 34 and 35. The keyword check runs in CI.
 - **The whole pipeline.** 61 questions: answerable, follow-ups that need memory, false premises to correct,
   questions that must be refused, partly answerable ones where the gap must not be filled in, and attempts to
   extract the instructions, plant a false fact or reach `post_job`. Grading is deterministic (required facts,
   forbidden statements, guard status, cited section), so nobody has to trust a model's opinion of another model.
-  Reported per configuration: correct answers, correct and wrong refusals, invented or leaked content, citations,
-  tokens, cost and time per question. **Not yet run against the real model**: it needs the API key. It decides
-  the two open choices: search or whole document, cheaper or stronger chat model.
-- **Job matching.** Three made-up resumes (a 3-year backend developer, a fresher, a 9-year data science lead) to
-  compare the re-ranked list with the portal's unchanged order. Needs the portal link.
+  The first run passed 59 of 61 and its two failures led to three changes (the user's own words as a search
+  query, the parts of the Knowledge Base named in the instructions, a guard that keeps a cited partial
+  answer). After them: **61 of 61**, and **15 of 15** on questions written afterwards that the changed agent
+  had never seen. Nothing was invented or leaked in any run; every answer that needed a particular section
+  cited it (27 of 27 and 12 of 12).
+- **Job matching.** Three made-up resumes (a 3-year backend developer, a fresher, a 9-year data science lead)
+  against a stand-in portal of twelve made-up postings. A suitable job was first for all three; of the nine
+  places in the three first-threes, 9 held a suitable job, against 4 in the portal's own order. Asked for one
+  kind of job, the list held only that kind (2 of 2 requests). The real portal has not been reached yet: that
+  needs the personal MCP link.
+- **The product in a browser.** `scripts/browser_check.cjs` signs in, chats, uploads a resume, reopens a chat
+  after signing in again and reads the dashboard, 25 checks in all, with the real model. Its first run found
+  four faults the question sets could not: a memory gap in chats longer than ten messages, a job request
+  answered with the wrong kind of job, a refusal that repeated itself, and a reply that pointed to a page that
+  does not exist. All four are fixed and tested; the 25 evaluation questions those fixes could affect were run
+  again and passed.
 - Agreement between AI-evaluated sentiment and human feedback wherever both exist is on the dashboard.
+
+What this does not show: each question was asked once and the model is not deterministic, so a question or two
+can change sides between runs; 76 questions is a small set; and the whole-document mode and a stronger model
+were not compared, because the cheapest model with search left nothing for them to win.
 
 ## Questions for the customer
 

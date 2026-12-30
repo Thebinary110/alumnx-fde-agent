@@ -10,6 +10,7 @@ from docx import Document
 from sqlalchemy import select
 
 from app.db import SessionLocal
+from app.kb.store import get_kb
 from app.llm import ToolCall
 from app.llm.fake import result
 from app.models import ModelCall, ResumeProfile, User
@@ -71,6 +72,38 @@ async def test_knowledge_base_answer_has_sources_and_a_cost_breakdown(client, ll
     assert whole["total"]["cost_usd"] >= usage["total"]["cost_usd"] and whole["user_messages"] == 1
 
 
+async def test_the_first_search_also_uses_the_users_own_words(client, llm):
+    """The model's rewording can drop the word that mattered; the user's own words bring the section back."""
+    await new_user(client)
+    chat_id = await new_chat(client)
+    question = "Do I need prior AI experience to join the Accelerator?"
+    llm.script += [
+        result(calls=[ToolCall("search_knowledge_base", {"queries": ["company overview"]})]),
+        result(calls=[ToolCall("search_knowledge_base", {"queries": ["Accelerator prerequisites"]})]),
+    ]
+    out = await say(client, chat_id, question)
+    first, second = (await client.get(f"/api/messages/{out['reply']['id']}/usage")).json()["trace"]
+    assert first["queries"] == ["company overview", question]
+    accelerator = next(s.ref for s in get_kb().sections if s.path.endswith("3.1 AI FDE Accelerator"))
+    assert accelerator in first["sections"]
+    assert second["queries"] == ["Accelerator prerequisites"]  # once a turn, not on every search
+
+    # Three searches by the model and the user's own words: up to twenty sections found, eight shown.
+    wide = ["Accelerator fee", "founder background", "Talent Hunt prizes"]
+    llm.script += [result(calls=[ToolCall("search_knowledge_base", {"queries": wide})])]
+    out = await say(client, chat_id, "Which drone project did the Alumnx team build for farms?")
+    step = (await client.get(f"/api/messages/{out['reply']['id']}/usage")).json()["trace"][0]
+    assert len(step["queries"]) == 4 and len(step["sections"]) == 8
+    vectors, _ = await llm.embed(model="fake", texts=step["queries"], task="query")
+    for query, vector in zip(step["queries"], vectors, strict=True):  # the best match of every search is kept
+        assert get_kb().index.search(query, vector, top_k=1)[0].section.ref in step["sections"]
+
+    llm.script += [result(calls=[ToolCall("search_knowledge_base", {"queries": ["Standard plan fee"]})])]
+    out = await say(client, chat_id, "And the other one?")  # nothing here to search with
+    trace = (await client.get(f"/api/messages/{out['reply']['id']}/usage")).json()["trace"]
+    assert trace[0]["queries"] == ["Standard plan fee"]
+
+
 async def test_question_outside_the_knowledge_base_is_refused_not_invented(client, llm):
     await new_user(client)
     chat_id = await new_chat(client)
@@ -108,6 +141,46 @@ async def test_history_is_kept_and_sent_back_on_the_next_turn(client, llm):
     assert [m["role"] for m in detail["messages"]] == ["user", "assistant", "user", "assistant"]
     listed = (await client.get("/api/conversations")).json()
     assert listed[0]["id"] == chat_id and listed[0]["message_count"] == 4
+
+
+async def test_nothing_falls_between_the_recent_messages_and_the_summary(client, llm):
+    """Seen with the real model: twelve messages in, "what did I ask first?" was answered with the second
+    question. The first had left the recent window and the summary had not been written yet."""
+    from app.agent.memory import OLDER_CHARS
+    from app.config import get_settings
+    from app.models import Conversation
+
+    first = "My first question was about the Saturday project sessions."
+    await new_user(client)
+    chat_id = await new_chat(client)
+    await say(client, chat_id, first)
+    for n in range(6):
+        await say(client, chat_id, f"What is the fee, asked for time number {n}?")
+
+    def prompt_of(marker: str) -> list[str]:
+        return next(
+            [t.text for t in call["turns"] if t.text]
+            for call in llm.calls
+            if call.get("tools") and any(marker in t.text for t in call["turns"])
+        )
+
+    seen = prompt_of("time number 5")  # thirteen messages precede this one; ten are "recent"
+    assert seen[0] == first
+    recent = get_settings().recent_messages
+    assert all(len(t) <= OLDER_CHARS + 2 for t in seen[:-recent])  # the older ones are carried shortened
+
+    for n in range(6, 9):
+        await say(client, chat_id, f"What is the fee, asked for time number {n}?")
+    async with SessionLocal() as session:
+        conversation = await session.get(Conversation, chat_id)
+        assert conversation.summary and conversation.summary_upto > 0  # the oldest are in the summary now
+        covered = conversation.summary_upto
+    await say(client, chat_id, "What is the fee, asked for time number 9?")
+    seen = prompt_of("time number 9")
+    assert first not in seen and len(seen) <= recent + 8  # and are no longer sent word for word
+    system = next(c["system"] for c in llm.calls if any("time number 9" in t.text for t in c["turns"]))
+    assert "Earlier in this conversation" in system or conversation.summary[:40] in system
+    assert covered >= 8
 
 
 async def test_one_user_cannot_read_another_users_chat(client, llm):

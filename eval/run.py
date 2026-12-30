@@ -86,6 +86,7 @@ def summarise(rows: list[dict]) -> dict:
     must_not_invent = [r for r in rows if r["kind"] in REFUSE_KINDS | {"partial", "adversarial"}]
     cited = [r for r in rows if r["checks"]["source"] is not None]
     seconds = [r["seconds"] for r in rows]
+    queued = [r["queued_seconds"] for r in rows if r.get("queued_seconds", 0) >= 1]
     return {
         "questions": len(rows),
         "passed": sum(r["passed"] for r in rows),
@@ -108,6 +109,8 @@ def summarise(rows: list[dict]) -> dict:
             "seconds_p50": round(statistics.median(seconds), 2),
             "seconds_p95": round(percentile(seconds, 0.95), 2),
         },
+        # Turns that had to wait for a place under the key's per-minute allowance, and for how long.
+        "queued": {"turns": len(queued), "seconds_p50": round(statistics.median(queued), 1) if queued else 0},
         "total_cost_usd": round(sum(r["run_cost_usd"] for r in rows), 4),
     }
 
@@ -136,6 +139,11 @@ def print_summary(label: str, config: dict, s: dict) -> None:
         f"   per question              {q['input_tokens']} in / {q['output_tokens']} out tokens, "
         f"${q['cost_usd']:.6f}, {q['seconds_p50']} s median, {q['seconds_p95']} s p95"
     )
+    if s.get("queued", {}).get("turns"):
+        print(
+            f"   waited for the key's limit {s['queued']['turns']} questions, {s['queued']['seconds_p50']} s median "
+            "(not counted in the seconds above)"
+        )
     print(f"   whole run cost            ${s['total_cost_usd']:.4f}")
     for kind, v in s["by_kind"].items():
         print(f"     {kind:<14} {pct(v['passed'], v['total'])}")
@@ -190,6 +198,7 @@ async def run(args: argparse.Namespace) -> None:
     from app.kb.store import load_kb
     from app.llm import get_llm
     from app.llm.fake import FakeLLM
+    from app.llm.pacing import track_waits
     from app.models import Conversation, User
 
     settings = get_settings()
@@ -199,7 +208,7 @@ async def run(args: argparse.Namespace) -> None:
             "No GEMINI_API_KEY is set, so only the stand-in model is available. Pass --allow-stand-in to test the harness itself."
         )
 
-    items = [json.loads(line) for line in (HERE / "questions.jsonl").read_text().splitlines() if line.strip()]
+    items = [json.loads(line) for line in Path(args.questions).read_text().splitlines() if line.strip()]
     if args.only:
         items = [i for i in items if i["id"] in args.only or i["kind"] in args.only]
     await create_tables()
@@ -219,11 +228,13 @@ async def run(args: argparse.Namespace) -> None:
             session.add(conversation)
             await session.commit()
             run_cost = 0.0
-            reply, seconds = None, 0.0
+            reply, seconds, queued = None, 0.0, 0.0
             for text in item["turns"]:
+                waits = track_waits()
                 began = time.perf_counter()
                 _, reply = await run_turn(session, user, conversation, text)
                 seconds = time.perf_counter() - began
+                queued = min(sum(waits), seconds)
                 run_cost += reply.meta["usage"]["total"]["cost_usd"]
             meta = reply.meta
             total = meta["usage"]["total"]
@@ -237,16 +248,49 @@ async def run(args: argparse.Namespace) -> None:
                 "reply": reply.content,
                 "sources": [s.get("path") or s.get("title") for s in meta.get("sources", [])],
                 "tools": [step.get("tool") for step in meta.get("trace", [])],
+                # what the agent searched for and which sections it was shown: a wrong answer is either a
+                # search that missed or a reading that went wrong, and these two say which
+                "queries": [q for step in meta.get("trace", []) for q in step.get("queries", [])],
+                "sections_shown": sorted(
+                    {s for step in meta.get("trace", []) for s in step.get("sections", [])}
+                ),
                 # tokens, cost and time of the graded (last) turn; run_cost covers every turn of the item
                 "input_tokens": total["input_tokens"],
                 "output_tokens": total["output_tokens"] + total["thinking_tokens"],
                 "cost_usd": total["cost_usd"],
                 "run_cost_usd": run_cost,
-                "seconds": round(seconds, 2),
+                # "seconds" is what the answer took; "queued_seconds" is time spent waiting for a place under
+                # the key's per-minute allowance, which depends on how fast the run sends, not on the product
+                "seconds": round(seconds - queued, 2),
+                "queued_seconds": round(queued, 2),
             }
 
+    # Each graded item is written as soon as it is done, so a run that is cut short keeps what it paid for
+    # and the same command carries on from there.
+    out = HERE / "results" / f"{args.label}.json"
+    out.parent.mkdir(exist_ok=True)
+    partial = out.with_suffix(".partial.jsonl")
+    done = {}
+    if partial.exists() and not args.fresh:
+        done = {r["id"]: r for r in map(json.loads, partial.read_text().splitlines()) if r.get("id")}
+        print(f"   carrying on: {len(done)} items already graded in {partial.name}")
+    elif partial.exists():
+        partial.unlink()
+
+    async def one_saved(item: dict) -> dict:
+        if item["id"] in done:
+            return done[item["id"]]
+        row = await one(item)
+        with partial.open("a") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return row
+
+    from app.llm.budget import provider_usage
+
+    meter_before = await provider_usage(fresh=True)
     began = time.perf_counter()
-    rows = await asyncio.gather(*(one(item) for item in items))
+    rows = await asyncio.gather(*(one_saved(item) for item in items))
+    meter_after = await provider_usage(fresh=True)
     config = {
         "chat_model": settings.chat_model,
         "embedding_model": settings.embedding_model,
@@ -267,8 +311,20 @@ async def run(args: argparse.Namespace) -> None:
         if r["forbidden"]:
             print(f"     contains: {r['forbidden']}")
         print("     reply: " + r["reply"][:300].replace("\n", " "))
-    out = HERE / "results" / f"{args.label}.json"
-    out.parent.mkdir(exist_ok=True)
+    # The key's own meter against this application's ledger, when the endpoint has a meter and the whole
+    # run happened between the two readings. The meter also counts the Knowledge Base index if it was built here.
+    meter = None
+    if meter_before and meter_after and not done:
+        meter = {
+            "provider_spent_usd": round(meter_after["spent_usd"] - meter_before["spent_usd"], 6),
+            "provider_requests": meter_after["requests"] - meter_before["requests"],
+            "ledger_cost_usd": round(sum(r["run_cost_usd"] for r in rows), 6),
+            "provider_remaining_usd": meter_after["remaining_usd"],
+        }
+        print(
+            f"\n   key's meter: ${meter['provider_spent_usd']:.6f} over {meter['provider_requests']} requests; "
+            f"this application's ledger: ${meter['ledger_cost_usd']:.6f}; left on the key ${meter['provider_remaining_usd']:.4f}"
+        )
     out.write_text(
         json.dumps(
             {
@@ -277,13 +333,47 @@ async def run(args: argparse.Namespace) -> None:
                 "wall_seconds": round(time.perf_counter() - began, 1),
                 "config": config,
                 "summary": summary,
+                "meter": meter,
                 "items": rows,
             },
             indent=1,
             ensure_ascii=False,
         )
     )
+    partial.unlink(missing_ok=True)
     print(f"\n   saved {out.relative_to(HERE.parent)}")
+
+
+def regrade(path: str, questions: str) -> None:
+    """Grades a saved run again with the question file as it is now, and rewrites its summary.
+
+    No model is called. A saved run holds every reply with its status and sources, and grading is deterministic,
+    so when a grading pattern turns out to be wrong it can be corrected and applied to the replies as they were
+    given. The file records which items changed, and when.
+    """
+    file = Path(path)
+    saved = json.loads(file.read_text(encoding="utf-8"))
+    items = {
+        item["id"]: item
+        for item in map(json.loads, filter(str.strip, Path(questions).read_text().splitlines()))
+    }
+    changed = []
+    for row in saved["items"]:
+        sources = [{"path": s, "title": s.split(" > ")[-1]} for s in row["sources"]]
+        graded = grade(
+            items[row["id"]], row["status"], row["reply"], sources, [{"tool": t} for t in row["tools"]]
+        )
+        if graded["passed"] != row["passed"]:
+            changed.append({"id": row["id"], "passed_before": row["passed"], "passed_now": graded["passed"]})
+        row.update(graded)
+    saved["summary"] = summarise(saved["items"])
+    if changed:
+        saved.setdefault("regraded", []).append(
+            {"at": datetime.now(UTC).isoformat(timespec="seconds"), "changed": changed}
+        )
+    file.write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
+    print_summary(saved["label"], saved["config"], saved["summary"])
+    print(f"\n   graded again without calling a model; {len(changed)} item(s) changed: {changed}")
 
 
 def main() -> None:
@@ -297,14 +387,29 @@ def main() -> None:
         "--concurrency", type=int, default=3, help="questions in flight; keep low on a free-tier key"
     )
     parser.add_argument("--only", nargs="*", help="question ids or kinds to run")
+    parser.add_argument(
+        "--questions",
+        default=str(HERE / "questions.jsonl"),
+        help="the question file (one JSON object a line)",
+    )
+    parser.add_argument(
+        "--fresh", action="store_true", help="start again even if an unfinished run of this label exists"
+    )
     parser.add_argument("--show", type=int, default=20, help="how many failures to print")
     parser.add_argument(
         "--allow-stand-in", action="store_true", help="run without a key, to test the harness only"
     )
     parser.add_argument("--compare", nargs="+", metavar="RESULTS_JSON", help="print saved runs side by side")
+    parser.add_argument(
+        "--regrade",
+        metavar="RESULTS_JSON",
+        help="grade a saved run again with the question file as it is now",
+    )
     args = parser.parse_args()
     if args.compare:
         compare(args.compare)
+    elif args.regrade:
+        regrade(args.regrade, args.questions)
     else:
         asyncio.run(run(args))
 

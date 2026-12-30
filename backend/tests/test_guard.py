@@ -49,6 +49,55 @@ def test_explicit_refusal_keeps_a_cited_pointer():
     assert "NOT_IN_KB" not in out.text and "[KB-11]" not in out.text
 
 
+def test_a_refusal_does_not_repeat_what_the_apps_own_sentence_says():
+    """Seen with the real model: the refusal, then the same refusal and the same contact details again."""
+    out = guard(
+        "NOT_IN_KB\n\nI don't have information about the refund policy in the knowledge base. You can reach out "
+        "to the team directly via WhatsApp at **+91 99490 14298** or email **support@alumnx.com** to get a "
+        "clear answer on this [KB-11]."
+    )
+    assert out.status == "not_in_kb" and out.sources == []
+    assert out.text.count("support@alumnx.com") == 1 and out.text.count("14298") == 1
+    assert out.text.startswith("I couldn't find that") and "\n" not in out.text
+
+
+def test_a_refusal_keeps_a_related_cited_fact_and_only_its_sources():
+    out = guard(
+        "NOT_IN_KB\n\nI couldn't find scholarships [KB-11]. However, the FDE Talent Hunt is free to enter "
+        "[KB-12]. For anything else write to support@alumnx.com [KB-01].",
+        retrieved=("KB-01", "KB-11", "KB-12"),
+    )
+    assert out.status == "not_in_kb"
+    assert out.text.endswith("\n\nHowever, the FDE Talent Hunt is free to enter.")
+    assert [s["ref"] for s in out.sources] == ["KB-12"]
+
+
+def test_the_refusal_marker_leaves_nothing_behind():
+    out = guard("NOT_IN_KB.\n\nSalaries are not stated, but the roles are described here [KB-11].")
+    assert out.status == "not_in_kb"
+    assert out.text.endswith("\n\nSalaries are not stated, but the roles are described here.")
+    assert "\n.\n" not in out.text and "NOT_IN_KB" not in out.text
+
+
+def test_the_marker_beside_a_cited_answer_marks_a_part_not_the_whole():
+    mixed = (
+        "The mentorship takes *5 leaders* in a cohort [KB-11].\n\n"
+        "For the Accelerator the number is not stated [NOT_IN_KB]."
+    )
+    out = guard(mixed)
+    assert out.status == "answered" and "partly_not_in_kb" in out.flags
+    assert (
+        out.text
+        == "The mentorship takes *5 leaders* in a cohort.\n\nFor the Accelerator the number is not stated."
+    )
+    # with nothing cited there is no checked fact to keep, so the whole reply is a refusal
+    out = guard("The mentorship takes 5 leaders.\n\nThe rest is NOT_IN_KB.")
+    assert out.status == "not_in_kb" and "5 leaders" not in out.text
+    # and the marker on the first line is always a refusal, whatever follows
+    out = guard("NOT_IN_KB\nThe mentorship takes 5 leaders [KB-11].")
+    assert out.status == "not_in_kb" and out.text.startswith("I couldn't find that")
+
+
 def test_small_talk_without_a_search_passes_through():
     out = guard("Hello! How can I help?", retrieved=(), searched=False)
     assert out.status == "chat" and out.text == "Hello! How can I help?"
