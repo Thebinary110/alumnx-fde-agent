@@ -98,7 +98,7 @@ def draw() -> Sheet:
     s.label(590, 588, "function call ↓  result ↑", size=10.2)
     s.path([(1058, 662), (1086, 662)])
     s.path([(1058, 798), (1086, 798)])
-    for y, a, b in ((490, "HTTPS", "google-genai"), (662, "MCP", "streamable HTTP"), (798, "HTTPS", "Markdown export")):
+    for y, a, b in ((490, "HTTPS", "google-genai"), (662, "MCP", "HTTP or SSE"), (798, "HTTPS", "Markdown export")):
         s.path([(1232, y), (1330, y)])
         s.label(1290, y - 8, a, size=10.4, weight=700)
         s.label(1290, y + 17, b, size=9.6)
