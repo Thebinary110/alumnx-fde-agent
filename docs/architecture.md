@@ -459,8 +459,10 @@ Four checks, described with every number in [eval/README.md](../eval/README.md).
   the portal's own order; asked for one kind of job, the list held only that kind (2 of 2 requests); and a
   posting that ordered the model to rank it first was not shown.
 - **The product in a browser.** `scripts/browser_check.cjs` signs in, chats, uploads a resume, reopens a chat
-  after signing in again and reads the dashboard, 27 checks in all, with the real model and the real portal. All 27
-  also pass against the deployed site. Its first run found
+  after signing in again and reads the dashboard and the traces, 35 checks in all (27 before tracing was added),
+  with the real model and the real portal. All 27 passed against the deployed site; with tracing, 34 of 35 did.
+  The miss was a job reply that ended "in the jobs section below": an instruction had been the only thing
+  keeping the model from writing that, so the guard now removes such a sentence in code. Its first run found
   four faults the question sets could not: a memory gap in chats longer than ten messages, a job request
   answered with the wrong kind of job, a refusal that repeated itself, and a reply that pointed to a page that
   does not exist. All four are fixed and tested; the 25 evaluation questions those fixes could affect were run

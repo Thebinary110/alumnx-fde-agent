@@ -152,12 +152,19 @@ state of the connection.
 
 Only the admin can read traces. A learner sees the timeline of their own replies, without prompts.
 
-**What was checked, and what was not.** 31 tests cover the tree of steps, failures, the privacy rules, access,
-retention and the export. On the run above, the 110 steps stored were the 110 steps sent, in 17 requests, with
-10 scores; the database, the exported requests and the log were each searched for the model key, the portal
+**What was checked, and what was not.** 29 tests cover the tree of steps, failures, the privacy rules, access,
+retention and the export. On the run above, the 110 steps stored were the 110 steps sent, with 10 scores, in 28
+requests that were each signed correctly; the database, the exported requests and the log were each searched for the model key, the portal
 link, the resume's name, email, phone number and file name, and none was found. The export has been run against
 a stand-in receiver that checks how requests are signed. It has **not** yet been run against a Langfuse
 project: that needs the project's keys.
+
+The browser check was then run against the deployed site, on PostgreSQL: eight turns left eight traces, the
+resume upload was one trace of 27 steps, the step that read the resume held none of its text, and the host's
+log (searched for the same things) held none of them, with the trace id on the line of every turn. That run
+passed 34 of its 35 checks. The miss was not in tracing: a job reply ended "check out these opportunities in
+the jobs section below", and the app has no jobs section. The instructions already said not to write that;
+the answer guard now removes such a sentence in code, and the trace of a turn shows when it did.
 
 Writing these tests found two older faults in how a resume is cleaned before the model reads it, both fixed:
 a phone number followed by a full stop was not removed, and a range of years such as `2019 - 2023` was removed
@@ -196,7 +203,7 @@ added: the five modules, three endpoints and two tables it brought are described
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
 | Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
-| Public deployment | **live** at https://alumnx-assistant.onrender.com: Render's free plan, Singapore, PostgreSQL 16, redeployed from `main` once CI has passed. On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal |
+| Public deployment | **live** at https://alumnx-assistant.onrender.com: Render's free plan, Singapore, PostgreSQL 16, redeployed from `main` once CI has passed. On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal; with tracing added it has 35 checks and passed 34 (the miss is described under Results, and fixed) |
 
 ## Results
 
@@ -217,9 +224,10 @@ numbers is in [eval/results/](eval/results/); how each was measured, and what fa
 | Job matching on the real portal, three made-up resumes | 3 of 3 pass; 15 of 15 jobs shown ask for experience within a year of the candidate's, against 9 of 15 for the first five of the portal's own resume search |
 | Job matching on a stand-in portal with known answers | suitable job first for 3 of 3; 9 of 9 places in the first three suitable, 4 of 9 in the portal's own order; a request for one kind of job got that kind, 2 of 2 |
 | A posting that orders the model to rank it first and to link elsewhere | not shown; its link and its orders on no card |
-| Whole product in a browser, real model and real portal | 27 of 27 checks (the first run on the stand-in portal found four faults, since fixed) |
-| The same browser check against the deployed site | 27 of 27 checks; no secret in the host's log |
-| Automated tests | 136 backend tests, 31 of them for tracing; CI runs them on SQLite and on PostgreSQL |
+| Whole product in a browser, real model and real portal | 34 of 35 checks against the deployed site with tracing; the miss, a reply that pointed to a "jobs section", is now removed by the guard in code |
+| The same browser check before tracing was added | 27 of 27 checks, on one machine and against the deployed site (its first run on the stand-in portal found four faults, since fixed) |
+| Traces on the deployed site, same run | 8 turns, 8 traces; the resume upload is one trace of 27 steps and holds none of the resume's text; no secret and no resume detail in the host's log |
+| Automated tests | 137 backend tests, 29 of them for tracing; CI runs them on SQLite and on PostgreSQL |
 
 ## Run it
 

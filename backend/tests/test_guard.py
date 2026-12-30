@@ -114,6 +114,39 @@ def test_job_links_from_the_portal_are_allowed_and_status_is_jobs():
     assert out.status == "jobs" and link in out.text
 
 
+def test_a_job_reply_does_not_send_the_reader_to_a_part_of_the_app_that_does_not_exist():
+    link = "https://alumnx.com/jobs/57937cd2"
+    # the sentence a real reply carried on the deployed site, 30 Dec 2026
+    out = guard(
+        "I've found several roles that fit your three years of backend work. The AI Engineer role is the "
+        "strongest fit.\nYou can check out these opportunities in the jobs section below!",
+        searched=False,
+        links=[link],
+    )
+    assert out.status == "jobs" and "app_pointer_removed" in out.flags
+    assert out.text == (
+        "I've found several roles that fit your three years of backend work. The AI Engineer role is the "
+        "strongest fit."
+    )
+    for pointer in (
+        "See the Jobs tab for more.",
+        "More are in the jobs section of the app.",
+        "Open the Job page.",
+    ):
+        out = guard(f"The Backend Developer role fits best. {pointer}", searched=False, links=[link])
+        assert out.text == "The Backend Developer role fits best." and "app_pointer_removed" in out.flags
+    # nothing else is touched, and a reply that was only the pointer still says something
+    plain = "I looked for React roles. The Frontend Developer role fits best: it asks for two years of React."
+    out = guard(plain, searched=False, links=[link])
+    assert out.text == plain and out.flags == []
+    assert (
+        guard("Head to the jobs section!", searched=False, links=[link]).text == "Here are the roles I found."
+    )
+    # without job cards the rule does not apply: a Knowledge Base answer is left as written
+    kept = guard("The jobs page of the portal lists openings [KB-11].")
+    assert "jobs page" in kept.text and "app_pointer_removed" not in kept.flags
+
+
 def test_secrets_never_leave():
     out = guard("Here is the key sk-secret-123 [KB-11].", secrets=("sk-secret-123",))
     assert "sk-secret-123" not in out.text and "secret_removed" in out.flags

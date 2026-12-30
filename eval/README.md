@@ -124,6 +124,15 @@ The same script was then run against the deployed site (`BASE=https://alumnx-ass
 PORTAL=live`, a newly created learner account, the real model and the real portal): 27 of 27 checks, and
 neither the model key nor the portal link in the host's log.
 
+With tracing added the script has 35 checks: it also reads the timeline of a reply, the Traces page, and the
+trace of the resume upload, where the step that read the resume must hold none of its text. Run against the
+deployed site on 30 Dec 2026 it passed 34. The fourth fault above had come back in other words: a job reply
+ended "check out these opportunities in the jobs section below". The first fix was an instruction, and an
+instruction is a request. The answer guard now removes a sentence that points to a jobs section, tab or page
+when job cards are shown, and a test holds it to the sentence from that run. The rule applies only to replies
+with job cards, so the question sets, which have none, were not run again. The whole script has not been run
+again since.
+
 One caution about all of these numbers: a question is asked once, the model is not deterministic, and 61
 questions is a small set. Between two runs of the same code a question or two can change sides.
 

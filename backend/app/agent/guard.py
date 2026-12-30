@@ -96,6 +96,31 @@ def without_repeats(text: str, kb: KnowledgeBase) -> str:
     return "\n\n".join(paragraphs)
 
 
+# Job cards sit directly under the reply. The app has no jobs section, tab or page to send anyone to.
+POINTS_ELSEWHERE = re.compile(
+    r"\bjobs?\s+(?:section|tab|page)\b|\bsection\s+of\s+(?:the|this|our)\s+(?:app|site|website)\b", re.I
+)
+
+
+def without_pointers(text: str) -> tuple[str, bool]:
+    """A reply shown with job cards, minus any sentence that sends the reader to a part of the app that does
+    not exist. The instructions already forbid such a sentence; this holds when the model writes one anyway.
+    """
+    removed = False
+    paragraphs = []
+    for paragraph in re.split(r"\n\s*\n", text):
+        lines = []
+        for line in paragraph.split("\n"):
+            sentences = [s for s in re.split(r"(?<=[.!?])\s+", line.strip()) if s]
+            kept = [s for s in sentences if not POINTS_ELSEWHERE.search(s)]
+            removed = removed or len(kept) < len(sentences)
+            if kept:
+                lines.append(" ".join(kept))
+        if lines:
+            paragraphs.append("\n".join(lines))
+    return "\n\n".join(paragraphs), removed
+
+
 def apply_guard(
     text: str,
     *,
@@ -158,6 +183,9 @@ def apply_guard(
     sources = [{"ref": r, "title": kb.index.by_ref[r].title, "path": kb.index.by_ref[r].path} for r in valid]
 
     if job_links and not refused:
+        body, pointed = without_pointers(body)
+        if pointed:
+            flags.append("app_pointer_removed")
         return GuardResult(body or "Here are the roles I found.", "jobs", sources, flags)
     # A job search that returned nothing: the app states it. The model's wording is not used here, so it can
     # neither describe a job that does not exist nor answer "not in the Knowledge Base" to a jobs request.
