@@ -9,7 +9,7 @@ from kit import INK, PAPER, SUB, TEAL, TEAL_WASH, WASH, Sheet
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "design"
-TOTAL = 6
+TOTAL = 7
 DATE = "30 Dec 2026"
 
 

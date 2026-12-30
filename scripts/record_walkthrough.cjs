@@ -241,7 +241,7 @@ async function scroll(page, x, y, steps, by, pause) {
     <li>Resumes: contact details removed before any model call; only the derived profile is stored</li>
     <li>Job postings are treated as untrusted text; a job link is shown only if it points to the portal\u2019s own site</li>
     <li>Spending is capped per day, and the app\u2019s cost ledger agrees with the key\u2019s own meter</li></ul>
-    <p class="lead" style="margin-top:26px">The code, every measurement and six design sheets are in the repository.</p>`, 11, 'security');
+    <p class="lead" style="margin-top:26px">The code, every measurement and the design sheets are in the repository.</p>`, 11, 'security');
 
   const video = page.video();
   await context.close();

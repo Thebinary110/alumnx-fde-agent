@@ -2,7 +2,7 @@
 
 ![System architecture](design/01-hld-system-architecture.png)
 
-This is sheet 1 of six. The set, also as one PDF in [`design/alumnx-assistant-design-set.pdf`](design/alumnx-assistant-design-set.pdf):
+This is sheet 1 of seven. The set, also as one PDF in [`design/alumnx-assistant-design-set.pdf`](design/alumnx-assistant-design-set.pdf):
 
 1. [System architecture](design/01-hld-system-architecture.png): the high-level design.
 2. [Backend modules and HTTP API](design/02-lld-modules-and-api.png): modules by layer, the import matrix, endpoints and contracts.
@@ -11,6 +11,8 @@ This is sheet 1 of six. The set, also as one PDF in [`design/alumnx-assistant-de
 5. [Data model and cost ledger](design/05-lld-data-model-and-ledger.png): tables, the cost formula, dashboard derivations.
 6. [Agent definition and cost of one query](design/06-lld-agent-definition-and-cost.png): the model at each step, the
    instructions as sent, when each tool is used, and the estimated tokens and cost of a query.
+7. [Tracing and observability](design/07-lld-tracing-and-observability.png): one measured trace drawn to scale,
+   where a trace goes, what is kept and what leaves, the trace tables and the settings.
 
 The sheets are drawn by code in `docs/diagrams/` (`python docs/diagrams/build.py`, then `render.cjs` for the PNG
 and PDF files). The import matrix on sheet 2 is computed from the import statements, and the build stops if a
@@ -314,7 +316,7 @@ tracer records what is needed to answer those, for every turn.
 
 **One trace per turn, as a tree of steps.** `tracing.turn()` opens the trace where the turn starts
 (`chat.run_turn`, or the resume upload that wraps it), and `tracing.span()` opens a step inside whatever step is
-running. Which step is running is held in a context variable, so steps that run at the same time (ten searches
+running. Which step is running is held in a context variable, so steps that run at the same time (nine searches
 of the jobs portal) each land under the right parent with no argument passed down. A step has a kind, taken
 from the names Langfuse and OpenTelemetry use: `generation`, `embedding`, `tool`, `retriever`, `guardrail`,
 `evaluator`, `agent`, or a plain `span` for the app's own work.
@@ -370,7 +372,7 @@ The masking does not know whose address it is: Alumnx's own support address in a
 
 **What it has already shown.** On the first run with the real model, the slowest turn (18.9 seconds) was 14.4
 seconds of one model call waiting under the endpoint's limit of 25 requests a minute; and in job matching the
-ten portal searches finish together in 0.6 seconds while the ranking call takes 4.2. Neither is visible in a
+nine portal searches are all back within half a second while the ranking call takes about four. Neither is visible in a
 token count. Writing the privacy tests also found two faults in resume cleaning (a phone number before a full
 stop was not removed; a range of years was removed as a phone number) and that the resume's file name, often
 the person's name, was being given to the model. All three are fixed.

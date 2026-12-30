@@ -18,7 +18,7 @@ Built for the Alumnx AI FDE Talent Hunt.
 |---|---|
 | **Live app** | **https://alumnx-assistant.onrender.com** |
 | **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 44 s, captioned, no voice; ends with the traces |
-| **Design set** | [six sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
+| **Design set** | [seven sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
 | **Tracing and observability** | [what is traced, where to see it, what stays private](#tracing-and-observability) |
 | **Architecture and decisions** | [docs/architecture.md](docs/architecture.md) |
 | **What was measured** | [Results](#results) below; the method and every failure along the way in [eval/README.md](eval/README.md) |
@@ -57,30 +57,32 @@ resume. That check rates one reply Happy and a later one Not happy, which is wha
 Every turn leaves one **trace**: a tree of timed steps, from the message arriving to the analytics that run
 after the reply. Nothing is sampled and nothing is estimated; each step is timed where it runs.
 
-This is the trace of one resume upload, from the run of 30 Dec 2026 with the real model and the real jobs
-portal (27 steps, 11.1 seconds):
+This is the trace of one resume upload on 30 Dec 2026, with the real model and the real jobs portal
+(27 steps, 8.29 seconds). Its names and timings are in
+[`eval/results/trace-resume-upload.json`](eval/results/trace-resume-upload.json), and
+[sheet 7 of the design set](docs/design/07-lld-tracing-and-observability.png) draws it to scale:
 
 ```
-resume upload                                11.1 s
-├─ read the file                              60 ms
-├─ remove contact details                     <1 ms   guard
-├─ resume:profile                            4.12 s   model call; its input, the resume text, is not kept
-├─ store the profile                           2 ms
-├─ load the conversation                       1 ms
-├─ agent loop                                6.93 s
-│  ├─ agent:plan                             847 ms   model call: decides to search for jobs
-│  ├─ find_jobs                              5.27 s   tool
-│  │  ├─ portal: connect and list tools      430 ms
-│  │  ├─ portal: search_jobs_by_resume       295 ms   MCP call
-│  │  ├─ portal: search_jobs_by_keyword  126–617 ms   nine MCP calls, side by side
-│  │  ├─ merge the searches                   <1 ms
-│  │  ├─ score by rules                        4 ms
-│  │  └─ jobs:rerank                         4.21 s   model call
-│  └─ agent:answer                           818 ms   model call
-├─ answer guard                                2 ms   guard: what the user sees is decided here
-├─ store the reply                             2 ms
-└─ analyst, after the reply                  997 ms   runs after the reply was sent
-   └─ analyst                                989 ms   model call: question type, sentiment
+resume upload                                   8.29 s
+├─ read the file                                 99 ms
+├─ remove contact details                        <1 ms   guard
+├─ resume:profile                               1.72 s   model call; its input, the resume text, is not kept
+├─ store the profile                              2 ms
+├─ load the conversation                          1 ms
+├─ agent loop                                   6.46 s
+│  ├─ agent:plan                                597 ms   model call: decides to search for jobs
+│  ├─ find_jobs                                 5.13 s   tool
+│  │  ├─ portal: connect and list tools         790 ms
+│  │  ├─ portal: search_jobs_by_resume          204 ms   MCP call
+│  │  ├─ portal: search_jobs_by_keyword     246–445 ms   8 MCP calls, side by side with the one above
+│  │  ├─ merge the searches                      <1 ms
+│  │  ├─ score by rules                           7 ms
+│  │  └─ jobs:rerank                            3.88 s   model call
+│  └─ agent:answer                              730 ms   model call
+├─ answer guard                                   3 ms   guard: what the user sees is decided here
+├─ store the reply                                4 ms
+└─ analyst, after the reply                     916 ms   runs after the reply was sent
+   └─ analyst                                   904 ms   model call: question type, sentiment
 ```
 
 **What a step records.** Its name and kind (model call, embedding, tool, search, guard, evaluation, the app's
@@ -108,15 +110,17 @@ records the model's draft, the reply that was shown, and whether the words are t
 |---|---|
 | ![Step detail of a Knowledge Base search with ranks per hit](docs/screenshots/trace-step.png) | ![Step detail saying the resume text was not kept](docs/screenshots/trace-resume-withheld.png) |
 
-The pictures are from that run, on a copy of the app on one machine. Its export went to a stand-in receiver on
-the same machine (`127.0.0.1`), which is why the page says Langfuse is connected there.
+The pictures are from an earlier run the same day (that upload took 11.1 s), on a copy of the app on one
+machine. Its export went to a stand-in receiver on the same machine (`127.0.0.1`), which is why the page says
+Langfuse is connected there.
 
-**What the first run showed.** Two things the token ledger could not:
+**What the first runs showed.** Two things the token ledger could not:
 
 - The slowest turn took 18.9 seconds. Its trace shows that 14.4 of them were one model call waiting its turn
   under the endpoint's limit of 25 requests a minute. The model itself answered in about two seconds.
-- In job matching, ten searches of the portal run side by side and are done in 0.6 seconds. The model call that
-  ranks the results takes 4.2 seconds, so that is the step to change to make matching faster.
+- In job matching, the nine searches of the portal run side by side and are all back in under half a second.
+  The model call that ranks the results takes about four seconds (3.88 s in the trace above), so that is the
+  step to change to make matching faster.
 
 **Langfuse.** Set three variables and every trace is also sent to a Langfuse project:
 
@@ -174,21 +178,20 @@ as if it were a phone number.
 
 ![System architecture](docs/design/01-hld-system-architecture.png)
 
-The full design set is six sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
+The full design set is seven sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
 The sheets are drawn by code from the application itself (`docs/diagrams/build.py`), so the instructions, the
-import matrix and the measured costs on them cannot drift from what runs. They were drawn before tracing was
-added: the five modules, three endpoints and two tables it brought are described in
-[Tracing and observability](#tracing-and-observability) and in
-[the architecture document](docs/architecture.md#tracing-and-observability), not on the sheets.
+import matrix and the measured costs on them cannot drift from what runs. Building them stopped when tracing
+was added, as it is meant to: the modules sheet refuses to build while a module is missing from it.
 
 | Sheet | What it shows |
 |---|---|
 | [1. System architecture](docs/design/01-hld-system-architecture.png) | High-level design: users, the parts inside the one container, the three outside services, the database |
-| [2. Backend modules and HTTP API](docs/design/02-lld-modules-and-api.png) | Low-level design: every module by layer, an import matrix computed from the code, the 23 endpoints, the tool and event contracts |
+| [2. Backend modules and HTTP API](docs/design/02-lld-modules-and-api.png) | Low-level design: every module by layer, an import matrix computed from the code, the 26 endpoints, the tool and event contracts |
 | [3. Sequence of one chat turn](docs/design/03-sequence-chat-turn.png) | A Knowledge Base question, message by message, from the browser to the stored and checked reply |
 | [4. Resume upload to matched jobs](docs/design/04-flow-resume-to-jobs.png) | Flowchart: the checks that can stop an upload, and how the job cards are chosen |
-| [5. Data model and cost ledger](docs/design/05-lld-data-model-and-ledger.png) | Low-level design: the eight tables, the cost formula, where each dashboard number comes from |
+| [5. Data model and cost ledger](docs/design/05-lld-data-model-and-ledger.png) | Low-level design: the eight tables of the product, the cost formula, where each dashboard number comes from |
 | [6. Agent definition and cost of one query](docs/design/06-lld-agent-definition-and-cost.png) | The three parts of the agent: the model at each step, the instructions as sent, when each tool is used; and the tokens and cost of a query, estimated and then measured |
+| [7. Tracing and observability](docs/design/07-lld-tracing-and-observability.png) | Low-level design: one measured trace drawn to scale, the path from a step to the database, the log and Langfuse, what is kept and what leaves, the two trace tables, the settings |
 
 ## Status
 
@@ -391,7 +394,7 @@ backend/tests/        tests
 frontend/src/         chat interface, dashboard and trace viewer (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
 eval/                 question sets, graders, retrieval check, cost estimate, job check, made-up resumes, results
-docs/                 architecture notes; design/ the six design sheets, diagrams/ their source,
+docs/                 architecture notes; design/ the seven design sheets, diagrams/ their source,
                       video/ the walkthrough, screenshots/ the deployed app
 scripts/              load test, preflight for Gemini and the jobs portal, browser check, video recorder
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml

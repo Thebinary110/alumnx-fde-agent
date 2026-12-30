@@ -61,7 +61,7 @@ def zero_or_one(s: Sheet, x: float, y: float, d: int) -> None:
 
 
 def draw() -> Sheet:
-    s = sheet(5, "LLD", "Data model and cost ledger", "Eight tables in PostgreSQL: what each stores, how they relate, and how the dashboard numbers and the spend limit are computed from them.")
+    s = sheet(5, "LLD", "Data model and cost ledger", "The eight tables of the product in PostgreSQL (the two trace tables are on sheet 7): what each stores, how they relate, and how the dashboard numbers are computed.")
 
     users = Table(s, COL[0], 136, "users", [
         ("PK", "id", "32-char hex"), ("UQ", "email", "unique, indexed"), ("", "name", "str(80)"),
@@ -173,7 +173,7 @@ def draw() -> Sheet:
         ("Budget used today", "model_calls.cost_usd", "sum since 00:00 UTC, against DAILY_COST_CAP_USD"),
     ], [262, 256, 508], size=10.3, row_h=18.0, mono_cols=(1,), title_note="GET /api/admin/overview")
     s.table(COL[0], y + 34, 1026, "What a delete or a replacement removes", ["Action", "Removed", "Kept"], [
-        ("DELETE /api/conversations/{id}", "the conversation, its messages and feedback", "its model_calls rows"),
+        ("DELETE /api/conversations/{id}", "the conversation, its messages, feedback and traces", "its model_calls rows"),
         ("DELETE /api/resume, or a new upload", "the stored profile", "the file was never stored"),
         ("Knowledge Base re-sync", "nothing", "earlier versions, marked inactive"),
         ("Feedback changed", "nothing: the row is updated in place", "one rating per message and user"),

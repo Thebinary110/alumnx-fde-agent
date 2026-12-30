@@ -9,6 +9,7 @@ Six checks, each answering one question. The results of all of them are further 
 | `run.py --questions questions_heldout.jsonl` | Do the changes made after the first run hold on questions written afterwards? | a Gemini key |
 | `cost_estimate.py` | Before anything is spent: about how many tokens and how much money is one query? | nothing |
 | `one_question.py` | After: what did one query really take, call by call? | a Gemini key |
+| `trace_example.py` | Not a check: writes one stored trace as step names, kinds and timings (nothing of what was said), for sheet 7 of the design set | the app's database after a turn |
 | `jobs_check.py` | Is the ranked job list better than the portal's own order, does a request for one kind of job get that kind, and can a posting that gives orders push itself up? | a Gemini key; the portal is a stand-in inside the script |
 | `jobs_check.py --live` | The same three resumes against the real Alumnx Jobs portal | a Gemini key and the personal portal link |
 | `../scripts/browser_check.cjs` | Does the whole product work in a browser, as a learner and as the admin? | the running app, a Gemini key, and the stand-in portal or (`PORTAL=live`) the real one |

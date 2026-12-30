@@ -18,7 +18,7 @@ def draw() -> Sheet:
     s.person(66, 420, "Alumnx team", "account with role = admin")
     s.box(44, 486, 218, 150, "Analytics dashboard", [
         "same app, route #/dashboard", "• question types, reply outcomes", "• satisfaction: human-provided",
-        "   and AI-evaluated, side by side", "• tokens and cost by day and stage", "• Knowledge Base gaps and sync",
+        "   and AI-evaluated, side by side", "• tokens and cost by day and stage", "• KB gaps and sync; traces (sheet 7)",
     ], stereo="web browser")
 
     # ---- the system
@@ -30,7 +30,7 @@ def draw() -> Sheet:
     api = [
         (348, "Auth API", ["`/api/auth/{signup,login,me}", "argon2 password hashes", "JWT (HS256) in an HttpOnly,", "SameSite=Lax cookie (7 days)"]),
         (591, "Chat API", ["`/api/conversations/…  /resume", "JSON endpoints, each with a", "server-sent-events variant", "feedback · usage per reply / chat"]),
-        (834, "Admin API", ["`/api/admin/{overview,kb,…}", "requires role = admin", "analytics aggregates, drill-down,", "Knowledge Base status and sync"]),
+        (834, "Admin API", ["`/api/admin/{overview,kb,…}", "requires role = admin", "analytics aggregates, drill-down,", "KB status and sync · traces"]),
     ]
     for x, title, lines in api:
         s.box(x, 196, 224, 112, title, lines, stereo="router")
@@ -107,7 +107,7 @@ def draw() -> Sheet:
     s.path([(680, 868), (680, 914)], tail="tri")
     s.label(694, 896, "SQLAlchemy 2 async  ·  asyncpg  ·  pool of 5 + 10 overflow", size=10.4, anchor="start")
     s.cylinder(560, 912, 240, 172, "PostgreSQL 16", [
-        "users · conversations · messages", "feedback · model_calls", "resume_profiles", "kb_documents · kb_sections", "(SQLite for local development)",
+        "users · conversations · messages", "feedback · model_calls", "resume_profiles · traces · trace_spans", "kb_documents · kb_sections", "(SQLite for local development)",
     ], body=10.8)
     s.box(44, 912, 496, 172, "Deployment view", [
         "• One Docker image. The API process also serves the React build; the container",
@@ -127,6 +127,7 @@ def draw() -> Sheet:
         "   guard removes them from any reply.",
         "• Production refuses to start without SECRET_KEY; cookie is Secure;",
         "   the interactive API pages are switched off.",
+        "• Every turn is traced; LANGFUSE_* keys also send traces out (sheet 7).",
     ], body=10.8, lead=15.2)
     legend(s, 1330, 912, 306, [
         ("box", "component of this system"), ("ext", "system owned by someone else"), ("store", "data store"),

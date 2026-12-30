@@ -1,0 +1,253 @@
+{
+ "what": "one stored trace: step names, kinds and timings only",
+ "measured": "2026-12-30",
+ "name": "resume upload",
+ "kind": "resume",
+ "reply_status": "jobs",
+ "reply_ready_ms": 8288,
+ "steps": 27,
+ "model_calls": 5,
+ "tool_calls": 10,
+ "input_tokens": 5044,
+ "output_tokens": 1418,
+ "cost_usd": 0.003388,
+ "spans": [
+  {
+   "name": "resume upload",
+   "kind": "span",
+   "depth": 0,
+   "start_ms": 0.0,
+   "duration_ms": 8288.2,
+   "status": "ok"
+  },
+  {
+   "name": "read the file",
+   "kind": "span",
+   "depth": 1,
+   "start_ms": 0.0,
+   "duration_ms": 98.8,
+   "status": "ok"
+  },
+  {
+   "name": "remove contact details",
+   "kind": "guardrail",
+   "depth": 1,
+   "start_ms": 98.9,
+   "duration_ms": 0.1,
+   "status": "ok"
+  },
+  {
+   "name": "resume:profile",
+   "kind": "generation",
+   "depth": 1,
+   "start_ms": 99.0,
+   "duration_ms": 1723.1,
+   "status": "ok",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 321,
+   "output_tokens": 261,
+   "cost_usd": 0.000472
+  },
+  {
+   "name": "store the profile",
+   "kind": "span",
+   "depth": 1,
+   "start_ms": 1822.2,
+   "duration_ms": 1.7,
+   "status": "ok"
+  },
+  {
+   "name": "load the conversation",
+   "kind": "span",
+   "depth": 1,
+   "start_ms": 1824.0,
+   "duration_ms": 1.3,
+   "status": "ok"
+  },
+  {
+   "name": "agent loop",
+   "kind": "agent",
+   "depth": 1,
+   "start_ms": 1825.3,
+   "duration_ms": 6455.6,
+   "status": "ok"
+  },
+  {
+   "name": "agent:plan",
+   "kind": "generation",
+   "depth": 2,
+   "start_ms": 1825.3,
+   "duration_ms": 596.6,
+   "status": "ok",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 1409,
+   "output_tokens": 16,
+   "cost_usd": 0.000376
+  },
+  {
+   "name": "find_jobs",
+   "kind": "tool",
+   "depth": 2,
+   "start_ms": 2422.0,
+   "duration_ms": 5128.6,
+   "status": "ok"
+  },
+  {
+   "name": "portal: connect and list tools",
+   "kind": "span",
+   "depth": 3,
+   "start_ms": 2422.1,
+   "duration_ms": 789.7,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_resume",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3211.9,
+   "duration_ms": 203.8,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3212.7,
+   "duration_ms": 302.1,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.0,
+   "duration_ms": 288.7,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.1,
+   "duration_ms": 444.7,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.1,
+   "duration_ms": 246.4,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.1,
+   "duration_ms": 296.2,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.2,
+   "duration_ms": 444.7,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.2,
+   "duration_ms": 444.8,
+   "status": "ok"
+  },
+  {
+   "name": "portal: search_jobs_by_keyword",
+   "kind": "tool",
+   "depth": 3,
+   "start_ms": 3213.2,
+   "duration_ms": 445.0,
+   "status": "ok"
+  },
+  {
+   "name": "merge the searches",
+   "kind": "span",
+   "depth": 3,
+   "start_ms": 3659.5,
+   "duration_ms": 0.4,
+   "status": "ok"
+  },
+  {
+   "name": "score by rules",
+   "kind": "span",
+   "depth": 3,
+   "start_ms": 3659.9,
+   "duration_ms": 7.3,
+   "status": "ok"
+  },
+  {
+   "name": "jobs:rerank",
+   "kind": "generation",
+   "depth": 3,
+   "start_ms": 3667.3,
+   "duration_ms": 3882.4,
+   "status": "ok",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 1110,
+   "output_tokens": 989,
+   "cost_usd": 0.001761
+  },
+  {
+   "name": "agent:answer",
+   "kind": "generation",
+   "depth": 2,
+   "start_ms": 7550.7,
+   "duration_ms": 730.2,
+   "status": "ok",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 1785,
+   "output_tokens": 71,
+   "cost_usd": 0.000553
+  },
+  {
+   "name": "answer guard",
+   "kind": "guardrail",
+   "depth": 1,
+   "start_ms": 8280.9,
+   "duration_ms": 2.8,
+   "status": "ok"
+  },
+  {
+   "name": "store the reply",
+   "kind": "span",
+   "depth": 1,
+   "start_ms": 8283.8,
+   "duration_ms": 4.3,
+   "status": "ok"
+  },
+  {
+   "name": "analyst, after the reply",
+   "kind": "evaluator",
+   "depth": 1,
+   "start_ms": 8288.5,
+   "duration_ms": 915.7,
+   "status": "ok",
+   "after_reply": true
+  },
+  {
+   "name": "analyst",
+   "kind": "generation",
+   "depth": 2,
+   "start_ms": 8294.9,
+   "duration_ms": 904.3,
+   "status": "ok",
+   "model": "gemini-3.1-flash-lite",
+   "input_tokens": 419,
+   "output_tokens": 81,
+   "cost_usd": 0.000226
+  }
+ ]
+}

@@ -50,14 +50,21 @@ LAYERS = [
             ("llm.budget", ["`provider_usage()", "the key's own meter,", "read from its endpoint"]),
             ("jobs.portal", ["`JobsPortal", "`ALLOWED_TOOLS", "only importer of mcp"]),
             ("db", ["`get_session()", "`create_tables()", "pool 5 + 10 on PostgreSQL"]),
-            ("models", ["8 ORM classes: User,", "Message, ModelCall, …;", "columns on sheet 5"]),
+            ("models", ["10 ORM classes: User,", "Message, ModelCall, …;", "columns on sheets 5, 7"]),
             ("config", ["`get_settings()", "typed environment variables;", "secrets held as SecretStr"]),
             ("progress", ["`listen()  report()", "context-local step listener", "that feeds the SSE stream"]),
             ("logsafe", ["`protect_logs()", "secrets replaced in", "every log line"]),
         ],
     ]),
 ]
-ORDER = [(name, layer) for layer, (_, _, rows) in enumerate(LAYERS) for row in rows for name, _ in row]
+# Modules that belong to a layer here but are drawn, with their names, on sheet 7 (tracing and observability).
+# They are in the import matrix and under the same rule: no import points upward.
+ON_SHEET_7 = {0: ["api.observe"], 3: ["tracing", "tracestore", "otlp", "reqlog", "contacts"]}
+ORDER = [
+    (name, layer)
+    for layer, (_, _, rows) in enumerate(LAYERS)
+    for name in [n for row in rows for n, _ in row] + ON_SHEET_7.get(layer, [])
+]
 
 
 def import_graph() -> dict[str, set[str]]:
@@ -104,7 +111,8 @@ def module(s: Sheet, x: float, y: float, w: float, h: float, name: str, lines: l
 def matrix(s: Sheet, x: float, y: float, graph: dict[str, set[str]]) -> float:
     """Row imports column. Returns the y below the matrix."""
     names = [n for n, _ in ORDER]
-    cell = 12.4
+    cell = min(12.4, 413.4 / len(names))  # the matrix keeps its footprint as modules are added
+    font, dot = (8.9, 3.1) if cell > 12 else (8.4, 2.7)
     side = cell * len(names)
     starts = [next(i for i, (_, lay) in enumerate(ORDER) if lay == k) for k in range(len(LAYERS))] + [len(names)]
     for a in range(len(LAYERS)):
@@ -120,11 +128,11 @@ def matrix(s: Sheet, x: float, y: float, graph: dict[str, set[str]]) -> float:
         s.line(x, y + i * cell, x + side, y + i * cell, stroke=INK if heavy else HAIR, sw=1.0 if heavy else 0.5)
         s.line(x + i * cell, y, x + i * cell, y + side, stroke=INK if heavy else HAIR, sw=1.0 if heavy else 0.5)
     for i, name in enumerate(names):
-        s.text(x - 6, y + i * cell + 9.3, name, size=8.9, mono=True, anchor="end")
-        s.vtext(x + i * cell + 9.3, y - 6, name, size=8.9, mono=True)
+        s.text(x - 6, y + i * cell + cell * 0.75, name, size=font, mono=True, anchor="end")
+        s.vtext(x + i * cell + cell * 0.75, y - 6, name, size=font, mono=True)
         for j, other in enumerate(names):
             if other in graph[name]:
-                s.add(f'<circle cx="{x + j * cell + cell / 2:.1f}" cy="{y + i * cell + cell / 2:.1f}" r="3.1" fill="{INK}"/>')
+                s.add(f'<circle cx="{x + j * cell + cell / 2:.1f}" cy="{y + i * cell + cell / 2:.1f}" r="{dot}" fill="{INK}"/>')
     for k in range(len(LAYERS)):
         s.badge(x + side + 15, y + (starts[k] + starts[k + 1]) / 2 * cell, k + 1, fill=INK, r=8)
     cx, cy = x + starts[2] / 2 * cell, y + (starts[3] + len(names)) / 2 * cell
@@ -145,6 +153,10 @@ def draw() -> Sheet:
         s.badge(x0 + 17, y + 13.5, k + 1, fill=INK, r=8)
         s.text(x0 + 32, y + 17.5, name, size=10.8, weight=700, spacing=0.7)
         s.text(x0 + 46 + width(name, 10.8, bold=True) + 0.7 * len(name), y + 17.5, about, size=11.0, fill=SUB)
+        if k in ON_SHEET_7:
+            also = "  ".join(ON_SHEET_7[k])
+            s.text(x0 + w0 - 14, y + 17.5, also, size=10.4, mono=True, anchor="end")
+            s.text(x0 + w0 - 22 - width(also, 10.4 * 0.93, mono=True), y + 17.5, "also in this layer, drawn on sheet 7:", size=10.4, fill=FAINT, anchor="end")
         by = y + 26
         for row in rows:
             gap = 8
@@ -173,12 +185,12 @@ def draw() -> Sheet:
         ("POST", "/conversations/{id}/messages/stream", "user", "same turn, progress as SSE"),
         ("POST", "/conversations/{id}/resume", "user", "upload → profile → matched jobs"),
         ("POST", "/conversations/{id}/resume/stream", "user", "same, progress as SSE"),
+        ("GET", "/resume", "user", "stored resume profile"),
     ]
     rows_b = [
-        ("GET", "/resume", "user", "stored resume profile"),
         ("DELETE", "/resume", "user", "delete the profile · 204"),
         ("POST", "/messages/{id}/feedback", "user", "Happy / Neutral / Not happy"),
-        ("GET", "/messages/{id}/usage", "user", "model calls behind one reply"),
+        ("GET", "/messages/{id}/usage", "user", "model calls, timeline of a reply"),
         ("GET", "/conversations/{id}/usage", "user", "tokens and cost by stage"),
         ("GET", "/health", "public", "liveness, KB sections loaded"),
         ("GET", "/admin/overview?days=30", "admin", "every dashboard aggregate"),
@@ -186,18 +198,22 @@ def draw() -> Sheet:
         ("GET", "/admin/conversations/{id}", "admin", "transcript, tool trace, usage"),
         ("GET", "/admin/kb", "admin", "active KB version, sections"),
         ("POST", "/admin/kb/sync", "admin", "re-fetch and re-index the KB"),
+        ("GET", "/admin/observability", "admin", "time, failures by kind of step"),
+        ("GET", "/admin/traces", "admin", "latest, failed or slowest turns"),
+        ("GET", "/admin/traces/{id}", "admin", "one trace, every step"),
     ]
     head = ["Method", "Path under /api", "Access", "Purpose"]
     widths = [56, 238, 50, 169]
     ty = bands_end + 34
-    s.table(x0, ty, 513, "HTTP API", head, rows_a, widths, size=10.2, row_h=17.4, mono_cols=(0, 1), title_note="23 endpoints; all JSON unless noted")
-    end = s.table(x0 + 533, ty, 513, "", head, rows_b, widths, size=10.2, row_h=17.4, mono_cols=(0, 1))
-    s.para(x0 + 533, end + 26, [
+    count = len(rows_a) + len(rows_b)
+    s.table(x0, ty, 513, "HTTP API", head, rows_a, widths, size=10.2, row_h=16.2, mono_cols=(0, 1), title_note=f"{count} endpoints; all JSON unless noted")
+    end = s.table(x0 + 533, ty, 513, "", head, rows_b, widths, size=10.2, row_h=16.2, mono_cols=(0, 1))
+    s.para(x0 + 533, end + 21, [
         "#Error responses",
         "401 no session · 403 not an admin · 404 not found or not yours · 409 email already registered",
         "413 too long · 422 input rejected, with the reason · 429 a limit was reached",
         "502 Knowledge Base source unreachable · 503 model unavailable",
-    ], size=10.4, lead=14.6)
+    ], size=10.4, lead=14.0)
 
     # ---- right column: import matrix and the contracts between parts
     rx, rw = 1112, 524

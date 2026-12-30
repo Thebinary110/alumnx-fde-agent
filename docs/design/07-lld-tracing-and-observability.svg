@@ -1,0 +1,605 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1680 1188" width="1680" height="1188" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" style="white-space:pre">
+<title>Tracing and observability</title>
+<defs><marker id="tri-ink" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#15181c"/></marker><marker id="open-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#15181c" stroke-width="1.5"/></marker><marker id="tri-ink-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#15181c"/></marker><marker id="tri-sub" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#474c54"/></marker><marker id="open-sub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#474c54" stroke-width="1.5"/></marker><marker id="tri-sub-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#474c54"/></marker><marker id="tri-teal" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#0b6b5a"/></marker><marker id="open-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#0b6b5a" stroke-width="1.5"/></marker><marker id="tri-teal-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#0b6b5a"/></marker><marker id="tri-red" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#a1382a"/></marker><marker id="open-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#a1382a" stroke-width="1.5"/></marker><marker id="tri-red-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#a1382a"/></marker><marker id="tri-faint" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 0 1 L 10 5 L 0 9 Z" fill="#7f858e"/></marker><marker id="open-faint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#7f858e" stroke-width="1.5"/></marker><marker id="tri-faint-rev" viewBox="0 0 10 10" refX="0.8" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M 10 1 L 0 5 L 10 9 Z" fill="#7f858e"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#a1382a" stroke-width="0.7" opacity="0.38"/></pattern></defs>
+<rect width="1680" height="1188" fill="#ffffff"/>
+<rect x="20" y="20" width="1640" height="1148" fill="none" stroke="#15181c" stroke-width="1.4"/>
+<text x="44.0" y="128.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">One resume upload, as its trace</text>
+<text x="252.5" y="128.0" font-size="10.80" fill="#7f858e" font-weight="400" text-anchor="start">measured 30 Dec 2026, real model and real jobs portal</text>
+<rect x="44.0" y="141.5" width="18.0" height="9.0" rx="0" fill="#15181c" stroke="#15181c" stroke-width="0.9"/>
+<text x="68.0" y="149.5" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">model call</text>
+<rect x="133.9" y="141.5" width="18.0" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="157.9" y="149.5" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">tool or search</text>
+<rect x="239.7" y="141.5" width="18.0" height="9.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="263.7" y="149.5" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">check or evaluation</text>
+<rect x="371.6" y="144.0" width="18.0" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="395.6" y="149.5" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">the app&#x27;s own step</text>
+<rect x="44.0" y="160.0" width="640.0" height="20.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="51.0" y="174.0" font-size="10.20" fill="#15181c" font-weight="700" text-anchor="start">Step, as recorded</text>
+<text x="280.0" y="174.0" font-size="10.20" fill="#15181c" font-weight="700" text-anchor="start">Kind</text>
+<text x="346.0" y="174.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">0</text>
+<text x="402.8" y="174.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">2 s</text>
+<text x="459.6" y="174.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">4 s</text>
+<text x="516.4" y="174.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">6 s</text>
+<text x="573.2" y="174.0" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="middle">8 s</text>
+<text x="677.0" y="174.0" font-size="10.20" fill="#15181c" font-weight="700" text-anchor="end">Took</text>
+<line x1="346.0" y1="180.0" x2="346.0" y2="720.0" stroke="#c3c7cd" stroke-width="0.6"/>
+<line x1="402.8" y1="180.0" x2="402.8" y2="720.0" stroke="#c3c7cd" stroke-width="0.6"/>
+<line x1="459.6" y1="180.0" x2="459.6" y2="720.0" stroke="#c3c7cd" stroke-width="0.6"/>
+<line x1="516.4" y1="180.0" x2="516.4" y2="720.0" stroke="#c3c7cd" stroke-width="0.6"/>
+<line x1="573.2" y1="180.0" x2="573.2" y2="720.0" stroke="#c3c7cd" stroke-width="0.6"/>
+<line x1="630.0" y1="180.0" x2="630.0" y2="720.0" stroke="#c3c7cd" stroke-width="0.6"/>
+<text x="51.0" y="193.4" font-size="9.30" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">resume upload</text>
+<text x="280.0" y="193.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="346.0" y="188.0" width="235.4" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="193.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">8.29 s</text>
+<line x1="44.0" y1="200.0" x2="684.0" y2="200.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="200.0" x2="56.0" y2="210.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="210.0" x2="61.0" y2="210.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="213.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">read the file</text>
+<text x="280.0" y="213.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="346.0" y="208.0" width="2.8" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="213.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">99 ms</text>
+<line x1="44.0" y1="220.0" x2="684.0" y2="220.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="220.0" x2="56.0" y2="230.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="230.0" x2="61.0" y2="230.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="233.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">remove contact details</text>
+<text x="280.0" y="233.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">guardrail</text>
+<rect x="348.8" y="225.5" width="1.6" height="9.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="233.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">&lt;1 ms</text>
+<line x1="44.0" y1="240.0" x2="684.0" y2="240.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="240.0" x2="56.0" y2="250.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="250.0" x2="61.0" y2="250.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="253.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">resume:profile</text>
+<text x="280.0" y="253.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">generation</text>
+<rect x="348.8" y="245.5" width="48.9" height="9.0" rx="0" fill="#15181c" stroke="#15181c" stroke-width="0.9"/>
+<text x="677.0" y="253.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">1.72 s</text>
+<line x1="44.0" y1="260.0" x2="684.0" y2="260.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="260.0" x2="56.0" y2="270.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="270.0" x2="61.0" y2="270.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="273.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">store the profile</text>
+<text x="280.0" y="273.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="397.8" y="268.0" width="1.6" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="273.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">2 ms</text>
+<line x1="44.0" y1="280.0" x2="684.0" y2="280.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="280.0" x2="56.0" y2="290.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="290.0" x2="61.0" y2="290.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="293.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">load the conversation</text>
+<text x="280.0" y="293.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="397.8" y="288.0" width="1.6" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="293.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">1 ms</text>
+<line x1="44.0" y1="300.0" x2="684.0" y2="300.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="300.0" x2="56.0" y2="310.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="310.0" x2="61.0" y2="310.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="313.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent loop</text>
+<text x="280.0" y="313.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">agent</text>
+<rect x="397.8" y="308.0" width="183.3" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="313.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">6.46 s</text>
+<line x1="44.0" y1="320.0" x2="684.0" y2="320.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="68.0" y1="320.0" x2="68.0" y2="330.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="68.0" y1="330.0" x2="73.0" y2="330.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="75.0" y="333.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:plan</text>
+<text x="280.0" y="333.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">generation</text>
+<rect x="397.8" y="325.5" width="16.9" height="9.0" rx="0" fill="#15181c" stroke="#15181c" stroke-width="0.9"/>
+<text x="677.0" y="333.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">597 ms</text>
+<line x1="44.0" y1="340.0" x2="684.0" y2="340.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="68.0" y1="340.0" x2="68.0" y2="350.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="68.0" y1="350.0" x2="73.0" y2="350.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="75.0" y="353.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">find_jobs</text>
+<text x="280.0" y="353.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="414.8" y="345.5" width="145.7" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="353.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">5.13 s</text>
+<line x1="44.0" y1="360.0" x2="684.0" y2="360.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="360.0" x2="80.0" y2="370.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="370.0" x2="85.0" y2="370.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="373.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: connect and list tools</text>
+<text x="280.0" y="373.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="414.8" y="368.0" width="22.4" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="373.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">790 ms</text>
+<line x1="44.0" y1="380.0" x2="684.0" y2="380.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="380.0" x2="80.0" y2="390.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="390.0" x2="85.0" y2="390.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="393.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_resume</text>
+<text x="280.0" y="393.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.2" y="385.5" width="5.8" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="393.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">204 ms</text>
+<line x1="44.0" y1="400.0" x2="684.0" y2="400.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="400.0" x2="80.0" y2="410.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="410.0" x2="85.0" y2="410.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="413.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="413.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.2" y="405.5" width="8.6" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="413.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">302 ms</text>
+<line x1="44.0" y1="420.0" x2="684.0" y2="420.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="420.0" x2="80.0" y2="430.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="430.0" x2="85.0" y2="430.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="433.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="433.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.2" y="425.5" width="8.2" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="433.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">289 ms</text>
+<line x1="44.0" y1="440.0" x2="684.0" y2="440.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="440.0" x2="80.0" y2="450.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="450.0" x2="85.0" y2="450.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="453.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="453.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.3" y="445.5" width="12.6" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="453.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">445 ms</text>
+<line x1="44.0" y1="460.0" x2="684.0" y2="460.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="460.0" x2="80.0" y2="470.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="470.0" x2="85.0" y2="470.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="473.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="473.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.3" y="465.5" width="7.0" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="473.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">246 ms</text>
+<line x1="44.0" y1="480.0" x2="684.0" y2="480.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="480.0" x2="80.0" y2="490.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="490.0" x2="85.0" y2="490.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="493.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="493.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.3" y="485.5" width="8.4" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="493.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">296 ms</text>
+<line x1="44.0" y1="500.0" x2="684.0" y2="500.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="500.0" x2="80.0" y2="510.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="510.0" x2="85.0" y2="510.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="513.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="513.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.3" y="505.5" width="12.6" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="513.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">445 ms</text>
+<line x1="44.0" y1="520.0" x2="684.0" y2="520.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="520.0" x2="80.0" y2="530.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="530.0" x2="85.0" y2="530.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="533.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="533.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.3" y="525.5" width="12.6" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="533.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">445 ms</text>
+<line x1="44.0" y1="540.0" x2="684.0" y2="540.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="540.0" x2="80.0" y2="550.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="550.0" x2="85.0" y2="550.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="553.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">portal: search_jobs_by_keyword</text>
+<text x="280.0" y="553.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">tool</text>
+<rect x="437.3" y="545.5" width="12.6" height="9.0" rx="0" fill="#0b6b5a" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="553.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">445 ms</text>
+<line x1="44.0" y1="560.0" x2="684.0" y2="560.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="560.0" x2="80.0" y2="570.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="570.0" x2="85.0" y2="570.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="573.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">merge the searches</text>
+<text x="280.0" y="573.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="449.9" y="568.0" width="1.6" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="573.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">&lt;1 ms</text>
+<line x1="44.0" y1="580.0" x2="684.0" y2="580.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="580.0" x2="80.0" y2="590.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="590.0" x2="85.0" y2="590.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="593.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">score by rules</text>
+<text x="280.0" y="593.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="449.9" y="588.0" width="1.6" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="593.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">7 ms</text>
+<line x1="44.0" y1="600.0" x2="684.0" y2="600.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="80.0" y1="600.0" x2="80.0" y2="610.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="80.0" y1="610.0" x2="85.0" y2="610.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="87.0" y="613.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">jobs:rerank</text>
+<text x="280.0" y="613.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">generation</text>
+<rect x="450.2" y="605.5" width="110.3" height="9.0" rx="0" fill="#15181c" stroke="#15181c" stroke-width="0.9"/>
+<text x="677.0" y="613.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">3.88 s</text>
+<line x1="44.0" y1="620.0" x2="684.0" y2="620.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="68.0" y1="620.0" x2="68.0" y2="630.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="68.0" y1="630.0" x2="73.0" y2="630.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="75.0" y="633.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:answer</text>
+<text x="280.0" y="633.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">generation</text>
+<rect x="560.4" y="625.5" width="20.7" height="9.0" rx="0" fill="#15181c" stroke="#15181c" stroke-width="0.9"/>
+<text x="677.0" y="633.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">730 ms</text>
+<line x1="44.0" y1="640.0" x2="684.0" y2="640.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="640.0" x2="56.0" y2="650.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="650.0" x2="61.0" y2="650.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="653.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">answer guard</text>
+<text x="280.0" y="653.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">guardrail</text>
+<rect x="581.2" y="645.5" width="1.6" height="9.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="653.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">3 ms</text>
+<line x1="44.0" y1="660.0" x2="684.0" y2="660.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="660.0" x2="56.0" y2="670.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="670.0" x2="61.0" y2="670.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="673.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">store the reply</text>
+<text x="280.0" y="673.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">span</text>
+<rect x="581.3" y="668.0" width="1.6" height="4.0" rx="0" fill="#7f858e" stroke="#7f858e" stroke-width="0.9"/>
+<text x="677.0" y="673.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">4 ms</text>
+<line x1="44.0" y1="680.0" x2="684.0" y2="680.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="56.0" y1="680.0" x2="56.0" y2="690.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="56.0" y1="690.0" x2="61.0" y2="690.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="63.0" y="693.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">analyst, after the reply</text>
+<text x="280.0" y="693.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">evaluator</text>
+<rect x="581.4" y="685.5" width="26.0" height="9.0" rx="0" fill="#e8f2ef" stroke="#0b6b5a" stroke-width="0.9"/>
+<text x="677.0" y="693.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">916 ms</text>
+<line x1="44.0" y1="700.0" x2="684.0" y2="700.0" stroke="#c3c7cd" stroke-width="0.5"/>
+<line x1="68.0" y1="700.0" x2="68.0" y2="710.0" stroke="#7f858e" stroke-width="0.7"/>
+<line x1="68.0" y1="710.0" x2="73.0" y2="710.0" stroke="#7f858e" stroke-width="0.7"/>
+<text x="75.0" y="713.4" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">analyst</text>
+<text x="280.0" y="713.4" font-size="9.60" fill="#474c54" font-weight="400" text-anchor="start">generation</text>
+<rect x="581.6" y="705.5" width="25.7" height="9.0" rx="0" fill="#15181c" stroke="#15181c" stroke-width="0.9"/>
+<text x="677.0" y="713.4" font-size="9.80" fill="#15181c" font-weight="400" text-anchor="end">904 ms</text>
+<line x1="44.0" y1="180.0" x2="44.0" y2="720.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="684.0" y1="180.0" x2="684.0" y2="720.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="44.0" y1="720.0" x2="684.0" y2="720.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="581.4" y1="180.0" x2="581.4" y2="720.0" stroke="#a1382a" stroke-width="1.0" stroke-dasharray="4 3"/>
+<rect x="495.0" y="203.8" width="85.4" height="13.6" fill="#ffffff"/>
+<text x="576.4" y="213.4" font-size="9.60" fill="#a1382a" font-weight="700" text-anchor="end">reply sent, 8.29 s</text>
+<text x="44.0" y="737.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start">27 steps  ·  5 model calls  ·  10 tool calls (find_jobs and its 9 portal searches)  ·  6,462 tokens  ·  USD 0.00339</text>
+<text x="44.0" y="752.0" font-size="10.60" fill="#474c54" font-weight="400" text-anchor="start">The reply was ready in 8.29 s; the analytics finished 916 ms later. Drawn from eval/results/trace-resume-upload.json.</text>
+<circle cx="698" cy="250.0" r="8" fill="#15181c"/>
+<text x="698.0" y="253.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<circle cx="52" cy="776.5" r="8" fill="#15181c"/>
+<text x="52.0" y="780.1" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="67.0" y="780.0" font-size="11.00" fill="#15181c" font-weight="700" text-anchor="start">Resume text never enters a trace.</text>
+<text x="67.0" y="794.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">This call reads the resume. It runs inside </text>
+<text x="254.8" y="794.5" font-size="9.77" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracing.private()</text>
+<text x="354.7" y="794.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">, so the step keeps the size of its input and nothing else.</text>
+<circle cx="698" cy="550.0" r="8" fill="#15181c"/>
+<text x="698.0" y="553.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<circle cx="52" cy="816.5" r="8" fill="#15181c"/>
+<text x="52.0" y="820.1" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="67.0" y="820.0" font-size="11.00" fill="#15181c" font-weight="700" text-anchor="start">9 portal calls leave together.</text>
+<text x="67.0" y="834.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start"></text>
+<text x="67.0" y="834.5" font-size="9.77" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">asyncio.gather()</text>
+<text x="161.1" y="834.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start"> in jobs.portal. A context variable carries the open step, so each call lands under find_jobs unaided.</text>
+<circle cx="698" cy="610.0" r="8" fill="#15181c"/>
+<text x="698.0" y="613.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<circle cx="52" cy="856.5" r="8" fill="#15181c"/>
+<text x="52.0" y="860.1" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="67.0" y="860.0" font-size="11.00" fill="#15181c" font-weight="700" text-anchor="start">Where job matching spends its time.</text>
+<text x="67.0" y="874.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">All 9 searches are back after 446 ms; the call that ranks the results takes 3.88 s. A token count cannot show this.</text>
+<circle cx="698" cy="650.0" r="8" fill="#15181c"/>
+<text x="698.0" y="653.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<circle cx="52" cy="896.5" r="8" fill="#15181c"/>
+<text x="52.0" y="900.1" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text x="67.0" y="900.0" font-size="11.00" fill="#15181c" font-weight="700" text-anchor="start">What the guard decided is on record.</text>
+<text x="67.0" y="914.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">The step keeps the model&#x27;s draft, the reply shown, the flags raised, and whether the words are the model&#x27;s or the app&#x27;s.</text>
+<circle cx="698" cy="690.0" r="8" fill="#15181c"/>
+<text x="698.0" y="693.6" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<circle cx="52" cy="936.5" r="8" fill="#15181c"/>
+<text x="52.0" y="940.1" font-size="10.20" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<text x="67.0" y="940.0" font-size="11.00" fill="#15181c" font-weight="700" text-anchor="start">Work after the reply joins the same trace.</text>
+<text x="67.0" y="954.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start"></text>
+<text x="67.0" y="954.5" font-size="9.77" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracing.after()</text>
+<text x="155.2" y="954.5" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start"> reopens the trace for the analyst. Its steps are stored when it finishes; the learner never waits.</text>
+<text x="44.0" y="988.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">What the Traces page adds up, over every turn in the period</text>
+<text x="426.6" y="988.0" font-size="10.80" fill="#7f858e" font-weight="400" text-anchor="start">GET /api/admin/observability</text>
+<rect x="44.0" y="998.0" width="640.0" height="18.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="51.0" y="1009.5" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Number shown</text>
+<text x="241.0" y="1009.5" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Computed from</text>
+<text x="51.0" y="1026.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Typical and slow reply time</text>
+<text x="241.0" y="1026.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">median and 95th percentile (nearest rank) of traces.duration_ms</text>
+<line x1="44.0" y1="1032.0" x2="684.0" y2="1032.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1042.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Time by kind of step</text>
+<text x="241.0" y="1042.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the same two numbers for each step name, the most total time first</text>
+<line x1="44.0" y1="1048.0" x2="684.0" y2="1048.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1058.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Failed turns, failed steps</text>
+<text x="241.0" y="1058.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">status = error on the trace, and on each of its steps</text>
+<line x1="44.0" y1="1064.0" x2="684.0" y2="1064.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1074.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Waits and retries</text>
+<text x="241.0" y="1074.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">events on model steps: waited for the rate limit, retry, empty reply</text>
+<line x1="44.0" y1="1080.0" x2="684.0" y2="1080.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="51.0" y="1090.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Times the guard stepped in</text>
+<text x="241.0" y="1090.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the flags the answer guard raised, kept in traces.summary</text>
+<line x1="44.0" y1="1096.0" x2="684.0" y2="1096.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="44.0" y1="1016.0" x2="44.0" y2="1096.0" stroke="#15181c" stroke-width="1.0"/>
+<line x1="684.0" y1="1016.0" x2="684.0" y2="1096.0" stroke="#15181c" stroke-width="1.0"/>
+<text x="716.0" y="128.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">From a step to a screen</text>
+<rect x="716.0" y="142.0" width="462.0" height="108.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="726.0" y="161.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">Instrumented code</text>
+<line x1="716.0" y1="168.0" x2="1178.0" y2="168.0" stroke="#15181c" stroke-width="0.8"/>
+<text x="726.0" y="188.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracing.turn()</text>
+<text x="904.0" y="188.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">opens the trace: chat turn, resume upload, KB index</text>
+<text x="726.0" y="205.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracing.span(name, kind)</text>
+<text x="904.0" y="205.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">opens a step under the step that is running</text>
+<text x="726.0" y="222.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">traced_generate  traced_embed</text>
+<text x="904.0" y="222.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">wrap the model adapter: every model call is a step</text>
+<text x="726.0" y="239.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">Ledger.add(stage)</text>
+<text x="904.0" y="239.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">names and prices that step: trace and ledger agree</text>
+<path d="M 947.0 250.0 L 947.0 278.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<rect x="828.8" y="256.8" width="236.4" height="14.5" fill="#ffffff"/>
+<text x="947.0" y="267.0" font-size="9.49" fill="#474c54" font-weight="400" text-anchor="middle" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracing.flush(trace)  when the turn ends</text>
+<rect x="716.0" y="278.0" width="462.0" height="54.0" rx="2.5" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="726.0" y="294.0" font-size="10.20" fill="#15181c" font-weight="700" text-anchor="start">Before anything is kept</text>
+<text x="726.0" y="308.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">secrets are replaced by logsafe.scrub()  ·  a value is cut to 8,000 characters by clip()</text>
+<text x="726.0" y="322.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">an input marked private() is withheld: only its size is kept</text>
+<path d="M 788.7 332.0 L 788.7 356.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<rect x="716.0" y="356.0" width="145.3" height="96.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="726.0" y="371.0" font-size="9.60" fill="#7f858e" font-weight="400" text-anchor="start">«sink»</text>
+<text x="726.0" y="387.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">database</text>
+<text x="726.0" y="404.0" font-size="9.49" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracestore.save()</text>
+<text x="726.0" y="418.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">its own session, after</text>
+<text x="726.0" y="432.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">the turn has committed</text>
+<path d="M 788.7 452.0 L 788.7 478.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<path d="M 947.0 332.0 L 947.0 356.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<rect x="874.3" y="356.0" width="145.3" height="96.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="884.3" y="371.0" font-size="9.60" fill="#7f858e" font-weight="400" text-anchor="start">«sink»</text>
+<text x="884.3" y="387.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">log</text>
+<text x="884.3" y="404.0" font-size="9.49" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">reqlog.log_turn()</text>
+<text x="884.3" y="418.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">one line per turn,</text>
+<text x="884.3" y="432.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">with the trace id</text>
+<path d="M 947.0 452.0 L 947.0 478.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<path d="M 1105.3 332.0 L 1105.3 356.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<rect x="1032.7" y="356.0" width="145.3" height="96.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="1042.7" y="371.0" font-size="9.60" fill="#7f858e" font-weight="400" text-anchor="start">«sink»</text>
+<text x="1042.7" y="387.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">export</text>
+<text x="1042.7" y="404.0" font-size="9.49" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">Exporter.sink()</text>
+<text x="1042.7" y="418.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">a queue of 500,</text>
+<text x="1042.7" y="432.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">one worker task</text>
+<path d="M 1105.3 452.0 L 1105.3 478.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<path d="M 716 487 A 72.66666666666667 11 0 0 1 861.3333333333334 487 L 861.3333333333334 589 A 72.66666666666667 11 0 0 1 716 589 Z" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<path d="M 716 487 A 72.66666666666667 11 0 0 0 861.3333333333334 487" fill="none" stroke="#15181c" stroke-width="1.2"/>
+<text x="728.0" y="513.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">PostgreSQL</text>
+<text x="728.0" y="531.0" font-size="9.67" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">traces</text>
+<text x="728.0" y="545.4" font-size="9.67" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">trace_spans</text>
+<text x="728.0" y="559.7" font-size="10.40" fill="#474c54" font-weight="400" text-anchor="start">kept 30 days</text>
+<rect x="874.3" y="478.0" width="145.3" height="122.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="884.3" y="497.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">Host log</text>
+<text x="884.3" y="514.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">one JSON object a line</text>
+<text x="884.3" y="528.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">(LOG_FORMAT=json);</text>
+<text x="884.3" y="542.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">request id on every</text>
+<text x="884.3" y="556.6" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">line, returned as</text>
+<text x="884.3" y="570.8" font-size="9.49" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">X-Request-ID</text>
+<rect x="1032.7" y="478.0" width="145.3" height="122.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="1042.7" y="497.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">Worker</text>
+<text x="1042.7" y="514.0" font-size="9.49" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">mask()</text>
+<text x="1042.7" y="528.2" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">emails and phones;</text>
+<text x="1042.7" y="542.4" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">3 attempts, then</text>
+<text x="1042.7" y="556.6" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">counted and dropped;</text>
+<text x="1042.7" y="570.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">never inside a turn</text>
+<path d="M 1105.3 600.0 L 1105.3 632.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<rect x="1084.6" y="609.8" width="41.4" height="14.5" fill="#ffffff"/>
+<text x="1105.3" y="620.0" font-size="10.20" fill="#474c54" font-weight="700" text-anchor="middle">HTTPS</text>
+<rect x="874.3" y="632.0" width="303.7" height="122.0" rx="2.5" fill="#f1f2f3" stroke="#474c54" stroke-width="1.2"/>
+<text x="884.3" y="647.0" font-size="9.60" fill="#7f858e" font-weight="400" text-anchor="start">«outside service · optional»</text>
+<text x="884.3" y="663.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">Langfuse</text>
+<text x="884.3" y="680.0" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">POST /api/public/otel/v1/traces</text>
+<text x="884.3" y="693.6" font-size="10.00" fill="#474c54" font-weight="400" text-anchor="start">OpenTelemetry over HTTP, as JSON</text>
+<text x="884.3" y="707.2" font-size="9.30" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">POST /api/public/scores</text>
+<text x="884.3" y="720.8" font-size="10.00" fill="#474c54" font-weight="400" text-anchor="start">user_feedback and ai_sentiment, two names</text>
+<text x="884.3" y="734.4" font-size="10.00" fill="#a1382a" font-weight="400" text-anchor="start">not yet run against a real project (stand-in only)</text>
+<path d="M 788.7 600.0 L 788.7 784.0" fill="none" stroke="#15181c" stroke-width="1.25" stroke-linejoin="round" marker-end="url(#tri-ink)"/>
+<rect x="767.7" y="689.8" width="42.0" height="14.5" fill="#ffffff"/>
+<text x="788.7" y="700.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="middle">read by</text>
+<rect x="716.0" y="784.0" width="462.0" height="96.0" rx="2.5" fill="#ffffff" stroke="#15181c" stroke-width="1.2"/>
+<text x="726.0" y="803.0" font-size="12.20" fill="#15181c" font-weight="700" text-anchor="start">Who reads a stored trace</text>
+<line x1="716.0" y1="810.0" x2="1178.0" y2="810.0" stroke="#15181c" stroke-width="0.8"/>
+<text x="726.0" y="830.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">GET /api/admin/observability</text>
+<text x="934.0" y="830.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">time and failures by kind of step: Traces tab</text>
+<text x="726.0" y="847.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">GET /api/admin/traces  /traces/{id}</text>
+<text x="934.0" y="847.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">the list; one trace with every step</text>
+<text x="726.0" y="864.0" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">GET /api/messages/{id}/usage</text>
+<text x="934.0" y="864.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">a learner&#x27;s own reply: names and timings only</text>
+<text x="716.0" y="904.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">The six modules</text>
+<text x="829.9" y="904.0" font-size="10.80" fill="#7f858e" font-weight="400" text-anchor="start">their layer and imports are on sheet 2</text>
+<rect x="716.0" y="914.0" width="148.7" height="88.0" rx="0" fill="#ffffff" stroke="#15181c" stroke-width="1.1"/>
+<rect x="716.0" y="914.0" width="148.7" height="21.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.1"/>
+<text x="724.0" y="929.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracing</text>
+<text x="724.0" y="949.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">turn()  span()  after()</text>
+<text x="724.0" y="962.6" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">event()  private()</text>
+<text x="724.0" y="975.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">label_model_call()</text>
+<text x="724.0" y="988.8" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">traced_generate</text>
+<rect x="872.7" y="914.0" width="148.7" height="88.0" rx="0" fill="#ffffff" stroke="#15181c" stroke-width="1.1"/>
+<rect x="872.7" y="914.0" width="148.7" height="21.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.1"/>
+<text x="880.7" y="929.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tracestore</text>
+<text x="880.7" y="949.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">save()  prune()</text>
+<text x="880.7" y="962.6" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">forget_conversation()</text>
+<text x="880.7" y="975.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">trace_fields()</text>
+<text x="880.7" y="988.8" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">percentile()</text>
+<rect x="1029.3" y="914.0" width="148.7" height="88.0" rx="0" fill="#ffffff" stroke="#15181c" stroke-width="1.1"/>
+<rect x="1029.3" y="914.0" width="148.7" height="21.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.1"/>
+<text x="1037.3" y="929.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">otlp</text>
+<text x="1037.3" y="949.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">Exporter  .sink()</text>
+<text x="1037.3" y="962.6" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">.score()  .status()</text>
+<text x="1037.3" y="975.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">otlp_payload()</text>
+<text x="1037.3" y="988.8" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">mask()</text>
+<rect x="716.0" y="1010.0" width="148.7" height="88.0" rx="0" fill="#ffffff" stroke="#15181c" stroke-width="1.1"/>
+<rect x="716.0" y="1010.0" width="148.7" height="21.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.1"/>
+<text x="724.0" y="1025.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">reqlog</text>
+<text x="724.0" y="1045.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">RequestLog</text>
+<text x="724.0" y="1058.6" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">setup_logging()</text>
+<text x="724.0" y="1071.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">log_turn()</text>
+<text x="724.0" y="1084.8" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">JsonLine  TextLine</text>
+<rect x="872.7" y="1010.0" width="148.7" height="88.0" rx="0" fill="#ffffff" stroke="#15181c" stroke-width="1.1"/>
+<rect x="872.7" y="1010.0" width="148.7" height="21.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.1"/>
+<text x="880.7" y="1025.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">contacts</text>
+<text x="880.7" y="1045.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">EMAIL  PHONE</text>
+<text x="880.7" y="1058.6" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">remove_phones()</text>
+<text x="880.7" y="1071.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">remove_contacts()</text>
+<text x="880.7" y="1084.8" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">also used on resumes</text>
+<rect x="1029.3" y="1010.0" width="148.7" height="88.0" rx="0" fill="#ffffff" stroke="#15181c" stroke-width="1.1"/>
+<rect x="1029.3" y="1010.0" width="148.7" height="21.0" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.1"/>
+<text x="1037.3" y="1025.0" font-size="10.60" fill="#15181c" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">api.observe</text>
+<text x="1037.3" y="1045.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">traces()</text>
+<text x="1037.3" y="1058.6" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">trace_detail()</text>
+<text x="1037.3" y="1071.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">observability()</text>
+<text x="1037.3" y="1084.8" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">trace_row()  span_row()</text>
+<text x="1212.0" y="128.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">Kinds of step</text>
+<text x="1306.3" y="128.0" font-size="10.80" fill="#7f858e" font-weight="400" text-anchor="start">sent to Langfuse as the observation type of the same name</text>
+<rect x="1212.0" y="138.0" width="424.0" height="19.2" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="1219.0" y="150.7" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Kind</text>
+<text x="1299.0" y="150.7" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Opened for</text>
+<text x="1489.0" y="150.7" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Example in this app</text>
+<text x="1219.0" y="168.9" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">span</text>
+<text x="1299.0" y="168.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the app&#x27;s own work</text>
+<text x="1489.0" y="168.9" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">load the conversation</text>
+<line x1="1212.0" y1="174.4" x2="1636.0" y2="174.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="186.1" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent</text>
+<text x="1299.0" y="186.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the model-and-tools loop</text>
+<text x="1489.0" y="186.1" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent loop</text>
+<line x1="1212.0" y1="191.6" x2="1636.0" y2="191.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="203.3" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">generation</text>
+<text x="1299.0" y="203.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a model call that writes or decides</text>
+<text x="1489.0" y="203.3" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">agent:plan, jobs:rerank</text>
+<line x1="1212.0" y1="208.8" x2="1636.0" y2="208.8" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="220.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">embedding</text>
+<text x="1299.0" y="220.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">text turned into vectors</text>
+<text x="1489.0" y="220.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">kb:embed, kb:index</text>
+<line x1="1212.0" y1="226.0" x2="1636.0" y2="226.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="237.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tool</text>
+<text x="1299.0" y="237.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a tool call; a call to the portal</text>
+<text x="1489.0" y="237.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">find_jobs</text>
+<line x1="1212.0" y1="243.2" x2="1636.0" y2="243.2" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="254.9" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">retriever</text>
+<text x="1299.0" y="254.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a search, with the rank of each hit</text>
+<text x="1489.0" y="254.9" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">Knowledge Base search</text>
+<line x1="1212.0" y1="260.4" x2="1636.0" y2="260.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="272.1" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">guardrail</text>
+<text x="1299.0" y="272.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a check in code</text>
+<text x="1489.0" y="272.1" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">answer guard</text>
+<line x1="1212.0" y1="277.6" x2="1636.0" y2="277.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="289.3" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">evaluator</text>
+<text x="1299.0" y="289.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a judgement made after the reply</text>
+<text x="1489.0" y="289.3" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">analyst, after the reply</text>
+<line x1="1212.0" y1="294.8" x2="1636.0" y2="294.8" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1212.0" y1="157.2" x2="1212.0" y2="294.8" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1636.0" y1="157.2" x2="1636.0" y2="294.8" stroke="#15181c" stroke-width="1.0"/>
+<text x="1212.0" y="326.8" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">What is kept, and what leaves</text>
+<rect x="1212.0" y="336.8" width="424.0" height="19.2" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="1219.0" y="349.5" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start"></text>
+<text x="1347.0" y="349.5" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">In the app&#x27;s database</text>
+<text x="1515.0" y="349.5" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Sent to Langfuse</text>
+<text x="1219.0" y="367.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Resume text</text>
+<text x="1347.0" y="367.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">never; its size only</text>
+<text x="1515.0" y="367.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">never</text>
+<line x1="1212.0" y1="373.2" x2="1636.0" y2="373.2" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="384.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Resume file name</text>
+<text x="1347.0" y="384.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">not kept</text>
+<text x="1515.0" y="384.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">never</text>
+<line x1="1212.0" y1="390.4" x2="1636.0" y2="390.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="402.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">API keys, portal link</text>
+<text x="1347.0" y="402.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">replaced by [redacted]</text>
+<text x="1515.0" y="402.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">never</text>
+<line x1="1212.0" y1="407.6" x2="1636.0" y2="407.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="419.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Emails, phone numbers</text>
+<text x="1347.0" y="419.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">kept, as in the chat itself</text>
+<text x="1515.0" y="419.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">masked</text>
+<line x1="1212.0" y1="424.8" x2="1636.0" y2="424.8" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="436.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Questions and replies</text>
+<text x="1347.0" y="436.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">up to 8,000 characters a step</text>
+<text x="1515.0" y="436.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">sent, unless switched off</text>
+<line x1="1212.0" y1="442.0" x2="1636.0" y2="442.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="453.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">Kept for</text>
+<text x="1347.0" y="453.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">30 days, or until the chat is deleted</text>
+<text x="1515.0" y="453.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the project&#x27;s own setting</text>
+<line x1="1212.0" y1="459.2" x2="1636.0" y2="459.2" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1212.0" y1="356.0" x2="1212.0" y2="459.2" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1636.0" y1="356.0" x2="1636.0" y2="459.2" stroke="#15181c" stroke-width="1.0"/>
+<text x="1212.0" y="473.2" font-size="10.00" fill="#474c54" font-weight="400" text-anchor="start">TRACE_EXPORT_CONTENT=false sends names, timings, tokens and cost: no text at all.</text>
+<text x="1212.0" y="503.2" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">How it arrives in Langfuse</text>
+<text x="1385.8" y="503.2" font-size="10.80" fill="#7f858e" font-weight="400" text-anchor="start">the two scores are never merged</text>
+<rect x="1212.0" y="513.2" width="424.0" height="19.2" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="1219.0" y="525.9" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">In this app</text>
+<text x="1369.0" y="525.9" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">In Langfuse</text>
+<text x="1447.0" y="525.9" font-size="9.50" fill="#15181c" font-weight="700" text-anchor="start">Attribute or endpoint</text>
+<text x="1219.0" y="544.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a turn</text>
+<text x="1369.0" y="544.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">trace</text>
+<text x="1447.0" y="544.1" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">langfuse.trace.name</text>
+<line x1="1212.0" y1="549.6" x2="1636.0" y2="549.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="561.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the conversation</text>
+<text x="1369.0" y="561.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">session</text>
+<text x="1447.0" y="561.3" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">langfuse.session.id</text>
+<line x1="1212.0" y1="566.8" x2="1636.0" y2="566.8" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="578.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">the user&#x27;s id, not the email</text>
+<text x="1369.0" y="578.5" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">user</text>
+<text x="1447.0" y="578.5" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">langfuse.user.id</text>
+<line x1="1212.0" y1="584.0" x2="1636.0" y2="584.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="595.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a step</text>
+<text x="1369.0" y="595.7" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">observation</text>
+<text x="1447.0" y="595.7" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">langfuse.observation.type</text>
+<line x1="1212.0" y1="601.2" x2="1636.0" y2="601.2" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="612.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">tokens and cost of a call</text>
+<text x="1369.0" y="612.9" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">usage, cost</text>
+<text x="1447.0" y="612.9" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">…usage_details  …cost_details</text>
+<line x1="1212.0" y1="618.4" x2="1636.0" y2="618.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="630.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">a rating a person gave</text>
+<text x="1369.0" y="630.1" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">score</text>
+<text x="1447.0" y="630.1" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">user_feedback</text>
+<line x1="1212.0" y1="635.6" x2="1636.0" y2="635.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="647.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">sentiment the analyst read</text>
+<text x="1369.0" y="647.3" font-size="9.90" fill="#474c54" font-weight="400" text-anchor="start">score</text>
+<text x="1447.0" y="647.3" font-size="9.21" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">ai_sentiment</text>
+<line x1="1212.0" y1="652.8" x2="1636.0" y2="652.8" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1212.0" y1="532.4" x2="1212.0" y2="652.8" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1636.0" y1="532.4" x2="1636.0" y2="652.8" stroke="#15181c" stroke-width="1.0"/>
+<text x="1212.0" y="684.8" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">Two tables</text>
+<text x="1291.2" y="684.8" font-size="10.80" fill="#7f858e" font-weight="400" text-anchor="start">old rows removed every 50 writes; all with their chat</text>
+<rect x="1212.0" y="694.8" width="424.0" height="18.2" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="1219.0" y="706.5" font-size="9.30" fill="#15181c" font-weight="700" text-anchor="start">Table</text>
+<text x="1303.0" y="706.5" font-size="9.30" fill="#15181c" font-weight="700" text-anchor="start">Columns</text>
+<text x="1219.0" y="723.7" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">traces</text>
+<text x="1303.0" y="723.7" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">id · kind · user_id · conversation_id · message_id</text>
+<line x1="1212.0" y1="729.2" x2="1636.0" y2="729.2" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="739.9" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"></text>
+<text x="1303.0" y="739.9" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">started_at · duration_ms · status · reply_status · summary</text>
+<line x1="1212.0" y1="745.4" x2="1636.0" y2="745.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="756.1" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"></text>
+<text x="1303.0" y="756.1" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">span_count · model_calls · tool_calls · tokens · cost_usd</text>
+<line x1="1212.0" y1="761.6" x2="1636.0" y2="761.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="772.3" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">trace_spans</text>
+<text x="1303.0" y="772.3" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">id · trace_id (FK, cascade) · parent_id · name · kind</text>
+<line x1="1212.0" y1="777.8" x2="1636.0" y2="777.8" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="788.5" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"></text>
+<text x="1303.0" y="788.5" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">start_ms · duration_ms · status · message · model</text>
+<line x1="1212.0" y1="794.0" x2="1636.0" y2="794.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="804.7" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace"></text>
+<text x="1303.0" y="804.7" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">tokens · cost_usd · input · output · attrs · events</text>
+<line x1="1212.0" y1="810.2" x2="1636.0" y2="810.2" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1212.0" y1="713.0" x2="1212.0" y2="810.2" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1636.0" y1="713.0" x2="1636.0" y2="810.2" stroke="#15181c" stroke-width="1.0"/>
+<text x="1212.0" y="842.2" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">Settings</text>
+<rect x="1212.0" y="852.2" width="424.0" height="18.2" rx="0" fill="#f1f2f3" stroke="#15181c" stroke-width="1.0"/>
+<text x="1219.0" y="863.9" font-size="9.30" fill="#15181c" font-weight="700" text-anchor="start">Environment variable</text>
+<text x="1415.0" y="863.9" font-size="9.30" fill="#15181c" font-weight="700" text-anchor="start">Default</text>
+<text x="1477.0" y="863.9" font-size="9.30" fill="#15181c" font-weight="700" text-anchor="start">Effect</text>
+<text x="1219.0" y="881.1" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">TRACE_MODE</text>
+<text x="1415.0" y="881.1" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">on</text>
+<text x="1477.0" y="881.1" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">off: nothing is traced</text>
+<line x1="1212.0" y1="886.6" x2="1636.0" y2="886.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="897.3" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">TRACE_RETENTION_DAYS</text>
+<text x="1415.0" y="897.3" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">30</text>
+<text x="1477.0" y="897.3" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">days a trace is kept</text>
+<line x1="1212.0" y1="902.8" x2="1636.0" y2="902.8" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="913.5" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">TRACE_MAX_CHARS</text>
+<text x="1415.0" y="913.5" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">8000</text>
+<text x="1477.0" y="913.5" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">kept per step, each way</text>
+<line x1="1212.0" y1="919.0" x2="1636.0" y2="919.0" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="929.7" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">LANGFUSE_SECRET_KEY</text>
+<text x="1415.0" y="929.7" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">unset</text>
+<text x="1477.0" y="929.7" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">set, with the public key: export on</text>
+<line x1="1212.0" y1="935.2" x2="1636.0" y2="935.2" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="945.9" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">LANGFUSE_HOST</text>
+<text x="1415.0" y="945.9" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">EU cloud</text>
+<text x="1477.0" y="945.9" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">US cloud, or your own Langfuse</text>
+<line x1="1212.0" y1="951.4" x2="1636.0" y2="951.4" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="962.1" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">OTEL_EXPORTER_OTLP_ENDPOINT</text>
+<text x="1415.0" y="962.1" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">unset</text>
+<text x="1477.0" y="962.1" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">any OpenTelemetry backend</text>
+<line x1="1212.0" y1="967.6" x2="1636.0" y2="967.6" stroke="#c3c7cd" stroke-width="0.8"/>
+<text x="1219.0" y="978.3" font-size="9.02" fill="#15181c" font-weight="400" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">LOG_FORMAT</text>
+<text x="1415.0" y="978.3" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">text</text>
+<text x="1477.0" y="978.3" font-size="9.70" fill="#474c54" font-weight="400" text-anchor="start">json: one object per line</text>
+<line x1="1212.0" y1="983.8" x2="1636.0" y2="983.8" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1212.0" y1="870.4" x2="1212.0" y2="983.8" stroke="#15181c" stroke-width="1.0"/>
+<line x1="1636.0" y1="870.4" x2="1636.0" y2="983.8" stroke="#15181c" stroke-width="1.0"/>
+<text x="1212.0" y="1000.8" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">No tracing library is added. otlp.py builds the OpenTelemetry JSON and</text>
+<text x="1212.0" y="1015.0" font-size="10.20" fill="#474c54" font-weight="400" text-anchor="start">posts it with the HTTP client the application already uses.</text>
+<text x="44.0" y="60.0" font-size="10.70" fill="#0b6b5a" font-weight="700" text-anchor="start" font-family="'Noto Sans Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace">LLD</text>
+<text x="77.3" y="60.0" font-size="21.00" fill="#15181c" font-weight="700" text-anchor="start">Tracing and observability</text>
+<text x="44.0" y="82.0" font-size="12.60" fill="#474c54" font-weight="400" text-anchor="start">One trace per turn: every step is timed where it runs, kept in the application&#x27;s own database, shown to the team, and sent to Langfuse as OpenTelemetry.</text>
+<line x1="44.0" y1="96.0" x2="1636.0" y2="96.0" stroke="#15181c" stroke-width="0.9"/>
+<line x1="20.0" y1="1122.0" x2="1660.0" y2="1122.0" stroke="#15181c" stroke-width="1.2"/>
+<text x="30.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">PROJECT</text>
+<text x="30.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="700" text-anchor="start">Alumnx AI Labs assistant</text>
+<line x1="350.0" y1="1122.0" x2="350.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="360.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">SHEET TITLE</text>
+<text x="360.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Tracing and observability</text>
+<line x1="850.0" y1="1122.0" x2="850.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="860.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DOCUMENT</text>
+<text x="860.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Agent design set · AAL-DS-07</text>
+<line x1="1150.0" y1="1122.0" x2="1150.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="1160.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DRAWN FROM</text>
+<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 9ce46f1</text>
+<line x1="1340.0" y1="1122.0" x2="1340.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="1350.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DATE</text>
+<text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">30 Dec 2026</text>
+<line x1="1520.0" y1="1122.0" x2="1520.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
+<text x="1530.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">SHEET</text>
+<text x="1530.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="700" text-anchor="start">7 of 7</text>
+</svg>
