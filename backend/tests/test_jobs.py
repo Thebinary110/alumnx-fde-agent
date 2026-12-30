@@ -226,7 +226,10 @@ async def test_a_phrase_that_finds_nothing_is_searched_again_word_by_word(llm):
     match = await find_jobs(
         JobsPortal(server), llm, Ledger(), profile=None, query="React frontend developer", use_resume=False
     )
-    assert asked == ["React frontend developer", "React", "frontend"]
+    # The phrase goes first; the two single words are then sent at the same time, so the portal may see
+    # them in either order. What the learner is told (below) keeps the order of the words.
+    assert asked[0] == "React frontend developer"
+    assert sorted(asked[1:]) == ["React", "frontend"]
     assert [j.title for j in match.jobs] == ["React Developer"]
     assert [(s["query"], s["found"]) for s in match.searches] == [
         ("React frontend developer", 0),
