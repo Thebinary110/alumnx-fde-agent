@@ -12,6 +12,44 @@ A WhatsApp-style web chat for Alumnx AI Labs with one AI agent behind it. The ag
 
 Built for the Alumnx AI FDE Talent Hunt.
 
+| | |
+|---|---|
+| **Live app** | **https://alumnx-assistant.onrender.com** |
+| **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice |
+| **Design set** | [six sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
+| **Architecture and decisions** | [docs/architecture.md](docs/architecture.md) |
+| **What was measured** | [Results](#results) below; the method and every failure along the way in [eval/README.md](eval/README.md) |
+
+## Try the live app
+
+Open https://alumnx-assistant.onrender.com. It runs on a free host that puts the app to sleep after 15 idle
+minutes, so the first page after a pause takes about a minute to appear. After that it responds normally.
+
+**Getting in.** Choose *Create account* on the first screen (a name, any email address and a password; no email
+is sent), or use the test login supplied with the submission. The analytics dashboard opens only for the admin
+login, also supplied with the submission. Neither password is in this repository.
+
+| Do this | What it shows |
+|---|---|
+| Ask `What is the fee for the AI FDE Accelerator?` | An answer from the Knowledge Base, with the sections it came from |
+| Select the token count under the reply | Tokens and cost of that reply, stage by stage, and the steps the agent took |
+| Ask `What is the refund policy if I drop out in week two?` | The Knowledge Base does not say, and the assistant says so instead of guessing |
+| Attach a resume with the paperclip (three made-up ones are in [eval/resumes/](eval/resumes/)) | Jobs from the Alumnx Jobs portal ranked against the resume: fit, reason, matched skills, gaps, and the portal's own link |
+| Ask `Any remote jobs?` | Only that kind of job, ordered by fit |
+| Rate a reply, then start a new chat and ask `From what you know about me, which of your programs suits me?` | Feedback, and memory that carries across conversations and sessions |
+| Sign in as the admin and select *Analytics dashboard* above the chat list | Question types, questions the Knowledge Base could not answer, satisfaction from people and from AI kept apart, tokens and cost by stage |
+
+| Jobs from the real portal, ranked against a resume | What one reply cost, stage by stage |
+|---|---|
+| ![Job cards with fit, reason, matched skills, gaps and the portal link](docs/screenshots/chat-job-cards.png) | ![Usage panel: tokens and cost by stage for one reply](docs/screenshots/chat-usage-panel.png) |
+
+![Analytics dashboard: question types, unanswered questions, human feedback and AI-evaluated sentiment side by side, tokens and cost per day](docs/screenshots/dashboard.png)
+
+The three pictures are from the browser check run against the deployed site on 30 Dec 2026, with a made-up
+resume. That check rates one reply Happy and a later one Not happy, which is what the dashboard shows.
+
+## Design
+
 ![System architecture](docs/design/01-hld-system-architecture.png)
 
 The full design set is six sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
@@ -31,7 +69,6 @@ import matrix and the measured costs on them cannot drift from what runs.
 
 | Part | State |
 |---|---|
-| Architecture and decisions | [docs/architecture.md](docs/architecture.md) |
 | Knowledge Base chat, memory, answer guard | built, tested, and measured with the real model (below) |
 | Resume analysis and job matching over MCP | built, tested, and measured with the real model against the real Alumnx Jobs portal and against a stand-in that answers the same way |
 | Token and cost ledger, analytics dashboard, feedback | built; the ledger agrees with the key's own meter to 0.2% |
@@ -40,7 +77,7 @@ import matrix and the measured costs on them cannot drift from what runs.
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
 | Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
-| Public deployment | **live**: https://alumnx-assistant.onrender.com on Render's free plan (Singapore, PostgreSQL 16). On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal. The free instance sleeps after 15 idle minutes, so the first request after a pause takes about a minute. The test logins are given with the submission, not in this repository |
+| Public deployment | **live** at https://alumnx-assistant.onrender.com: Render's free plan, Singapore, PostgreSQL 16, redeployed from `main` once CI has passed. On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal |
 
 ## Results
 
@@ -219,8 +256,8 @@ backend/tests/        tests
 frontend/src/         chat interface and dashboard (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
 eval/                 question sets, graders, retrieval check, cost estimate, job check, made-up resumes, results
-docs/                 architecture notes; design/ holds the six design sheets, diagrams/ their source
+docs/                 architecture notes; design/ the six design sheets, diagrams/ their source,
+                      video/ the walkthrough, screenshots/ the deployed app
 scripts/              load test, preflight for Gemini and the jobs portal, browser check, video recorder
-docs/video/           the walkthrough video
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```

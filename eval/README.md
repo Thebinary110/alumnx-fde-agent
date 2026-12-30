@@ -120,6 +120,10 @@ questions they could affect (every refusal, partial answer, follow-up and manipu
 earlier failures) were run again: the fourth row of the table. The other 36 were not run again on the final
 code.
 
+The same script was then run against the deployed site (`BASE=https://alumnx-assistant.onrender.com
+PORTAL=live`, a newly created learner account, the real model and the real portal): 27 of 27 checks, and
+neither the model key nor the portal link in the host's log.
+
 One caution about all of these numbers: a question is asked once, the model is not deterministic, and 61
 questions is a small set. Between two runs of the same code a question or two can change sides.
 
