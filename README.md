@@ -17,7 +17,7 @@ Built for the Alumnx AI FDE Talent Hunt.
 | | |
 |---|---|
 | **Live app** | **https://alumnx-assistant.onrender.com** |
-| **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice |
+| **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 44 s, captioned, no voice; ends with the traces |
 | **Design set** | [six sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
 | **Tracing and observability** | [what is traced, where to see it, what stays private](#tracing-and-observability) |
 | **Architecture and decisions** | [docs/architecture.md](docs/architecture.md) |
@@ -202,7 +202,7 @@ added: the five modules, three endpoints and two tables it brought are described
 | Gemini through the hunt's endpoint | **verified**: preflight, three evaluation runs and the browser test |
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
-| Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
+| Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 44 s, captioned, no voice; chat, resume to jobs, dashboard, traces. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
 | Public deployment | **live** at https://alumnx-assistant.onrender.com: Render's free plan, Singapore, PostgreSQL 16, redeployed from `main` once CI has passed. On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal; with tracing added it has 35 checks and passed 34 (the miss is described under Results, and fixed) |
 
 ## Results

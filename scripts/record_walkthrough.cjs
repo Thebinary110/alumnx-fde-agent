@@ -135,7 +135,7 @@ async function scroll(page, x, y, steps, by, pause) {
     <ul><li>Answers from the Alumnx Knowledge Base, with the source shown, and says so when the answer is not there</li>
     <li>Reads a resume in the chat and finds matching jobs on the Alumnx Jobs portal over MCP</li>
     <li>Remembers the learner across conversations and sessions</li>
-    <li>Counts tokens and cost for every reply, and gives the team an analytics dashboard</li></ul>`, 8, 'title');
+    <li>Counts tokens and cost for every reply, traces every step, and gives the team an analytics dashboard</li></ul>`, 8, 'title');
 
   await signIn(page, E.DEMO_EMAIL, E.DEMO_PASSWORD);
   await page.locator('.welcome button.primary, [aria-label="Message"]').first().waitFor({ timeout: 20000 });
@@ -216,6 +216,21 @@ async function scroll(page, x, y, steps, by, pause) {
   await scroll(page, 640, 360, 7, 220, 1250);
   await still(page, 'dashboard_lower');
   await sleep(1200);
+
+  await page.getByRole('link', { name: 'Traces', exact: true }).click();
+  await page.locator('.data.steps tbody tr').first().waitFor({ timeout: 20000 });
+  await sleep(1200);
+  await caption(page, 'Every turn leaves a trace. The team sees how long each kind of step takes, typically and at the slow end, and what failed.', 'bottom');
+  await still(page, 'traces');
+  await sleep(6000);
+  await page.locator('.data.rows tbody tr', { hasText: 'Resume uploaded' }).first().click();
+  await page.locator('.trace-panel .wf-rows li').first().waitFor({ timeout: 20000 });
+  await sleep(700);
+  await caption(page, 'The resume upload, step by step: each model call, the portal searches side by side, the guard. The resume text is never kept in a trace.', 'bottom');
+  await still(page, 'trace');
+  await sleep(7000);
+  await page.locator('.trace-panel').getByLabel('Close').click();
+  await sleep(300);
 
   await slide(page, `<div class="kind">Measured, with the real model</div><h2>What was measured</h2>
     <table>${results.map(([check, result]) => `<tr><td>${check}</td><td>${result}</td></tr>`).join('')}</table>`, 15, 'measured');
