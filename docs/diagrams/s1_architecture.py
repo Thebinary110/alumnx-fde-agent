@@ -62,7 +62,7 @@ def draw() -> Sheet:
         s.box(x, 748, 169, 100, title, lines, title_size=12.4, body=10.6)
 
     s.box(1086, 420, 146, 140, "LLM adapter", ["`GeminiLLM", "generate() · embed()", "retries; usage → ledger", "`FakeLLM", "stand-in when no", "key is configured"], stereo="adapter", body=10.6)
-    s.box(1086, 606, 146, 112, "MCP client", ["`JobsPortal", "allowlist of 2 tools", "one connection per turn", "25 s timeout"], stereo="adapter", body=10.6)
+    s.box(1086, 606, 146, 112, "MCP client", ["`JobsPortal", "allowlist: 2 of 6 tools", "postings cleaned,", "links checked · 25 s"], stereo="adapter", body=10.6)
     s.box(1086, 748, 146, 100, "KB fetcher", ["`fetch_markdown()", "Google Docs export", "to Markdown"], stereo="adapter", body=10.6)
 
     # ---- outside services

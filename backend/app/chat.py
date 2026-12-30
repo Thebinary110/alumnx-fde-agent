@@ -37,7 +37,10 @@ def get_portal() -> JobsPortal | None:
     global _portal
     url = get_settings().alumnx_mcp_url
     if _portal is None and url is not None and url.get_secret_value():
-        _portal = JobsPortal(url.get_secret_value(), get_settings().jobs_timeout_s)
+        settings = get_settings()
+        _portal = JobsPortal(
+            url.get_secret_value(), settings.jobs_timeout_s, link_hosts=settings.jobs_link_hosts.split(",")
+        )
     return _portal
 
 

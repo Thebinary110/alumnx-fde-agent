@@ -115,10 +115,11 @@ async def test_resume_match_fans_out_reranks_and_explains(portal, llm):
     ledger = Ledger()
     match = await find_jobs(portal, llm, ledger, profile=PROFILE, query=None, use_resume=True)
     assert match.ranked_by == "model" and match.candidates == 3
-    assert [s["tool"] for s in match.searches] == [
-        "search_jobs_by_resume",
-        "search_jobs_by_keyword",
-        "search_jobs_by_keyword",
+    # the resume search, one keyword search per target role, one per main skill
+    assert [(s["tool"].rsplit("_", 1)[1], s["for"]) for s in match.searches] == [
+        ("resume", "resume"),
+        *[("keyword", "role or request")] * 2,
+        *[("keyword", "skill")] * 5,
     ]
     assert [j.fit for j in match.jobs] == [91, 84]  # best first; the job scored 20 is not shown
     assert match.note == ""
@@ -157,7 +158,12 @@ async def test_a_request_for_a_kind_of_job_shows_that_kind_and_nothing_in_its_pl
     """A backend developer asks for Python jobs. Only the keyword is searched; the resume orders the results."""
     llm.script.append(ranking((0, 92, True), (1, 30, True), (2, 88, False)))
     match = await find_jobs(portal, llm, Ledger(), profile=PROFILE, query="Python", use_resume=True)
-    assert [s["tool"] for s in match.searches] == ["search_jobs_by_keyword"]  # no resume search beside it
+    # the resume search runs beside it only to learn the company and skills of what the keyword search found
+    assert [(s["tool"], s["for"]) for s in match.searches] == [
+        ("search_jobs_by_keyword", "role or request"),
+        ("search_jobs_by_resume", "company and skills of the jobs found"),
+    ]
+    assert match.candidates == 3  # nothing the resume search found was added
     prompt, schema = llm.calls[-1]["turns"][0].text, llm.calls[-1]["schema"]
     assert "<request>\nPython\n</request>" in prompt
     assert "asked_for" in schema["properties"]["ranking"]["items"]["required"]
@@ -173,10 +179,18 @@ async def test_a_request_far_from_the_resume_is_shown_and_said_to_be_far(portal,
     assert "None is a close match for the resume" in match.note
 
 
-async def test_when_nothing_found_is_the_kind_asked_for_no_job_is_shown(portal, llm):
-    llm.script.append(ranking((0, 90, False), (1, 85, False), (2, 20, False)))
+async def test_when_nothing_found_is_the_kind_asked_for_the_finds_are_shown_and_said_to_differ(portal, llm):
+    """The portal reads descriptions it does not return, so its finds are shown rather than 'nothing found'."""
+    llm.script.append(ranking((0, 20, False), (1, 85, False), (2, 90, False)))
     match = await find_jobs(portal, llm, Ledger(), profile=PROFILE, query="Python", use_resume=True)
+    assert [j.fit for j in match.jobs] == [90, 85, 20]
+    assert "No open job is exactly the kind asked for" in match.note
+
+
+async def test_a_search_that_finds_nothing_at_all_says_so(portal, llm):
+    match = await find_jobs(portal, llm, Ledger(), profile=PROFILE, query="zzqxv", use_resume=True)
     assert match.jobs == [] and match.note == "No matching jobs were found on the portal."
+    assert llm.calls == []  # nothing to rank, so no model call
 
 
 async def test_matches_for_the_resume_do_not_ask_whether_a_job_was_requested(portal, llm):

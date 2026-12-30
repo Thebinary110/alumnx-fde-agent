@@ -34,7 +34,7 @@ LAYERS = [
         ("kb.ingest", ["`split_sections()", "`clean_markdown()", "`content_hash()", "`find_contact()", "`fetch_markdown()"]),
         ("resume.profile", ["`build_profile()", "`profile_as_text()", "structured output:", "skills ≤ 30, roles ≤ 4"]),
         ("resume.extract", ["`extract_text()", "`redact()", "`ResumeError", "type by magic bytes,", "in memory only"]),
-        ("jobs.matcher", ["`find_jobs()", "`merge()", "`rule_score()", "`RankedJob", "`MatchResult"]),
+        ("jobs.matcher", ["`find_jobs()", "`merge_labelled()", "`rule_score()", "`RankedJob", "`MatchResult"]),
         ("ledger", ["`Ledger.add()", "`      .add_usage()", "`      .summary()", "`      .flush()", "`summarise()"]),
     ]]),
     ("INFRASTRUCTURE AND SHARED", "Adapters to outside systems, storage, configuration.", [
@@ -48,11 +48,12 @@ LAYERS = [
         ],
         [
             ("llm.budget", ["`provider_usage()", "the key's own meter,", "read from its endpoint"]),
-            ("jobs.portal", ["`JobsPortal.search_many()", "`ALLOWED_TOOLS", "only importer of mcp"]),
-            ("db", ["`get_session()", "`create_tables()", "pool of 5 + 10 on PostgreSQL"]),
-            ("models", ["8 ORM classes: User, Message,", "Feedback, ModelCall, …;", "columns on sheet 5"]),
-            ("config", ["`Settings  get_settings()", "typed environment variables;", "secrets held as SecretStr"]),
+            ("jobs.portal", ["`JobsPortal", "`ALLOWED_TOOLS", "only importer of mcp"]),
+            ("db", ["`get_session()", "`create_tables()", "pool 5 + 10 on PostgreSQL"]),
+            ("models", ["8 ORM classes: User,", "Message, ModelCall, …;", "columns on sheet 5"]),
+            ("config", ["`get_settings()", "typed environment variables;", "secrets held as SecretStr"]),
             ("progress", ["`listen()  report()", "context-local step listener", "that feeds the SSE stream"]),
+            ("logsafe", ["`protect_logs()", "secrets replaced in", "every log line"]),
         ],
     ]),
 ]

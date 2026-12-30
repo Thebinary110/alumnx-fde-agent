@@ -1,0 +1,748 @@
+{
+ "run_at": "2026-12-30T12:42:05+00:00",
+ "portal": "the Alumnx Jobs portal, over MCP",
+ "passed": 3,
+ "resumes": 3,
+ "cost_usd": 0.009457,
+ "items": [
+  {
+   "resume": "asha_rao_backend_3y",
+   "who": "backend developer, 3 years, has built RAG and an MCP server",
+   "profile": {
+    "headline": "Backend Developer, 3 years",
+    "seniority": "mid",
+    "years_experience": 3,
+    "target_roles": [
+     "AI Engineer",
+     "Forward Deployed Engineer",
+     "Backend Developer"
+    ]
+   },
+   "searches": [
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "for": "resume",
+     "found": 60,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "AI Engineer",
+     "for": "role or request",
+     "found": 30,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Forward Deployed Engineer",
+     "for": "role or request",
+     "found": 30,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Backend Developer",
+     "for": "role or request",
+     "found": 0,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Python",
+     "for": "skill",
+     "found": 30,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "FastAPI",
+     "for": "skill",
+     "found": 7,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Django",
+     "for": "skill",
+     "found": 0,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "PostgreSQL",
+     "for": "skill",
+     "found": 0,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Redis",
+     "for": "skill",
+     "found": 1,
+     "error": null
+    }
+   ],
+   "candidates": 104,
+   "shown": [
+    {
+     "title": "AI Engineer",
+     "company": "Orison InfoSystem",
+     "experience": "2-5 yrs",
+     "fit": 95,
+     "reason": "This role aligns perfectly with your experience level and technical stack, specifically your expertise in Python, LLM APIs, and RAG.",
+     "gaps": [
+      "Vector Databases"
+     ],
+     "link": "https://alumnx.com/jobs/57937cd2"
+    },
+    {
+     "title": "AI Engineer – FDE",
+     "company": "craftAI",
+     "experience": "1-4 yrs",
+     "fit": 92,
+     "reason": "Your background in building LLM applications and RAG systems makes you a strong candidate for this AI Engineer role.",
+     "gaps": [],
+     "link": "https://alumnx.com/jobs/3744ae60"
+    },
+    {
+     "title": "AI Engineer",
+     "company": "avdux",
+     "experience": "2+ yrs",
+     "fit": 90,
+     "reason": "This role matches your target profile and technical skills, though it requires working from an office in Mumbai.",
+     "gaps": [
+      "Vector Databases",
+      "Embeddings"
+     ],
+     "link": "https://alumnx.com/jobs/948cc648"
+    },
+    {
+     "title": "Founding Backend Engineer",
+     "company": "Cnvrted",
+     "experience": "3+ yrs",
+     "fit": 88,
+     "reason": "This backend-focused role leverages your specific experience with Postgres, RAG, and MCP servers perfectly.",
+     "gaps": [
+      "Vector Search",
+      "LLM Pipelines"
+     ],
+     "link": "https://alumnx.com/jobs/fc6984e5"
+    },
+    {
+     "title": "AI Automation Engineer",
+     "company": "DataBeat",
+     "experience": "0-3 yrs",
+     "fit": 85,
+     "reason": "This role is a great fit for your backend and AI skills, though it requires office attendance in Hyderabad.",
+     "gaps": [
+      "LangGraph"
+     ],
+     "link": "https://alumnx.com/jobs/7896e8d9"
+    }
+   ],
+   "note": "",
+   "portal_order_first_five": [
+    {
+     "title": "AI Automation Engineer",
+     "experience": "0-3 yrs",
+     "link": "https://alumnx.com/jobs/7896e8d9"
+    },
+    {
+     "title": "Forward Deployed Engineer – Agentic AI",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/c82517c3"
+    },
+    {
+     "title": "AI Engineering Intern (Unpaid, Equity Pool)",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/884da7ef"
+    },
+    {
+     "title": "Trainee - AI (Freshers)",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/7e2ea04a"
+    },
+    {
+     "title": "Senior AI Engineer (GenAI)",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/c36e8b37"
+    }
+   ],
+   "experience_against_the_candidate": {
+    "shown": {
+     "within_reach": 5,
+     "out_of_reach": 0,
+     "not_stated": 0
+    },
+    "portal_order_first_five": {
+     "within_reach": 1,
+     "out_of_reach": 4,
+     "not_stated": 0
+    }
+   },
+   "checks": {
+    "the_portal_answered_every_search": true,
+    "ranked_by_the_model": true,
+    "something_is_shown": true,
+    "every_link_is_the_portals_own": true,
+    "every_job_has_a_reason": true,
+    "no_job_shown_is_out_of_reach": true
+   },
+   "passed": true,
+   "by_stage": [
+    {
+     "stage": "resume:profile",
+     "calls": 1,
+     "input_tokens": 321,
+     "cached_tokens": 0,
+     "output_tokens": 261,
+     "thinking_tokens": 0,
+     "cost_usd": 0.000472,
+     "latency_ms": 1820,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    },
+    {
+     "stage": "jobs:rerank",
+     "calls": 1,
+     "input_tokens": 1110,
+     "cached_tokens": 0,
+     "output_tokens": 989,
+     "thinking_tokens": 0,
+     "cost_usd": 0.001761,
+     "latency_ms": 4385,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    }
+   ],
+   "cost_usd": 0.002233
+  },
+  {
+   "resume": "rohan_mehta_fresher_frontend",
+   "who": "final-year student, React and TypeScript",
+   "profile": {
+    "headline": "Final-year engineering student",
+    "seniority": "student",
+    "years_experience": 0,
+    "target_roles": [
+     "Frontend Developer",
+     "Software Engineer"
+    ]
+   },
+   "searches": [
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "for": "resume",
+     "found": 37,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Frontend Developer",
+     "for": "role or request",
+     "found": 0,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Software Engineer",
+     "for": "role or request",
+     "found": 30,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "JavaScript",
+     "for": "skill",
+     "found": 12,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "TypeScript",
+     "for": "skill",
+     "found": 17,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "React",
+     "for": "skill",
+     "found": 14,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "HTML",
+     "for": "skill",
+     "found": 2,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "CSS",
+     "for": "skill",
+     "found": 3,
+     "error": null
+    }
+   ],
+   "candidates": 85,
+   "shown": [
+    {
+     "title": "Software Development Engineer Intern",
+     "company": "Heizen",
+     "experience": "Fresher",
+     "fit": 95,
+     "reason": "This internship perfectly matches your skill set and experience level as a final-year student.",
+     "gaps": [
+      "Next.js"
+     ],
+     "link": "https://alumnx.com/jobs/32090039"
+    },
+    {
+     "title": "Forward Deployed Software Engineer",
+     "company": "Heizen",
+     "experience": "0-4 yrs",
+     "fit": 85,
+     "reason": "This role aligns well with your technical skills and experience range, though it requires SQL.",
+     "gaps": [
+      "SQL",
+      "REST APIs"
+     ],
+     "link": "https://alumnx.com/jobs/65625666"
+    },
+    {
+     "title": "SDE – Customer Engineering",
+     "company": "BrowserStack",
+     "experience": "0-3 yrs",
+     "fit": 80,
+     "reason": "Your background in web development and programming languages makes you a strong candidate for this role.",
+     "gaps": [
+      "Java",
+      "Technical Communication"
+     ],
+     "link": "https://alumnx.com/jobs/0987ed2c"
+    },
+    {
+     "title": "Software Engineer",
+     "company": "",
+     "experience": "Fresher",
+     "fit": 75,
+     "reason": "This is an entry-level software engineering role that matches your experience level perfectly.",
+     "gaps": [],
+     "link": "https://alumnx.com/jobs/9df9d6de"
+    },
+    {
+     "title": "Software Engineer",
+     "company": "",
+     "experience": "Fresher",
+     "fit": 75,
+     "reason": "This entry-level software engineering role matches your experience, though it is located abroad.",
+     "gaps": [],
+     "link": "https://alumnx.com/jobs/38d24ad7"
+    }
+   ],
+   "note": "",
+   "portal_order_first_five": [
+    {
+     "title": "Software Development Engineer Intern",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/32090039"
+    },
+    {
+     "title": "Forward Deployed Software Engineer",
+     "experience": "0-4 yrs",
+     "link": "https://alumnx.com/jobs/65625666"
+    },
+    {
+     "title": "Forward Deployed Engineer – Agentic AI",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/c82517c3"
+    },
+    {
+     "title": "Associate Engineer (Associate Agentic Application Developer)",
+     "experience": "0-2 yrs",
+     "link": "https://alumnx.com/jobs/4840f21c"
+    },
+    {
+     "title": "AI Engineer (Manufacturing Engineering)",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/bcdb0d9f"
+    }
+   ],
+   "experience_against_the_candidate": {
+    "shown": {
+     "within_reach": 5,
+     "out_of_reach": 0,
+     "not_stated": 0
+    },
+    "portal_order_first_five": {
+     "within_reach": 5,
+     "out_of_reach": 0,
+     "not_stated": 0
+    }
+   },
+   "checks": {
+    "the_portal_answered_every_search": true,
+    "ranked_by_the_model": true,
+    "something_is_shown": true,
+    "every_link_is_the_portals_own": true,
+    "every_job_has_a_reason": true,
+    "no_job_shown_is_out_of_reach": true
+   },
+   "passed": true,
+   "by_stage": [
+    {
+     "stage": "resume:profile",
+     "calls": 1,
+     "input_tokens": 244,
+     "cached_tokens": 0,
+     "output_tokens": 221,
+     "thinking_tokens": 0,
+     "cost_usd": 0.000392,
+     "latency_ms": 1646,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    },
+    {
+     "stage": "jobs:rerank",
+     "calls": 1,
+     "input_tokens": 955,
+     "cached_tokens": 0,
+     "output_tokens": 887,
+     "thinking_tokens": 0,
+     "cost_usd": 0.001569,
+     "latency_ms": 3284,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    }
+   ],
+   "cost_usd": 0.001962
+  },
+  {
+   "resume": "meera_iyer_senior_data_scientist",
+   "who": "lead data scientist, 9 years, credit risk and forecasting",
+   "profile": {
+    "headline": "Lead Data Scientist, 9 years",
+    "seniority": "lead",
+    "years_experience": 9,
+    "target_roles": [
+     "Lead Data Scientist",
+     "Machine Learning Lead"
+    ]
+   },
+   "searches": [
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "for": "resume",
+     "found": 60,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Lead Data Scientist",
+     "for": "role or request",
+     "found": 6,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Machine Learning Lead",
+     "for": "role or request",
+     "found": 0,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "Python",
+     "for": "skill",
+     "found": 30,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "SQL",
+     "for": "skill",
+     "found": 26,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "statistics",
+     "for": "skill",
+     "found": 3,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "forecasting",
+     "for": "skill",
+     "found": 5,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "XGBoost",
+     "for": "skill",
+     "found": 0,
+     "error": null
+    }
+   ],
+   "candidates": 85,
+   "shown": [
+    {
+     "title": "Lead Data Scientist (LDS)",
+     "company": "",
+     "experience": "6-8 yrs",
+     "fit": 95,
+     "reason": "This role aligns perfectly with your seniority and expertise in forecasting, making it an excellent match for your career goals.",
+     "gaps": [],
+     "link": "https://alumnx.com/jobs/444bf3f2"
+    },
+    {
+     "title": "Senior Lead Data Scientist (SLDS)",
+     "company": "Whitetable.ai",
+     "experience": "8+ yrs",
+     "fit": 85,
+     "reason": "Your background in forecasting and classical ML is a strong match, though you will need to adapt to the GenAI requirements.",
+     "gaps": [
+      "GENAI",
+      "LLMS"
+     ],
+     "link": "https://alumnx.com/jobs/b4adac15"
+    },
+    {
+     "title": "Sr. Business Intelligence Engineer – DEX Product Team",
+     "company": "Amazon",
+     "experience": "9+ yrs",
+     "fit": 80,
+     "reason": "Your extensive experience and core skills in Python, SQL, and statistics make you a strong candidate for this senior engineering role.",
+     "gaps": [
+      "AWS"
+     ],
+     "link": "https://alumnx.com/jobs/b81ab1f9"
+    },
+    {
+     "title": "Principal Data Scientist (PDS)",
+     "company": "",
+     "experience": "10+ yrs",
+     "fit": 75,
+     "reason": "This role is a good seniority match, though it leans slightly more senior than your current experience level.",
+     "gaps": [],
+     "link": "https://alumnx.com/jobs/e4df74e6"
+    },
+    {
+     "title": "AI/ML Lead",
+     "company": "Covasant Technologies",
+     "experience": "8+ yrs",
+     "fit": 65,
+     "reason": "You have the leadership experience required, but you lack the specific Generative AI and LLM skills requested.",
+     "gaps": [
+      "Generative AI",
+      "LLMS",
+      "Rag"
+     ],
+     "link": "https://alumnx.com/jobs/ec78581b"
+    }
+   ],
+   "note": "",
+   "portal_order_first_five": [
+    {
+     "title": "Sr. Business Intelligence Engineer – DEX Product Team",
+     "experience": "9+ yrs",
+     "link": "https://alumnx.com/jobs/b81ab1f9"
+    },
+    {
+     "title": "Lead Data Scientist – Pricing, Discounting & Forecasting",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/eb876484"
+    },
+    {
+     "title": "AI/ML Intern",
+     "experience": "Fresher",
+     "link": "https://alumnx.com/jobs/c311aeb4"
+    },
+    {
+     "title": "Machine Learning Scientist II - CLM, CRM, Pricing & Incentives",
+     "experience": "3+ yrs",
+     "link": "https://alumnx.com/jobs/5cb50f12"
+    },
+    {
+     "title": "Director / Senior Director – AI/ML, GenAI & Deep NLP",
+     "experience": "8-14 yrs",
+     "link": "https://alumnx.com/jobs/d74ac700"
+    }
+   ],
+   "experience_against_the_candidate": {
+    "shown": {
+     "within_reach": 5,
+     "out_of_reach": 0,
+     "not_stated": 0
+    },
+    "portal_order_first_five": {
+     "within_reach": 3,
+     "out_of_reach": 2,
+     "not_stated": 0
+    }
+   },
+   "checks": {
+    "the_portal_answered_every_search": true,
+    "ranked_by_the_model": true,
+    "something_is_shown": true,
+    "every_link_is_the_portals_own": true,
+    "every_job_has_a_reason": true,
+    "no_job_shown_is_out_of_reach": true
+   },
+   "passed": true,
+   "by_stage": [
+    {
+     "stage": "resume:profile",
+     "calls": 1,
+     "input_tokens": 277,
+     "cached_tokens": 0,
+     "output_tokens": 244,
+     "thinking_tokens": 0,
+     "cost_usd": 0.000435,
+     "latency_ms": 1676,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    },
+    {
+     "stage": "jobs:rerank",
+     "calls": 1,
+     "input_tokens": 1032,
+     "cached_tokens": 0,
+     "output_tokens": 903,
+     "thinking_tokens": 0,
+     "cost_usd": 0.001613,
+     "latency_ms": 3424,
+     "models": [
+      "gemini-3.1-flash-lite"
+     ]
+    }
+   ],
+   "cost_usd": 0.002048
+  }
+ ],
+ "request_items": [
+  {
+   "resume": "asha_rao_backend_3y",
+   "asked_for": "React developer",
+   "searches": [
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "React developer",
+     "for": "role or request",
+     "found": 0,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "React",
+     "for": "role or request",
+     "found": 14,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "for": "company and skills of the jobs found",
+     "found": 60,
+     "error": null
+    }
+   ],
+   "found_by_the_portal": 14,
+   "shown": [
+    {
+     "title": "Senior Software Engineer",
+     "way_of_working": "office",
+     "fit": 60,
+     "link": "https://alumnx.com/jobs/6a597546"
+    },
+    {
+     "title": "Full Stack Engineer",
+     "way_of_working": "office",
+     "fit": 45,
+     "link": "https://alumnx.com/jobs/7c9efc54"
+    },
+    {
+     "title": "Software Development Engineer Intern",
+     "way_of_working": "remote",
+     "fit": 20,
+     "link": "https://alumnx.com/jobs/32090039"
+    },
+    {
+     "title": "Senior Mobile Platform Engineer – React Native & iOS",
+     "way_of_working": "office",
+     "fit": 15,
+     "link": "https://alumnx.com/jobs/293eaa2b"
+    }
+   ],
+   "note": "",
+   "cost_usd": 0.001708
+  },
+  {
+   "resume": "asha_rao_backend_3y",
+   "asked_for": "remote",
+   "searches": [
+    {
+     "tool": "search_jobs_by_keyword",
+     "query": "remote",
+     "for": "role or request",
+     "found": 30,
+     "error": null
+    },
+    {
+     "tool": "search_jobs_by_resume",
+     "query": "(resume profile)",
+     "for": "company and skills of the jobs found",
+     "found": 60,
+     "error": null
+    }
+   ],
+   "found_by_the_portal": 30,
+   "shown": [
+    {
+     "title": "AI Engineer",
+     "way_of_working": "remote",
+     "fit": 95,
+     "link": "https://alumnx.com/jobs/57937cd2"
+    },
+    {
+     "title": "Forward Deployed Engineer",
+     "way_of_working": "remote",
+     "fit": 90,
+     "link": "https://alumnx.com/jobs/7a6c5965"
+    },
+    {
+     "title": "GenAI / Agentic AI Engineer",
+     "way_of_working": "remote",
+     "fit": 85,
+     "link": "https://alumnx.com/jobs/a05e2524"
+    },
+    {
+     "title": "AI Engineer",
+     "way_of_working": "remote",
+     "fit": 80,
+     "link": "https://alumnx.com/jobs/d40387a2"
+    },
+    {
+     "title": "Forward Deployed Engineer (L4)",
+     "way_of_working": "remote",
+     "fit": 75,
+     "link": "https://alumnx.com/jobs/088f11c8"
+    }
+   ],
+   "note": "",
+   "cost_usd": 0.001506
+  }
+ ]
+}

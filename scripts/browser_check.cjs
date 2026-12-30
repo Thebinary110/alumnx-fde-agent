@@ -10,9 +10,13 @@
 //   NODE_PATH=<folder that contains playwright-core> node scripts/browser_check.cjs
 //
 // The job checks expect the stand-in portal (eval/jobs_check.py --serve 8791), whose links are
-// https://jobs.example.org/jNN. Run it against a database you can throw away: it creates chats and feedback.
+// https://jobs.example.org/jNN. With PORTAL=live they expect the real Alumnx Jobs portal instead: its links,
+// and for the React request whatever the portal finds that day. Run it against a database you can throw away:
+// it creates chats and feedback.
 const { chromium } = require('playwright-core');
 const E = process.env;
+const LIVE = E.PORTAL === 'live';
+const PORTAL_LINK = LIVE ? /^https:\/\/alumnx\.com\/jobs\/[0-9a-f]+$/ : /^https:\/\/jobs\.example\.org\/j\d+$/;
 const log = (...a) => console.log(...a);
 let failures = 0;
 const check = (ok, what, detail = '') => { failures += ok ? 0 : 1; log(`  [${ok ? 'ok  ' : 'FAIL'}] ${what}${detail ? ': ' + detail : ''}`); };
@@ -93,14 +97,16 @@ async function ask(page, text) {
   check(!/section of the app|jobs (section|tab|page)/i.test(r.text.split('\n')[0] + r.text), 'the reply does not point to a part of the app that does not exist');
   log('     job cards shown: ' + r.jobs);
   check(r.jobs > 0, 'the resume upload brings back job cards');
+  let resumeLinks = [];
   if (r.jobs > 0) {
     const links = await r.bubble.locator('.job-link').evaluateAll((as) => as.map((a) => a.href));
+    resumeLinks = links;
     const fits = await r.bubble.locator('.fit strong').allInnerTexts();
     const firstTitle = await r.bubble.locator('.job h4').first().innerText();
     log('     first card: ' + firstTitle + ' | fits ' + fits.join(', ') + ' | links ' + links.join(' '));
-    check(links.length === r.jobs && links.every((l) => /^https:\/\/jobs\.example\.org\/j\d+$/.test(l)), "every card carries the portal's own link");
+    check(links.length === r.jobs && links.every((l) => PORTAL_LINK.test(l)), "every card carries the portal's own link");
     check(fits.length === r.jobs && fits.map(Number).every((f, i, a) => i === 0 || a[i - 1] >= f), 'cards are ordered by fit, best first');
-    check(/AI Engineer|Forward Deployed|Backend/.test(firstTitle), 'the first card suits a backend developer who has built RAG and MCP');
+    check(/AI Engineer|Forward Deployed|Backend|FDE/.test(firstTitle), 'the first card suits a backend developer who has built RAG and MCP');
     check((await r.bubble.locator('.why').count()) === r.jobs, 'every card says why it fits');
   }
   await page.waitForTimeout(400);
@@ -109,7 +115,17 @@ async function ask(page, text) {
   r = await ask(page, 'Any frontend jobs in React?');
   const asked = await r.bubble.locator('.job h4').allInnerTexts();
   log('     cards after asking for React jobs: ' + JSON.stringify(asked));
-  check(r.jobs > 0 && asked.every((t) => /React|Frontend|Software Engineer/i.test(t)), 'asking for React jobs shows React jobs and nothing in their place');
+  if (LIVE) {
+    // Real postings: the portal finds the ones that mention React, which their titles need not say. What can be
+    // checked is that the request changed what is shown, that the links are the portal's, and what the reply says.
+    const askedLinks = await r.bubble.locator('.job-link').evaluateAll((as) => as.map((a) => a.href));
+    log('     reply: ' + flat(r.text, 500));
+    check(r.jobs > 0 && askedLinks.every((l) => PORTAL_LINK.test(l)), 'asking for React jobs shows postings from the portal with its links');
+    check(askedLinks.join(' ') !== resumeLinks.join(' '), 'the request changed what is shown: not the resume matches again');
+    check(/React/i.test(r.text), 'the reply speaks about React');
+  } else {
+    check(r.jobs > 0 && asked.every((t) => /React|Frontend|Software Engineer/i.test(t)), 'asking for React jobs shows React jobs and nothing in their place');
+  }
   await page.screenshot({ path: E.OUT + '/2b_chat_jobs.png' });
 
   await page.waitForTimeout(9000);   // the labelling step also notes what it learnt about the user

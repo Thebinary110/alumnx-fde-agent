@@ -339,7 +339,7 @@ function JobList({ jobs, search }: { jobs: Job[]; search: Message["job_search"] 
           <header>
             <div>
               <h4>{job.title}</h4>
-              <p>{[job.company, job.location, job.experience].filter(Boolean).join(" · ")}</p>
+              <p>{[job.company, job.location, job.job_type, job.experience].filter(Boolean).join(" · ")}</p>
             </div>
             {job.fit !== null && (
               <span className={`fit ${job.fit >= 75 ? "high" : job.fit >= 50 ? "mid" : "low"}`} title="How well this role fits your resume">

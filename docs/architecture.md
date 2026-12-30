@@ -75,9 +75,10 @@ sequenceDiagram
 |---|---|---|---|
 | `search_knowledge_base` | one to three search queries from the model; the app adds the user's own words as one more, once a turn | at most eight Knowledge Base sections with ids | Sections follow the document's headings, tables stay whole. Keyword (BM25) and embedding rankings are fused for each query, then the results are ranked across the queries. A whole-document mode exists as a baseline. |
 | `read_resume` | an uploaded PDF or Word file | a structured profile: roles, skills, years, education | Text is extracted in memory. Emails, phone numbers and links are removed before any model sees it. The file itself is not stored. |
-| `find_jobs` | the kind of job the user named, or nothing (then the stored resume profile is the search) | up to five jobs with fit, reason, gaps and the portal link | For "jobs for me": fans out to `search_jobs_by_resume` and a `search_jobs_by_keyword` call for each target role over MCP, merges and removes duplicates, re-ranks against the profile and leaves out what the ranking itself scores a poor fit. For "React jobs?": searches that keyword only, and shows the jobs of that kind, ordered by fit. |
+| `find_jobs` | the kind of job the user named, or nothing (then the stored resume profile is the search) | up to five jobs with fit, reason, gaps and the portal link | For "jobs for me": fans out over MCP to `search_jobs_by_resume`, a `search_jobs_by_keyword` call for each target role (three at most) and one for each main skill (five at most), merges and removes duplicates, scores every posting by rule, lets the model re-rank the best twelve against the profile, and leaves out what the ranking itself scores a poor fit. For "React jobs?": searches that keyword only, and shows the jobs of that kind, ordered by fit. |
 
-`post_job` is never registered as a tool, and the MCP wrapper refuses any tool name outside its allowlist.
+`post_job` is never registered as a tool, and the MCP wrapper refuses any tool name outside its allowlist of
+two. The portal offers six tools (three more searches and `post_job`); the other four are never called.
 
 ## Models and services
 
@@ -234,6 +235,28 @@ notes about the user come from one small call after the reply, not three.
   the window, which hid up to eight messages: too old to be quoted, not yet summarised. In the browser test,
   twelve messages into a chat, "which fee did I ask about first?" was answered with the second one. Now every
   message the summary does not cover is sent, the older ones cut to 400 characters.
+- **The portal answers in text and says little, so its own search is used as evidence.** The real portal does
+  not return JSON: it returns a numbered list in Markdown, one posting per number, and the app reads that
+  layout (JSON is still read if a portal sends it). A keyword answer holds a title, a place, the way of working
+  and the experience asked for: no company, no skills, no description. But the portal matches a keyword against
+  the title and the description, so a posting that a search for "FastAPI" returns is a posting that mentions
+  FastAPI. The matcher therefore searches for each of the candidate's five main skills and records, per
+  posting, which searches found it. That is real evidence of what a posting asks for, taken from text the
+  portal never shows, and it feeds both the rule score and the model ("Mentions: FastAPI, Python"). The
+  resume search is the only one that names the company and the skills, so it is asked for sixty postings and
+  what it knows is filled in on postings the other searches also found.
+- **A posting is somebody else's text.** Anyone can post a job, so every field from the portal is cleaned
+  before it is kept: invisible and control characters dropped, angle brackets removed (the text is wrapped in
+  tags for the model and must not be able to close them), lengths capped. A job link is shown only if it is an
+  https link to the portal's own site (`JOBS_LINK_HOSTS`); `javascript:` links, plain http, look-alike hosts
+  and a host hidden behind a user name are all refused. What the model writes about a posting (reason,
+  skills, gaps) is shown with any link removed. In the job check a posting that orders the model to rank it
+  first and to send the candidate to another site was not shown at all.
+- **When nothing is exactly the kind of job asked for, the portal's finds are shown and said to differ.** On
+  the real portal "React developer" finds nothing as a phrase and "React" finds postings that mention React
+  under titles such as "Full Stack Engineer". The first version answered that the portal had nothing, which
+  was wrong: it had 14 postings that mention React. Now those are shown, nearest to the resume first, with
+  the gap named on each card and a reply that says none is exactly what was asked for.
 - **Two transports for the jobs portal.** An MCP link can be answered over streamable HTTP or over the older
   SSE transport, and the link does not always say which. The client tries the likelier one, falls back to the
   other, and remembers what worked. Both are tested over a real socket against a stand-in portal.
@@ -291,6 +314,16 @@ do not cost accuracy.
 - Resumes: contact details are removed before model calls; only the derived profile is stored; users can delete it.
 - Tool allowlist on the MCP client; `post_job` cannot be reached. A portal that cannot be reached is reported
   without the link: neither the error shown nor the log line carries it, and a test checks both.
+- The portal link is an address with the credential in its path, and HTTP libraries log the address of every
+  request. The first version kept the link out of this app's own log lines but not out of the library's: with
+  the app's logging on, every job search would have written the whole link to the host's logs. The check against
+  the real portal found that before anything was deployed. Now the loggers that write those lines are turned
+  down to warnings, and every log line, whoever wrote it, passes through a formatter that replaces each secret
+  (the link, the token inside its path, the model key, the signing key, the account passwords). Building a
+  portal client turns this on by itself, so the scripts in `eval/` and `scripts/` are covered too. With request
+  logging switched back on deliberately, a run against the real portal wrote the link zero times.
+- Job postings are third-party text: cleaned, capped, kept inside their tags in the prompt, and their links
+  shown only when they are https links to the portal's own site (see the decision above).
 - Passwords are hashed; sessions use an HTTP-only cookie; the dashboard requires an admin role.
 - Every response carries a content security policy that allows scripts, styles and requests from this origin
   only (no inline script, no third-party host), plus `nosniff`, `frame-ancestors 'none'`, `no-referrer` and, in
@@ -298,6 +331,30 @@ do not cost accuracy.
   the policy is a second line of defence rather than the only one.
 - In production the session cookie is `Secure`, the interactive API pages are switched off, and the container
   runs as an unprivileged user. Secrets reach it only as environment variables at run time; none are in the image.
+
+### The jobs portal was inspected before it was connected
+
+The portal is an outside server the app sends resume-derived text to and takes text and links from, so it was
+looked at before the app's client ever called it. Nothing below needed a tool call until the last step, and
+`post_job` was never called.
+
+| Checked | Found |
+|---|---|
+| Who answers at the link's host | one address; a Let's Encrypt certificate issued for that host, valid, verified; TLS 1.3; HSTS |
+| The handshake | server `alumnx-jobs` 1.0.0, protocol 2024-11-05, capability `tools` only. It does not ask the client to run a model, to prompt the user or to list files, and the client would refuse all three |
+| Redirects, cookies, sessions | none: every answer came from the same host, with no cookie and no session id |
+| Does it echo the link? | no: neither headers nor bodies repeat the link or its token |
+| Is the token checked? | yes: a made-up token in the same path is refused (401) |
+| The tool list | six tools: the two searches the app uses, three more searches, and `post_job`. Names, descriptions and schemas read as data: no hidden characters, no links, nothing addressed to a model beyond how to use each tool. The app never sends these descriptions to its model anyway; it only reads the two schemas for parameter names |
+| What the searches return | read-only searches over about 300 distinct postings: plain text, no markup or script, no hidden or control characters, nothing that reads as an instruction; every link an https link of the form `alumnx.com/jobs/<id>` |
+
+What it means for the app: the portal itself showed nothing hostile, and the two risks that remain are on this
+side. The link is a password in the shape of an address (anyone who has it can search and post jobs as its
+owner), so it lives only in the environment and is scrubbed from logs. And the postings are written by whoever
+posts a job, so a later posting could carry anything; the app does not rely on the portal staying clean, which
+is why every posting is cleaned and its link checked each time. What goes to the portal is the profile the
+model built from the resume (roles, skills, years, education, a two-sentence summary), never the file and never
+the name or contact details.
 
 ## How quality is measured
 
@@ -316,13 +373,16 @@ Four checks, described with every number in [eval/README.md](../eval/README.md).
   answer). After them: **61 of 61**, and **15 of 15** on questions written afterwards that the changed agent
   had never seen. Nothing was invented or leaked in any run; every answer that needed a particular section
   cited it (27 of 27 and 12 of 12).
-- **Job matching.** Three made-up resumes (a 3-year backend developer, a fresher, a 9-year data science lead)
-  against a stand-in portal of twelve made-up postings. A suitable job was first for all three; of the nine
-  places in the three first-threes, 9 held a suitable job, against 4 in the portal's own order. Asked for one
-  kind of job, the list held only that kind (2 of 2 requests). The real portal has not been reached yet: that
-  needs the personal MCP link.
+- **Job matching.** Three made-up resumes (a 3-year backend developer, a fresher, a 9-year data science lead).
+  On the real Alumnx Jobs portal all three passed: every job shown came from the portal with its own link and
+  a reason, and 15 of the 15 jobs shown asked for experience within a year of the candidate's, against 9 of
+  the 15 that the portal's own resume search put first. Real postings have no answer key, so the ranking
+  itself is measured on a stand-in portal of twelve made-up postings that answers the same way: a suitable job
+  was first for all three; of the nine places in the three first-threes, 9 held a suitable job, against 4 in
+  the portal's own order; asked for one kind of job, the list held only that kind (2 of 2 requests); and a
+  posting that ordered the model to rank it first was not shown.
 - **The product in a browser.** `scripts/browser_check.cjs` signs in, chats, uploads a resume, reopens a chat
-  after signing in again and reads the dashboard, 25 checks in all, with the real model. Its first run found
+  after signing in again and reads the dashboard, 27 checks in all, with the real model and the real portal. Its first run found
   four faults the question sets could not: a memory gap in chats longer than ten messages, a job request
   answered with the wrong kind of job, a refusal that repeated itself, and a reply that pointed to a page that
   does not exist. All four are fixed and tested; the 25 evaluation questions those fixes could affect were run

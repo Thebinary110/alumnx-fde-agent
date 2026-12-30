@@ -6,7 +6,7 @@
 
 Reads GEMINI_API_KEY and ALUMNX_MCP_URL from the environment or .env, through the same settings and adapters the
 application uses. It never prints either secret, and it never calls post_job: the only portal calls are
-"list tools" and one keyword search.
+"list tools", one keyword search and one resume search with a made-up one-line profile.
 
 What it tells you:
   Gemini   each configured model answers; function calling and structured output work; tokens are reported.
@@ -145,10 +145,12 @@ async def check_gemini(settings, secrets: list[str]) -> None:
 
 async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> None:
     """`target` is the personal MCP link (or, in a test, an in-process server)."""
-    from app.jobs.portal import ALLOWED_TOOLS, JobsPortal, _find_items
+    from app.config import get_settings
+    from app.jobs.portal import ALLOWED_TOOLS, JobsPortal, PortalError, _find_items, jobs_from_text
 
     print("\nAlumnx Jobs portal (MCP)")
-    portal = JobsPortal(target, timeout_s)
+    hosts = get_settings().jobs_link_hosts.split(",") if isinstance(target, str) else None
+    portal = JobsPortal(target, timeout_s, link_hosts=hosts)
     try:
         async with asyncio.timeout(timeout_s + 20):
             async with portal.connect() as client:  # streamable HTTP or SSE, whichever the link answers on
@@ -168,20 +170,24 @@ async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> N
                         for name, spec in (schema.get("properties") or {}).items()
                     )
                     report(True, f"tool {wanted}", f"parameters: {params or 'none declared'}")
-                if "post_job" in names:
-                    print(
-                        "  [note] the server also offers post_job; this application's client refuses to call it"
-                    )
+                others = [n for n in names if n not in ALLOWED_TOOLS]
+                if others:
+                    print(f"  [note] also offered and never called by this application: {', '.join(others)}")
     except Exception as exc:
         report(False, "connect to the portal", scrub(type(exc).__name__, secrets))
         return
 
     try:
+        await portal.search_many([("post_job", "must never be sent")])
+        report(False, "the client refuses post_job")
+    except PortalError as exc:
+        report("not allowed" in str(exc), "the client refuses post_job before anything is sent")
+    try:
         ((tool, text, jobs, error),) = await portal.search_many([("search_jobs_by_keyword", "AI Engineer")])
     except Exception as exc:
         report(False, "keyword search through the application's client", scrub(str(exc), secrets))
         return
-    print(f"  arguments sent: {json.dumps(portal._arguments(tool, text, 20))}")
+    print(f"  arguments sent: {json.dumps(portal._arguments(tool, text, 30))}")
     if error:
         report(False, "keyword search 'AI Engineer'", error)
     report(bool(jobs), "jobs the application could read", f"{len(jobs)}")
@@ -197,7 +203,25 @@ async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> N
             ", ".join(f"{k} {'yes' if v else 'NO'}" for k, v in fields.items()),
         )
         with_link = sum(bool(j.link) for j in jobs)
-        report(with_link == len(jobs), "every job has the portal's link", f"{with_link} of {len(jobs)}")
+        report(
+            with_link == len(jobs),
+            "every job has an https link to the portal's own site",
+            f"{with_link} of {len(jobs)} (sites allowed: {', '.join(hosts) if hosts else 'any'})",
+        )
+        ((_, _, by_resume, error),) = await portal.search_many(
+            [
+                (
+                    "search_jobs_by_resume",
+                    "Backend developer, 3 years. Skills: Python, FastAPI, PostgreSQL, Docker.",
+                )
+            ]
+        )
+        report(
+            bool(by_resume) and not error,
+            "resume search (a made-up one-line profile)",
+            f"{len(by_resume)} jobs; company on {sum(bool(j.company) for j in by_resume)}, "
+            f"skills on {sum(bool(j.skills) for j in by_resume)}",
+        )
         print(
             f"  first job: {first.title!r} at {first.company!r}, link host {first.link.split('/')[2] if '://' in first.link else first.link[:40]!r}"
         )
@@ -215,7 +239,7 @@ async def check_portal(target, secrets: list[str], timeout_s: float = 25.0) -> N
             if blocks
             else "  raw answer: no content blocks"
         )
-        items = _find_items(structured or [])
+        items = _find_items(structured or []) or jobs_from_text("\n".join(blocks))
         if items:
             print(f"  first item keys: {sorted(items[0])}")
 

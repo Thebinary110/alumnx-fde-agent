@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     # Alumnx Jobs portal (personal MCP link)
     alumnx_mcp_url: SecretStr | None = None
     jobs_timeout_s: float = 25.0
+    # Sites a job link may point to, comma separated. A link to anywhere else is not shown.
+    jobs_link_hosts: str = "alumnx.com"
 
     # Agent
     max_agent_steps: int = 4

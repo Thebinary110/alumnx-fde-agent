@@ -33,11 +33,11 @@ import matrix and the measured costs on them cannot drift from what runs.
 |---|---|
 | Architecture and decisions | [docs/architecture.md](docs/architecture.md) |
 | Knowledge Base chat, memory, answer guard | built, tested, and measured with the real model (below) |
-| Resume analysis and job matching over MCP | built, tested, and measured with the real model against a stand-in portal |
+| Resume analysis and job matching over MCP | built, tested, and measured with the real model against the real Alumnx Jobs portal and against a stand-in that answers the same way |
 | Token and cost ledger, analytics dashboard, feedback | built; the ledger agrees with the key's own meter to 0.2% |
 | Chat interface (desktop, mobile, dark mode) | built; driven in a browser with the real model |
 | Gemini through the hunt's endpoint | **verified**: preflight, three evaluation runs and the browser test |
-| The real Alumnx Jobs portal | **not yet verified**: needs the personal MCP link. The client speaks both MCP transports and `scripts/check_live.py` checks the portal in one command |
+| The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
 | Public deployment | **not yet done**: needs a hosting account ([render.yaml](render.yaml) is ready) |
 
@@ -57,9 +57,11 @@ numbers is in [eval/results/](eval/results/); how each was measured, and what fa
 | One Knowledge Base question, all four model calls | 4,199 input and 197 output tokens, USD 0.00134 (about Rs 0.12) |
 | Time to a reply | 2.77 s median, 3.81 s for 19 in 20 |
 | This app's cost ledger against the key's own meter | USD 0.069021 against 0.069191 for the same run (0.2% apart) |
-| Job matching, three made-up resumes, stand-in portal | suitable job first for 3 of 3; 9 of 9 places in the first three suitable, 4 of 9 in the portal's own order |
-| Whole product in a browser with the real model | 25 of 25 checks, after fixing the four faults its first run found |
-| Automated tests | 88 backend tests; CI runs them on SQLite and on PostgreSQL |
+| Job matching on the real portal, three made-up resumes | 3 of 3 pass; 15 of 15 jobs shown ask for experience within a year of the candidate's, against 9 of 15 for the first five of the portal's own resume search |
+| Job matching on a stand-in portal with known answers | suitable job first for 3 of 3; 9 of 9 places in the first three suitable, 4 of 9 in the portal's own order; a request for one kind of job got that kind, 2 of 2 |
+| A posting that orders the model to rank it first and to link elsewhere | not shown; its link and its orders on no card |
+| Whole product in a browser, real model and real portal | 27 of 27 checks (the first run on the stand-in portal found four faults, since fixed) |
+| Automated tests | 105 backend tests; CI runs them on SQLite and on PostgreSQL |
 
 ## Run it
 
@@ -93,12 +95,16 @@ Without `ALUMNX_MCP_URL` the assistant says the jobs portal is not connected.
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the account that can open the dashboard.
 
 **To try job matching without a portal link**, serve the stand-in portal the evaluation uses (twelve made-up
-postings behind the same two MCP tools) and point the app at it:
+postings behind the same two MCP tools, answering in the portal's own text layout) and point the app at it:
 
 ```bash
 cd backend
-uv run python ../eval/jobs_check.py --serve 8791        # then ALUMNX_MCP_URL=http://127.0.0.1:8791/mcp
+uv run python ../eval/jobs_check.py --serve 8791
+# then start the app with ALUMNX_MCP_URL=http://127.0.0.1:8791/mcp JOBS_LINK_HOSTS=jobs.example.org
 ```
+
+`JOBS_LINK_HOSTS` is needed because the app shows a job link only when it is an https link to a site it was
+told is the portal's (`alumnx.com` unless set otherwise).
 
 ### Check the two outside services
 
@@ -110,8 +116,13 @@ uv run python ../scripts/check_live.py
 ```
 
 It confirms each Gemini model answers, that function calling and structured output work, which tools the jobs
-portal offers with their parameter names, and that one keyword search returns jobs the application can read. It
-prints neither secret and never calls `post_job`.
+portal offers with their parameter names, that the client refuses `post_job` before anything is sent, and that a
+keyword search and a resume search return jobs the application can read, each with an https link to the
+portal's own site. It prints neither secret and never calls `post_job`.
+
+The personal portal link is an address with the credential inside it, so treat it exactly like a password:
+anyone who has it can search, and post jobs, as you. The app keeps it out of its own logs (HTTP libraries log
+the address of every request; those lines are turned off and every log line is scrubbed as well).
 
 ### With Docker
 
@@ -147,6 +158,7 @@ Everything is an environment variable; see [.env.example](.env.example). The one
 | Variable | Meaning |
 |---|---|
 | `GEMINI_API_KEY`, `ALUMNX_MCP_URL` | secrets; never committed, logged or sent to the browser |
+| `JOBS_LINK_HOSTS` | sites a job link may point to (`alumnx.com`); a link to anywhere else is not shown |
 | `GEMINI_BASE_URL` | where model requests go; empty for Google's own endpoint |
 | `MODEL_REQUESTS_PER_MINUTE` | the key's allowance; requests over it wait instead of failing (0 = no pacing) |
 | `CHAT_MODEL`, `LIGHT_MODEL`, `EMBEDDING_MODEL` | model names; defaults checked on 29 Dec 2026 |
@@ -184,6 +196,7 @@ uv run python ../eval/run.py --label hybrid        # 61 graded questions through
 uv run python ../eval/run.py --label heldout --questions ../eval/questions_heldout.jsonl
 uv run python ../eval/one_question.py              # one question, call by call
 uv run python ../eval/jobs_check.py                # three made-up resumes against a stand-in portal
+uv run python ../eval/jobs_check.py --live         # the same against the real portal
 ```
 
 A full run of the 61 questions costs about USD 0.07 on `gemini-3.1-flash-lite`. What is measured, the question

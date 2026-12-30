@@ -16,11 +16,27 @@ from app.config import REPO_ROOT, get_settings
 from app.db import SessionLocal, create_tables
 from app.kb.store import get_kb, load_kb
 from app.llm import get_llm
+from app.logsafe import protect_logs
 from app.models import User
 from app.security import hash_password
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("app")
+
+
+def _secrets() -> list[str]:
+    settings = get_settings()
+    held = (
+        settings.gemini_api_key,
+        settings.alumnx_mcp_url,
+        settings.secret_key,
+        settings.admin_password,
+        settings.demo_password,
+    )
+    return [s.get_secret_value() for s in held if s is not None]
+
+
+protect_logs(_secrets())  # before anything can make a request
 FRONTEND = REPO_ROOT / "frontend" / "dist"
 
 
@@ -54,6 +70,7 @@ async def _seed_accounts() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    protect_logs(_secrets())  # again, now that the server has added its own log handlers
     await create_tables()
     async with SessionLocal() as session:
         kb = await load_kb(session, get_llm())

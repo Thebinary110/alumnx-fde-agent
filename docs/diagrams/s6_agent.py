@@ -169,7 +169,7 @@ def draw() -> Sheet:
     ])
     y = tool(s, y + 10, "find_jobs", [
         ("When", "A job request. A query when the user names a kind of job; otherwise the resume on file is the search."),
-        ("Does", "Up to four searches on the Alumnx Jobs portal over MCP, merged; up to 12 are ranked by the model "
+        ("Does", "Up to nine searches on the Alumnx Jobs portal over MCP, merged; up to 12 are ranked by the model "
                  "against the profile. Poor fits are left out, and so is anything that is not the kind of job "
                  "asked for. Up to 5 come back with fit, reason and gaps; the app draws the cards with the "
                  "portal's own links."),
