@@ -97,8 +97,8 @@
 <text x="112.0" y="796.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">A job request. A query when the user names a kind of job; otherwise the resume on file is the</text>
 <text x="112.0" y="810.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">search.</text>
 <text x="54.0" y="824.0" font-size="10.00" fill="#15181c" font-weight="700" text-anchor="start">Does</text>
-<text x="112.0" y="824.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">Up to four searches on the Alumnx Jobs portal over MCP, merged; up to 12 are ranked by the</text>
-<text x="112.0" y="838.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">model against the profile. Poor fits are left out, and so is anything that is not the kind of job</text>
+<text x="112.0" y="824.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">Up to nine searches on the Alumnx Jobs portal over MCP, merged; up to 12 are ranked by</text>
+<text x="112.0" y="838.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">the model against the profile. Poor fits are left out, and so is anything that is not the kind of job</text>
 <text x="112.0" y="852.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">asked for. Up to 5 come back with fit, reason and gaps; the app draws the cards with the</text>
 <text x="112.0" y="866.0" font-size="10.30" fill="#474c54" font-weight="400" text-anchor="start">portal&#x27;s own links.</text>
 <text x="54.0" y="880.0" font-size="10.00" fill="#a1382a" font-weight="700" text-anchor="start">Never</text>
@@ -404,7 +404,7 @@
 <text x="860.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Agent design set · AAL-DS-06</text>
 <line x1="1150.0" y1="1122.0" x2="1150.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1160.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DRAWN FROM</text>
-<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 6d252b3</text>
+<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 1f6751f</text>
 <line x1="1340.0" y1="1122.0" x2="1340.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1350.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DATE</text>
 <text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">30 Dec 2026</text>
