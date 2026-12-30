@@ -40,7 +40,7 @@ import matrix and the measured costs on them cannot drift from what runs.
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
 | Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
-| Public deployment | **not yet done**: needs a hosting account ([render.yaml](render.yaml) is ready) |
+| Public deployment | **live**: https://alumnx-assistant.onrender.com on Render's free plan (Singapore, PostgreSQL 16). On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal. The free instance sleeps after 15 idle minutes, so the first request after a pause takes about a minute. The test logins are given with the submission, not in this repository |
 
 ## Results
 
@@ -62,6 +62,7 @@ numbers is in [eval/results/](eval/results/); how each was measured, and what fa
 | Job matching on a stand-in portal with known answers | suitable job first for 3 of 3; 9 of 9 places in the first three suitable, 4 of 9 in the portal's own order; a request for one kind of job got that kind, 2 of 2 |
 | A posting that orders the model to rank it first and to link elsewhere | not shown; its link and its orders on no card |
 | Whole product in a browser, real model and real portal | 27 of 27 checks (the first run on the stand-in portal found four faults, since fixed) |
+| The same browser check against the deployed site | 27 of 27 checks; no secret in the host's log |
 | Automated tests | 105 backend tests; CI runs them on SQLite and on PostgreSQL |
 
 ## Run it
@@ -138,8 +139,9 @@ A `.env` file is read if present. The same image is what gets deployed.
 The application is one container plus a PostgreSQL database. Any host that runs a Dockerfile works; the
 container listens on `$PORT` and answers health checks at `/api/health`.
 
-[render.yaml](render.yaml) describes both pieces for Render. Whatever the host, set these in its dashboard, never
-in the repository:
+[render.yaml](render.yaml) describes both pieces for Render, and the live deployment runs with exactly these
+settings: free web service and free PostgreSQL 16 in Singapore, redeployed from `main` once CI has passed.
+Whatever the host, set these in its dashboard, never in the repository:
 
 | Variable | Value |
 |---|---|

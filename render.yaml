@@ -6,6 +6,8 @@ services:
     name: alumnx-assistant
     runtime: docker
     plan: free
+    region: singapore
+    autoDeployTrigger: checksPass
     healthCheckPath: /api/health
     envVars:
       - key: APP_ENV
@@ -39,3 +41,5 @@ services:
 databases:
   - name: alumnx-db
     plan: free
+    region: singapore
+    postgresMajorVersion: "16"
