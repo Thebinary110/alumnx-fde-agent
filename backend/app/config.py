@@ -26,12 +26,16 @@ class Settings(BaseSettings):
 
     # Models. Names and prices are configuration so that a change needs no code edit.
     gemini_api_key: SecretStr | None = None
-    # Model names checked against the provider's model and deprecation pages on 29 Dec 2026.
-    chat_model: str = "gemini-3.5-flash-lite"  # compared with gemini-3.8-flash by the evaluation
-    light_model: str = "gemini-3.1-flash-lite"  # labels and summaries; shuts down 7 May 2027
+    # Model names checked against the provider's model and deprecation pages on 29 and 30 Dec 2026.
+    # One model for every text step: gemini-3.1-flash-lite, the cheapest current model that calls tools and
+    # returns JSON to a schema, and the one the organisers prefer. It shuts down on 7 May 2027; its
+    # successor is gemini-3.5-flash-lite. The two settings stay separate so that the evaluation can put a
+    # stronger model on the reply (CHAT_MODEL) without paying more for labels and summaries (LIGHT_MODEL).
+    chat_model: str = "gemini-3.1-flash-lite"  # the agent's steps, the resume profile, job ranking
+    light_model: str = "gemini-3.1-flash-lite"  # question type, sentiment, conversation summary
     embedding_model: str = "gemini-embedding-001"
-    # minimal | low | medium | high for the chat model; empty leaves the model's own default
-    # (minimal on gemini-3.5-flash-lite, medium on gemini-3.8-flash, which does not accept minimal).
+    # minimal | low | medium | high for the chat model; empty leaves the model's own default.
+    # Thinking tokens are billed as output and the ledger records them separately.
     thinking_level: str = ""
     pricing_json: str | None = None  # optional override, see app/llm/pricing.py
 

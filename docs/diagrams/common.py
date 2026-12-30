@@ -9,8 +9,8 @@ from kit import INK, PAPER, SUB, TEAL, TEAL_WASH, WASH, Sheet
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "design"
-TOTAL = 5
-DATE = "29 Dec 2026"
+TOTAL = 6
+DATE = "30 Dec 2026"
 
 
 def revision() -> str:

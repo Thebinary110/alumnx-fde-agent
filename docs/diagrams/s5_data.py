@@ -207,13 +207,13 @@ def draw() -> Sheet:
     ], size=10.3, lead=14.4)
 
     y = s.table(rx, y + 22, rw, "Prices in force", ["Model", "Setting", "Input", "Cached", "Output"], [
-        ("gemini-3.5-flash-lite", "CHAT_MODEL", "0.30", "0.03", "2.50"),
+        ("gemini-3.1-flash-lite", "CHAT_MODEL", "0.25", "0.025", "1.50"),
         ("gemini-3.1-flash-lite", "LIGHT_MODEL", "0.25", "0.025", "1.50"),
         ("gemini-embedding-001", "EMBEDDING_MODEL", "0.15", "0.15", "0.00"),
-    ], [172, 140, 76, 76, 76], size=10.3, row_h=18.0, mono_cols=(0, 1), title_note="USD per million tokens, provider's list of 29 Dec 2026")
+    ], [172, 140, 76, 76, 76], size=10.3, row_h=18.0, mono_cols=(0, 1), title_note="USD per million tokens, provider's list, checked 30 Dec 2026")
     y = s.para(rx, y + 18, [
         "Arithmetic example, not a measurement: 2,000 input and 200 output tokens on the chat model cost",
-        "(2,000 × 0.30 + 200 × 2.50) ÷ 1,000,000 = USD 0.0011. Prices can be replaced with PRICING_JSON.",
+        "(2,000 × 0.25 + 200 × 1.50) ÷ 1,000,000 = USD 0.0008. Prices can be replaced with PRICING_JSON.",
     ], size=10.3, lead=14.4)
 
     y = s.table(rx, y + 22, rw, "Limits checked before a turn starts", ["Limit", "Value", "Checked against"], [

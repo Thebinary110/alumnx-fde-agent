@@ -1,0 +1,290 @@
+{
+ "models": {
+  "chat": {
+   "model": "gemini-3.1-flash-lite",
+   "usd_per_million": {
+    "input": 0.25,
+    "cached": 0.025,
+    "output": 1.5
+   }
+  },
+  "light": {
+   "model": "gemini-3.1-flash-lite",
+   "usd_per_million": {
+    "input": 0.25,
+    "cached": 0.025,
+    "output": 1.5
+   }
+  },
+  "embedding": {
+   "model": "gemini-embedding-001",
+   "usd_per_million": {
+    "input": 0.15,
+    "cached": 0.15,
+    "output": 0.0
+   }
+  }
+ },
+ "inr_per_usd": 92.0,
+ "measured": {
+  "system": 731,
+  "tools": 320,
+  "question": 12,
+  "retrieved_median": 832,
+  "retrieved_p90": 1403,
+  "kb_sections": 45,
+  "kb_tokens": 8043,
+  "resume": 800,
+  "sample_resume": 216,
+  "labels_prompt": 349,
+  "summary_prompt": 90,
+  "profile_prompt": 390,
+  "rank_prompt": 248,
+  "rank_pool": 12,
+  "rank_job": 215,
+  "recent_messages": 10,
+  "max_steps": 4
+ },
+ "scenarios": [
+  {
+   "id": "kb_first",
+   "name": "Knowledge Base question, first message",
+   "model_calls": 3,
+   "input_tokens": 3456,
+   "output_tokens": 185,
+   "usd": 0.00114,
+   "inr": 0.105,
+   "per_credit": 476,
+   "calls": [
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1063,
+     "output_tokens": 25
+    },
+    {
+     "stage": "kb:embed",
+     "model": "gemini-embedding-001",
+     "input_tokens": 12,
+     "output_tokens": 0
+    },
+    {
+     "stage": "agent:answer",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1920,
+     "output_tokens": 100
+    },
+    {
+     "stage": "analyst",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 461,
+     "output_tokens": 60
+    }
+   ]
+  },
+  {
+   "id": "kb_later",
+   "name": "Knowledge Base question, later in a chat",
+   "model_calls": 3,
+   "input_tokens": 5136,
+   "output_tokens": 185,
+   "usd": 0.00156,
+   "inr": 0.144,
+   "per_credit": 348,
+   "calls": [
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1623,
+     "output_tokens": 25
+    },
+    {
+     "stage": "kb:embed",
+     "model": "gemini-embedding-001",
+     "input_tokens": 12,
+     "output_tokens": 0
+    },
+    {
+     "stage": "agent:answer",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 2480,
+     "output_tokens": 100
+    },
+    {
+     "stage": "analyst",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1021,
+     "output_tokens": 60
+    }
+   ]
+  },
+  {
+   "id": "kb_refusal",
+   "name": "Question the Knowledge Base cannot answer",
+   "model_calls": 3,
+   "input_tokens": 3456,
+   "output_tokens": 125,
+   "usd": 0.00105,
+   "inr": 0.097,
+   "per_credit": 517,
+   "calls": [
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1063,
+     "output_tokens": 25
+    },
+    {
+     "stage": "kb:embed",
+     "model": "gemini-embedding-001",
+     "input_tokens": 12,
+     "output_tokens": 0
+    },
+    {
+     "stage": "agent:answer",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1920,
+     "output_tokens": 40
+    },
+    {
+     "stage": "analyst",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 461,
+     "output_tokens": 60
+    }
+   ]
+  },
+  {
+   "id": "kb_worst",
+   "name": "Worst case: all 4 steps used, large sections",
+   "model_calls": 5,
+   "input_tokens": 16189,
+   "output_tokens": 335,
+   "usd": 0.004539,
+   "inr": 0.418,
+   "per_credit": 119,
+   "calls": [
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1623,
+     "output_tokens": 25
+    },
+    {
+     "stage": "kb:embed",
+     "model": "gemini-embedding-001",
+     "input_tokens": 36,
+     "output_tokens": 0
+    },
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 3051,
+     "output_tokens": 25
+    },
+    {
+     "stage": "kb:embed",
+     "model": "gemini-embedding-001",
+     "input_tokens": 36,
+     "output_tokens": 0
+    },
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 4479,
+     "output_tokens": 25
+    },
+    {
+     "stage": "kb:embed",
+     "model": "gemini-embedding-001",
+     "input_tokens": 36,
+     "output_tokens": 0
+    },
+    {
+     "stage": "agent:answer",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 5907,
+     "output_tokens": 200
+    },
+    {
+     "stage": "analyst",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1021,
+     "output_tokens": 60
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "Job matches for a resume on file",
+   "model_calls": 4,
+   "input_tokens": 7670,
+   "output_tokens": 995,
+   "usd": 0.00341,
+   "inr": 0.314,
+   "per_credit": 159,
+   "calls": [
+    {
+     "stage": "agent:plan",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1623,
+     "output_tokens": 25
+    },
+    {
+     "stage": "jobs:rerank",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 2978,
+     "output_tokens": 840
+    },
+    {
+     "stage": "agent:answer",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 2048,
+     "output_tokens": 70
+    },
+    {
+     "stage": "analyst",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1021,
+     "output_tokens": 60
+    }
+   ]
+  },
+  {
+   "id": "resume",
+   "name": "Resume upload (once for each resume)",
+   "model_calls": 1,
+   "input_tokens": 1190,
+   "output_tokens": 350,
+   "usd": 0.000822,
+   "inr": 0.076,
+   "per_credit": 660,
+   "calls": [
+    {
+     "stage": "resume:profile",
+     "model": "gemini-3.1-flash-lite",
+     "input_tokens": 1190,
+     "output_tokens": 350
+    }
+   ]
+  },
+  {
+   "id": "kb_index",
+   "name": "Embedding the Knowledge Base (once for each version)",
+   "model_calls": 0,
+   "input_tokens": 8043,
+   "output_tokens": 0,
+   "usd": 0.001206,
+   "inr": 0.111,
+   "per_credit": 450,
+   "calls": [
+    {
+     "stage": "kb:index",
+     "model": "gemini-embedding-001",
+     "input_tokens": 8043,
+     "output_tokens": 0
+    }
+   ]
+  }
+ ]
+}

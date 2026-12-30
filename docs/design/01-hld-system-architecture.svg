@@ -161,8 +161,8 @@
 <rect x="1330.0" y="420.0" width="306.0" height="140.0" rx="2.5" fill="#f1f2f3" stroke="#474c54" stroke-width="1.2"/>
 <text x="1340.0" y="435.0" font-size="9.60" fill="#7f858e" font-weight="400" text-anchor="start">«outside service»</text>
 <text x="1340.0" y="451.0" font-size="13.00" fill="#15181c" font-weight="700" text-anchor="start">Google Gemini API</text>
-<text x="1340.0" y="468.0" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">chat: gemini-3.5-flash-lite (agent, profile, re-rank)</text>
-<text x="1340.0" y="482.9" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">light: gemini-3.1-flash-lite (analyst, summary)</text>
+<text x="1340.0" y="468.0" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">text: gemini-3.1-flash-lite, for every step that</text>
+<text x="1340.0" y="482.9" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">writes or decides (sheet 6 lists the steps)</text>
 <text x="1340.0" y="497.8" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">embeddings: gemini-embedding-001</text>
 <text x="1340.0" y="512.7" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">model names and prices are configuration,</text>
 <text x="1340.0" y="527.6" font-size="10.80" fill="#474c54" font-weight="400" text-anchor="start">checked against the provider&#x27;s pages</text>
@@ -318,11 +318,11 @@
 <text x="860.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">Agent design set · AAL-DS-01</text>
 <line x1="1150.0" y1="1122.0" x2="1150.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1160.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DRAWN FROM</text>
-<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 39bd962</text>
+<text x="1160.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">commit 4721671</text>
 <line x1="1340.0" y1="1122.0" x2="1340.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1350.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">DATE</text>
-<text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">29 Dec 2026</text>
+<text x="1350.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="400" text-anchor="start">30 Dec 2026</text>
 <line x1="1520.0" y1="1122.0" x2="1520.0" y2="1168.0" stroke="#15181c" stroke-width="0.9"/>
 <text x="1530.0" y="1137.0" font-size="8.20" fill="#7f858e" font-weight="700" text-anchor="start" letter-spacing="0.6">SHEET</text>
-<text x="1530.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="700" text-anchor="start">1 of 5</text>
+<text x="1530.0" y="1156.0" font-size="12.60" fill="#15181c" font-weight="700" text-anchor="start">1 of 6</text>
 </svg>

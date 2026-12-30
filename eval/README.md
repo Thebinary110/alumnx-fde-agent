@@ -1,11 +1,12 @@
 # Evaluation
 
-Three checks, each answering one question.
+Four checks, each answering one question.
 
 | Check | Question it answers | Needs |
 |---|---|---|
 | `retrieval.py` | Is the section that states the answer among the five the agent is shown? | nothing (keyword ranking) or a Gemini key (`--hybrid`) |
 | `run.py` | Does the whole pipeline give the right reply, and what does a reply cost? | a Gemini key |
+| `cost_estimate.py` | Before anything is spent: about how many tokens and how much money is one query? | nothing |
 | `resumes/` | Three made-up resumes for trying job matching by hand and in the demo | the jobs portal link |
 
 ## The question set

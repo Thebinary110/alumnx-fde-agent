@@ -67,7 +67,7 @@ def draw() -> Sheet:
 
     # ---- outside services
     s.box(1330, 420, 306, 140, "Google Gemini API", [
-        "chat: gemini-3.5-flash-lite (agent, profile, re-rank)", "light: gemini-3.1-flash-lite (analyst, summary)",
+        "text: gemini-3.1-flash-lite, for every step that", "writes or decides (sheet 6 lists the steps)",
         "embeddings: gemini-embedding-001", "model names and prices are configuration,", "checked against the provider's pages",
     ], stereo="outside service", fill=WASH, stroke=SUB, body=10.8)
     s.box(1330, 606, 306, 112, "Alumnx Jobs portal", [

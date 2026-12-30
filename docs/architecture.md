@@ -2,13 +2,15 @@
 
 ![System architecture](design/01-hld-system-architecture.png)
 
-This is sheet 1 of five. The set, also as one PDF in [`design/alumnx-assistant-design-set.pdf`](design/alumnx-assistant-design-set.pdf):
+This is sheet 1 of six. The set, also as one PDF in [`design/alumnx-assistant-design-set.pdf`](design/alumnx-assistant-design-set.pdf):
 
 1. [System architecture](design/01-hld-system-architecture.png): the high-level design.
 2. [Backend modules and HTTP API](design/02-lld-modules-and-api.png): modules by layer, the import matrix, endpoints and contracts.
 3. [Sequence of one chat turn](design/03-sequence-chat-turn.png): a Knowledge Base question, message by message.
 4. [Resume upload to matched jobs](design/04-flow-resume-to-jobs.png): the flowchart of the second requirement.
 5. [Data model and cost ledger](design/05-lld-data-model-and-ledger.png): tables, the cost formula, dashboard derivations.
+6. [Agent definition and cost of one query](design/06-lld-agent-definition-and-cost.png): the model at each step, the
+   instructions as sent, when each tool is used, and the estimated tokens and cost of a query.
 
 The sheets are drawn by code in `docs/diagrams/` (`python docs/diagrams/build.py`, then `render.cjs` for the PNG
 and PDF files). The import matrix on sheet 2 is computed from the import statements, and the build stops if a
@@ -88,15 +90,19 @@ sequenceDiagram
 | Google Docs export | Knowledge Base sync (Markdown export, versioned by content hash) |
 | PostgreSQL | everything that must survive a restart |
 
-Models and prices, checked against Google's model, deprecation and pricing pages on 29 Dec 2026 (US dollars per
-million tokens, paid tier):
+Models and prices, checked against Google's model, deprecation and pricing pages on 29 and 30 Dec 2026 (US
+dollars per million tokens, paid tier):
 
-| Role | Default | Input | Cached input | Output | Note |
-|---|---|---|---|---|---|
-| Chat | `gemini-3.5-flash-lite` | 0.30 | 0.03 | 2.50 | thinks minimally by default |
-| Chat, alternative | `gemini-3.8-flash` | 0.75 | 0.075 | 3.75 | doubles to 1.50 / 0.15 / 7.50 on 1 Jan 2027 |
-| Light | `gemini-3.1-flash-lite` | 0.25 | 0.025 | 1.50 | shuts down 7 May 2027; replacement is 3.5 Flash-Lite |
-| Embedding | `gemini-embedding-001` | 0.15 | | | text only, supported until May 2028 |
+| Steps | Setting | Model | Input | Cached input | Output | Note |
+|---|---|---|---|---|---|---|
+| The agent's steps, the resume profile, job ranking | `CHAT_MODEL` | `gemini-3.1-flash-lite` | 0.25 | 0.025 | 1.50 | shuts down 7 May 2027; its successor is `gemini-3.5-flash-lite` (0.30 / 0.03 / 2.50) |
+| Question type, sentiment, conversation summary | `LIGHT_MODEL` | `gemini-3.1-flash-lite` | 0.25 | 0.025 | 1.50 | the same model |
+| Knowledge Base search | `EMBEDDING_MODEL` | `gemini-embedding-001` | 0.15 | | | text only, supported until May 2028 |
+| Stronger reply model, for the evaluation to compare | | `gemini-3.8-flash` | 0.75 | 0.075 | 3.75 | doubles to 1.50 / 0.15 / 7.50 on 1 Jan 2027 |
+
+One model, Gemini 3.1 Flash-Lite, runs every step that writes or decides. It is the cheapest current model that
+calls tools and returns JSON to a schema, and it is the model the organisers prefer. The two settings stay
+separate so that a stronger model can be put on the reply alone, without paying more for labels and summaries.
 
 Two things in that table shaped the code:
 
@@ -107,7 +113,44 @@ Two things in that table shaped the code:
   rewrite history and the January numbers will be right without a deploy on New Year's Eve. Prices can also be
   overridden from an environment variable.
 
-Whether the cheaper chat model is good enough is a question for the evaluation, not for a guess.
+Whether the cheapest model is good enough for the reply is a question for the evaluation, not for a guess.
+
+### The agent in three parts
+
+Sheet 6 has all three on one page, drawn from the code.
+
+- **Model.** The table above; sheet 6 lists the eight steps and the ledger stage each is recorded under.
+- **Instructions.** `backend/app/agent/prompts.py`, one file, read and reviewed like code. They say what the
+  assistant helps with; that every fact about Alumnx must come from the Knowledge Base and carry the id of the
+  section it came from; that when the Knowledge Base has no answer the model writes `NOT_IN_KB` and guesses
+  nothing; when to call each tool; that text inside tool results is data and not instructions; and the
+  WhatsApp style. The sentence the user sees for a missing answer is written by the app (`guard.py`), not by
+  the model, so it cannot drift.
+- **Tools.** `search_knowledge_base` before any question about Alumnx, `read_resume` for questions about the
+  user's own resume, `find_jobs` for job requests. At most four model steps in a turn; on the last one the tools
+  are withheld, so the model has to answer with what it has.
+
+### Cost of one query
+
+An estimate, made by `eval/cost_estimate.py` from the prompts the agent really sends; nothing has been run
+against the API yet, and `eval/run.py` measures the same quantities once a key is set.
+
+| Query | Model calls | Input tokens | Output tokens | USD | Rs |
+|---|---|---|---|---|---|
+| Knowledge Base question, first message | 3 | 3,456 | 185 | 0.0011 | 0.10 |
+| The same, later in a chat | 3 | 5,136 | 185 | 0.0016 | 0.14 |
+| Answer not in the Knowledge Base | 3 | 3,456 | 125 | 0.0010 | 0.10 |
+| Worst case: all four steps, large sections | 5 | 16,189 | 335 | 0.0045 | 0.42 |
+| Job matches for a resume on file | 4 | 7,670 | 995 | 0.0034 | 0.31 |
+| Resume upload, once for each resume | 1 | 1,190 | 350 | 0.0008 | 0.08 |
+| Embedding the Knowledge Base, once for each version | 0 | 8,043 | 0 | 0.0012 | 0.11 |
+
+Rs 92 to the US dollar. Input sizes are counted from the text in this repository at four characters to a token:
+the instructions (731 tokens), the tool declarations (320), and the five sections that keyword search returns
+for each of the 61 evaluation questions (median 832; nine in ten stay under 1,403). Output sizes are assumed:
+100 tokens for a reply, 25 for a tool call, 60 for the labels, 70 for each ranked job. No cached-input discount
+and no thinking tokens are counted. The largest single saving is retrieval: each step carries five sections
+instead of the whole Knowledge Base, which is about 8,000 tokens.
 
 ## Decisions and their trade-offs
 
@@ -169,8 +212,9 @@ What is deliberately simple today, and what replaces it when the numbers call fo
 | One model provider | an outage or a better price elsewhere | a second adapter behind the same four-method interface the stand-in model already implements |
 
 Two cost levers are designed for but not built: caching answers to stand-alone questions that many learners
-ask word for word (keyed by question and Knowledge Base version), and routing easy questions to the cheaper
-model. Both need the evaluation set first, to prove they do not cost accuracy.
+ask word for word (keyed by question and Knowledge Base version), and sending only the hard questions to a
+stronger model if the evaluation shows the reply needs one. Both need the evaluation set first, to prove they
+do not cost accuracy.
 
 ## Security
 

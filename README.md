@@ -14,7 +14,7 @@ Built for the Alumnx AI FDE Talent Hunt.
 
 ![System architecture](docs/design/01-hld-system-architecture.png)
 
-The full design set is five sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
+The full design set is six sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
 
 | Sheet | What it shows |
 |---|---|
@@ -23,6 +23,7 @@ The full design set is five sheets, also as one PDF: [`docs/design/alumnx-assist
 | [3. Sequence of one chat turn](docs/design/03-sequence-chat-turn.png) | A Knowledge Base question, message by message, from the browser to the stored and checked reply |
 | [4. Resume upload to matched jobs](docs/design/04-flow-resume-to-jobs.png) | Flowchart: the checks that can stop an upload, and how the job cards are chosen |
 | [5. Data model and cost ledger](docs/design/05-lld-data-model-and-ledger.png) | Low-level design: the eight tables, the cost formula, where each dashboard number comes from |
+| [6. Agent definition and cost of one query](docs/design/06-lld-agent-definition-and-cost.png) | The three parts of the agent: the model at each step, the instructions as sent, when each tool is used; and the estimated tokens and cost of a query |
 
 ## Status
 
@@ -157,8 +158,8 @@ backend/app/api/      HTTP API: auth, chat (plain and streamed), admin analytics
 backend/tests/        tests
 frontend/src/         chat interface and dashboard (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
-eval/                 question set, graders, retrieval check, made-up resumes
-docs/                 architecture notes; design/ holds the five design sheets, diagrams/ their source
+eval/                 question set, graders, retrieval check, cost estimate, made-up resumes
+docs/                 architecture notes; design/ holds the six design sheets, diagrams/ their source
 scripts/              load test, preflight for Gemini and the jobs portal
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```
