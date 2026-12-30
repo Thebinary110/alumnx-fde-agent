@@ -74,3 +74,19 @@ async def test_a_file_that_is_not_a_resume_is_refused(llm):
     )
     with pytest.raises(ResumeError, match="doesn't look like a resume"):
         await build_profile(llm, Ledger(), "An invoice for 3 chairs. " * 20)
+
+
+def test_a_phone_number_is_removed_wherever_it_sits_in_a_sentence():
+    out = redact("Asha Rao\nReach me on +91 98765 43210. Or (080) 4123 4567, or 415.555.0132; +919876543210")
+    assert "[phone removed]." in out and out.count("[phone removed]") == 4
+    assert not any(part in out for part in ("98765", "4123", "0132"))
+
+
+def test_years_dates_and_amounts_are_not_mistaken_for_phone_numbers():
+    text = (
+        "Asha Rao\nSoftware Engineer, Example Systems, 2019 - 2023\nCGPA 8.75 / 10.00 (2015 - 2019)\n"
+        "Served 1,200,000 users; joined 2026-12-30 10:00\n2019\n2020\n2021\n2022"
+    )
+    out = redact(text)
+    assert "[phone removed]" not in out
+    assert out.split("\n", 1)[1] == text.split("\n", 1)[1]  # only the name line changed

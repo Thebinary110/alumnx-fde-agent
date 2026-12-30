@@ -161,3 +161,58 @@ class KBSection(Base):
     path: Mapped[str] = mapped_column(String(400))
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list | None] = mapped_column(JSON, nullable=True)
+
+
+class TraceRecord(Base):
+    """One trace: everything that happened for one turn. The id is the OpenTelemetry trace id."""
+
+    __tablename__ = "traces"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    root_span_id: Mapped[str] = mapped_column(String(16))
+    name: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(16), index=True)  # chat | resume | maintenance
+    user_id: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
+    conversation_id: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
+    message_id: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)  # until the reply; later work is in spans
+    status: Mapped[str] = mapped_column(String(8), default="ok", index=True)  # ok | error
+    reply_status: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    asked: Mapped[str] = mapped_column(String(300), default="")
+    answered: Mapped[str] = mapped_column(String(300), default="")
+    span_count: Mapped[int] = mapped_column(Integer, default=0)
+    model_calls: Mapped[int] = mapped_column(Integer, default=0)
+    tool_calls: Mapped[int] = mapped_column(Integer, default=0)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    # Tools used, guard flags, the error text if there was one.
+    summary: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class SpanRecord(Base):
+    """One step of a trace. Input and output are cut to a limit and never hold resume text or a secret."""
+
+    __tablename__ = "trace_spans"
+
+    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    trace_id: Mapped[str] = mapped_column(ForeignKey("traces.id", ondelete="CASCADE"), index=True)
+    parent_id: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    name: Mapped[str] = mapped_column(String(80), index=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    start_ms: Mapped[float] = mapped_column(Float, default=0.0)  # after the start of the trace
+    duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    status: Mapped[str] = mapped_column(String(8), default="ok")
+    message: Mapped[str] = mapped_column(String(300), default="")
+    model: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cached_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    thinking_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    input: Mapped[dict | list | str | None] = mapped_column(JSON, nullable=True)
+    output: Mapped[dict | list | str | None] = mapped_column(JSON, nullable=True)
+    attrs: Mapped[dict] = mapped_column(JSON, default=dict)
+    events: Mapped[list] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)

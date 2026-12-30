@@ -1,6 +1,6 @@
 import type {
-  AdminConversation, AdminConversationDetail, ConversationDetail, ConversationSummary, KbStatus, Overview, Rating,
-  TurnResponse, Usage, User, TraceStep, StageUsage,
+  AdminConversation, AdminConversationDetail, ConversationDetail, ConversationSummary, KbStatus, ObservabilityData, Overview, Rating,
+  TraceDetail, TraceRow, TurnResponse, Usage, User, TraceStep, StageUsage,
 } from "./types";
 
 export class ApiError extends Error {
@@ -112,5 +112,8 @@ export const api = {
   adminConversations: (days: number) => request<AdminConversation[]>(`/api/admin/conversations?days=${days}`),
   adminConversation: (id: string) => request<AdminConversationDetail>(`/api/admin/conversations/${id}`),
   kb: () => request<KbStatus>("/api/admin/kb"),
+  observability: (days: number) => request<ObservabilityData>(`/api/admin/observability?days=${days}`),
+  traces: (days: number, only: "all" | "errors" | "slow") => request<TraceRow[]>(`/api/admin/traces?days=${days}&only=${only}`),
+  trace: (id: string) => request<TraceDetail>(`/api/admin/traces/${id}`),
   syncKb: () => request<{ changed: boolean; sections: number }>("/api/admin/kb/sync", { method: "POST" }),
 };

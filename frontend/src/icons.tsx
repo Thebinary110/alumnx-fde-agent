@@ -16,6 +16,9 @@ export const Close = (p: P) => (<svg {...base} {...p}><path d="M6 6l12 12M18 6L6
 export const External = (p: P) => (<svg {...base} {...p}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg>);
 export const Chat = (p: P) => (<svg {...base} {...p}><path d="M4 5h16v11H9l-5 4z" /></svg>);
 export const Refresh = (p: P) => (<svg {...base} {...p}><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" /></svg>);
+export const Alert = (p: P) => (<svg {...base} {...p}><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.4v.2" /></svg>);
+export const Copy = (p: P) => (<svg {...base} {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 012-2h9" /></svg>);
+export const Lock = (p: P) => (<svg {...base} {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>);
 export const Ticks = (p: P) => (<svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M1 6.5l3.2 3.2L11 2.5" /><path d="M7.2 9.2l.6.5L16.5 2.5" /></svg>);
 
 export const FACES = {

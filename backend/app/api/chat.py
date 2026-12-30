@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import progress
+from app import progress, tracing
+from app.api.observe import span_row
 from app.api.serializers import conversation_out, iso, message_out
 from app.chat import run_turn
 from app.config import get_settings
@@ -20,10 +21,12 @@ from app.db import SessionLocal, get_session
 from app.ledger import Ledger, summarise
 from app.limits import check_limits
 from app.llm import LLMError, get_llm
-from app.models import Conversation, Feedback, Message, ModelCall, ResumeProfile, User
+from app.models import Conversation, Feedback, Message, ModelCall, ResumeProfile, SpanRecord, User
+from app.otlp import get_exporter
 from app.resume.extract import ResumeError, extract_text, redact
 from app.resume.profile import build_profile
 from app.security import current_user
+from app.tracestore import forget_conversation
 
 router = APIRouter(prefix="/api", tags=["chat"])
 log = logging.getLogger(__name__)
@@ -142,6 +145,7 @@ async def delete_conversation(
     conversation_id: str, user: User = Depends(current_user), session: AsyncSession = Depends(get_session)
 ):
     conversation = await _own_conversation(session, user, conversation_id)
+    await forget_conversation(session, conversation.id)  # traces keep copies of what was said
     await session.delete(conversation)
     await session.commit()
 
@@ -181,31 +185,56 @@ async def _resume_turn(
     await (
         session.commit()
     )  # ends the read transaction, so no connection is held while the model reads the resume
-    await progress.report("resume", "Reading your resume")
-    try:
-        text = extract_text(filename, data)
-        profile = await build_profile(get_llm(), ledger, redact(text))
-    except ResumeError as exc:
-        await ledger.flush(session)
-        await session.commit()
-        raise HTTPException(422, str(exc)) from None
-    except LLMError:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "I couldn't analyse the resume right now. Please try again."
-        ) from None
-
-    await session.execute(delete(ResumeProfile).where(ResumeProfile.user_id == user.id))
-    session.add(ResumeProfile(user_id=user.id, filename=filename, profile=profile))
-    await session.flush()
-    user_message, reply = await run_turn(
-        session,
-        user,
-        conversation,
-        f"Resume uploaded: {filename}",
+    # A file name can be a person's name, so the trace keeps the kind of file and its size only.
+    kind_of_file = filename.rsplit(".", 1)[-1].lower() if "." in filename else "file"
+    async with tracing.turn(
+        "resume upload",
         kind="resume",
-        meta={"filename": filename},
-        ledger=ledger,
-    )
+        user_id=user.id,
+        conversation_id=conversation.id,
+        input=f"Resume uploaded ({kind_of_file}, {len(data):,} bytes)",
+    ):
+        await progress.report("resume", "Reading your resume")
+        try:
+            with tracing.span(
+                "read the file", "span", input={"type": kind_of_file, "bytes": len(data)}
+            ) as reading:
+                text = extract_text(filename, data)
+                reading.output = {"characters_of_text": len(text)}
+            with tracing.span("remove contact details", "guardrail") as redacting:
+                clean = redact(text)
+                redacting.output = {
+                    what: clean.count(f"[{what} removed]") for what in ("name", "email", "phone", "link")
+                }
+            profile = await build_profile(get_llm(), ledger, clean)
+        except ResumeError as exc:
+            await ledger.flush(session)
+            await session.commit()
+            raise HTTPException(422, str(exc)) from None
+        except LLMError:
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "I couldn't analyse the resume right now. Please try again.",
+            ) from None
+
+        with tracing.span("store the profile", "span") as storing:
+            await session.execute(delete(ResumeProfile).where(ResumeProfile.user_id == user.id))
+            session.add(ResumeProfile(user_id=user.id, filename=filename, profile=profile))
+            await session.flush()
+            storing.output = {
+                "kept": "the derived profile only; the file and its text are not stored",
+                "skills": len(profile.get("skills", [])),
+                "target_roles": profile.get("target_roles", []),
+            }
+        user_message, reply = await run_turn(
+            session,
+            user,
+            conversation,
+            f"Resume uploaded: {filename}",
+            kind="resume",
+            meta={"filename": filename},
+            ledger=ledger,
+        )
     return {
         "user_message": message_out(user_message),
         "reply": message_out(reply),
@@ -384,6 +413,10 @@ async def give_feedback(
             )
         )
     await session.commit()
+    trace_id = (message.meta or {}).get("trace_id")
+    if trace_id:
+        # A person's rating, under its own name: never merged with the sentiment the analyst infers.
+        get_exporter().score(trace_id, "user_feedback", body.rating, key=f"fb-{message_id}-{user.id}")
     return {"message_id": message_id, "rating": body.rating}
 
 
@@ -404,10 +437,25 @@ async def message_usage(
         .scalars()
         .all()
     )
+    trace_id = (message.meta or {}).get("trace_id")
+    spans = (
+        (
+            await session.execute(
+                select(SpanRecord).where(SpanRecord.trace_id == trace_id).order_by(SpanRecord.start_ms)
+            )
+        )
+        .scalars()
+        .all()
+        if trace_id
+        else []
+    )
     return {
         **summarise([_call_row(c) for c in calls]),
         "calls": [_call_row(c) for c in calls],
         "trace": (message.meta or {}).get("trace", []),
+        "trace_id": trace_id,
+        # Names and timings of every step. What was sent to the model is for the team's dashboard only.
+        "timeline": [span_row(s, detail=False) for s in spans],
     }
 
 

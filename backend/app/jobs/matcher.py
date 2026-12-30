@@ -22,7 +22,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from app import progress
+from app import progress, tracing
 from app.config import get_settings
 from app.jobs.portal import Job, JobsPortal, PortalError, clean
 from app.ledger import Ledger
@@ -366,19 +366,25 @@ async def find_jobs(
                 "error": details[3],
             }
         )
-    candidates = merge_labelled(
-        [
-            (
-                "resume search"
-                if tool.endswith("resume")
-                else f"{SKILL_PREFIX if text in skill_words else 'keyword: '}{text}",
-                jobs,
-            )
-            for tool, text, jobs, _ in results
-        ]
-    )
-    if details is not None:
-        fill_in(candidates, details[2])
+    with tracing.span("merge the searches", "span") as merging:
+        candidates = merge_labelled(
+            [
+                (
+                    "resume search"
+                    if tool.endswith("resume")
+                    else f"{SKILL_PREFIX if text in skill_words else 'keyword: '}{text}",
+                    jobs,
+                )
+                for tool, text, jobs, _ in results
+            ]
+        )
+        if details is not None:
+            fill_in(candidates, details[2])
+        merging.output = {
+            "postings_returned": sum(len(jobs) for _, _, jobs, _ in results),
+            "distinct_postings": len(candidates),
+            "found_by_more_than_one_search": sum(1 for j in candidates if len(j.found_by) > 1),
+        }
     if not candidates:
         failed = all(error for *_, error in results)
         return MatchResult(
@@ -406,8 +412,19 @@ async def find_jobs(
         ]
         return MatchResult(jobs, searches, len(candidates), "portal")
 
-    scored = sorted(((rule_score(j, profile), j) for j in candidates), key=lambda x: x[0][0], reverse=True)
-    pool = scored[:RERANK_POOL]
+    with tracing.span("score by rules", "span") as scoring:
+        scored = sorted(
+            ((rule_score(j, profile), j) for j in candidates), key=lambda x: x[0][0], reverse=True
+        )
+        pool = scored[:RERANK_POOL]
+        scoring.output = {
+            "scored": len(scored),
+            "sent_to_the_model_for_ranking": len(pool),
+            "best_by_rules": [
+                {"title": j.title, "company": j.company, "rule_score": round(float(score), 1)}
+                for (score, _), j in pool[:5]
+            ],
+        }
     ranked: list[RankedJob] = []
     ranked_by, note = "rules", ""
     await progress.report(
@@ -496,4 +513,5 @@ async def find_jobs(
                     j.found_by,
                 )
             )
+    tracing.event("jobs chosen", ranked_by=ranked_by, shown=len(ranked[:limit]), note=note or None)
     return MatchResult(ranked[:limit], searches, len(candidates), ranked_by, note)

@@ -86,6 +86,25 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = Field(default_factory=list)
 
+    # Tracing and observability. Traces are stored in this app's own database and shown on the dashboard.
+    trace_mode: Literal["on", "off"] = "on"
+    trace_max_chars: int = 8000  # the most kept of one step's input, and of its output
+    trace_retention_days: int = 30
+    # Send what was asked and answered to the outside tracing tool, or only names, timings, tokens and cost.
+    trace_export_content: bool = True
+    # Langfuse (optional). With a secret key set, every trace is also sent there as OpenTelemetry.
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_public_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
+    langfuse_project_id: str = ""  # found from the keys when left empty
+    # Any other OpenTelemetry endpoint (optional), under the variable names OpenTelemetry itself uses.
+    otel_exporter_otlp_endpoint: str = ""  # "/v1/traces" is added
+    otel_exporter_otlp_traces_endpoint: str = ""  # used as given
+    otel_exporter_otlp_headers: SecretStr | None = None  # "name=value,name=value"
+    log_format: Literal["text", "json"] = "text"
+    # The version that is running, for traces and logs. Render sets RENDER_GIT_COMMIT on its own.
+    app_release: str = Field(default="", validation_alias=AliasChoices("app_release", "render_git_commit"))
+
     @model_validator(mode="after")
     def _production_needs_real_secret(self) -> Settings:
         if self.app_env == "production" and self.secret_key.get_secret_value() == DEV_SECRET:

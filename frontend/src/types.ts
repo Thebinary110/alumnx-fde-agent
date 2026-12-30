@@ -27,6 +27,99 @@ export interface StageUsage extends Omit<UsageTotal, "all_priced"> {
 export interface Usage {
   total: UsageTotal;
   by_stage: StageUsage[];
+  /** Per reply only: every step with its timing, and the id of the trace they belong to. */
+  timeline?: TimelineSpan[];
+  trace_id?: string | null;
+}
+
+/** One step of a turn: what ran, when it started (after the start of the turn) and how long it took. */
+export interface TimelineSpan {
+  id: string;
+  parent_id: string | null;
+  name: string;
+  kind: string;
+  start_ms: number;
+  duration_ms: number;
+  status: "ok" | "error";
+  model: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  after_reply: boolean;
+}
+
+export interface SpanEvent { name: string; at_ms: number; attrs: Record<string, unknown> }
+
+/** The same step with what it was given and what it produced. Admins only. */
+export interface SpanRow extends TimelineSpan {
+  message: string;
+  cached_tokens: number;
+  thinking_tokens: number;
+  input: unknown;
+  output: unknown;
+  attrs: Record<string, unknown>;
+  events: SpanEvent[];
+}
+
+export interface TraceRow {
+  id: string;
+  name: string;
+  kind: "chat" | "resume" | "maintenance";
+  started_at: string;
+  duration_ms: number;
+  status: "ok" | "error";
+  reply_status: string | null;
+  asked: string;
+  answered: string;
+  span_count: number;
+  model_calls: number;
+  tool_calls: number;
+  tokens: number;
+  cost_usd: number;
+  tools: string[];
+  flags: string[];
+  failed_steps: { step: string; why: string }[];
+  error: string;
+  conversation_id: string | null;
+  message_id: string | null;
+  user: string | null;
+  email: string | null;
+}
+
+export interface TraceDetail extends TraceRow {
+  conversation_title: string | null;
+  human_feedback: Rating | null;
+  ai_sentiment: Rating | null;
+  total_ms: number;
+  spans: SpanRow[];
+  langfuse_url: string | null;
+}
+
+export interface StepStats {
+  name: string;
+  kind: string;
+  calls: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+  max_ms: number;
+  errors: number;
+}
+
+export interface ObservabilityData {
+  range_days: number;
+  turns: { count: number; errors: number; p50_ms: number | null; p95_ms: number | null; max_ms: number | null; spans_per_turn: number | null };
+  steps: StepStats[];
+  events: { retries: number; rate_limit_waits: number; rate_limit_wait_seconds: number; keyword_only_searches: number; empty_replies_asked_again: number };
+  guard_flags: { flag: string; count: number }[];
+  slowest: TraceRow[];
+  store: { mode: string; traces_stored: number; oldest: string | null; retention_days: number; most_characters_kept_per_step: number };
+  export: {
+    enabled: boolean;
+    content_sent: boolean;
+    waiting: number;
+    dropped: number;
+    destinations: { name: string; host: string; state: string; sent_spans: number; failed_requests: number; last_sent_seconds_ago: number | null }[];
+  };
 }
 
 export interface Source {
@@ -77,6 +170,7 @@ export interface Message {
   jobs: Job[];
   job_search: { candidates: number; ranked_by: string; note: string } | null;
   trace: TraceStep[];
+  trace_id: string | null;
   usage: UsageTotal | null;
   feedback: Rating | null;
   pending?: boolean;

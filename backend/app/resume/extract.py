@@ -7,15 +7,14 @@ import re
 import zipfile
 
 from app.config import get_settings
+from app.contacts import EMAIL, remove_phones
 
 
 class ResumeError(ValueError):
     """A problem with the upload that the user can fix. The message is shown in the chat."""
 
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 URL = re.compile(r"(?:https?://|www\.)\S+|\b(?:linkedin|github|gitlab|medium|kaggle)\.com/\S+", re.I)
-PHONE = re.compile(r"(?<![\w.])(?:\+?\d[\d\s().-]{8,16}\d)(?![\w.])")
 MAX_TEXT_CHARS = 24_000
 MAX_DOCX_XML_BYTES = 15 * 1024 * 1024
 
@@ -94,4 +93,4 @@ def redact(text: str) -> str:
     text = "\n".join(lines)
     text = EMAIL.sub("[email removed]", text)
     text = URL.sub("[link removed]", text)
-    return PHONE.sub("[phone removed]", text)
+    return remove_phones(text)

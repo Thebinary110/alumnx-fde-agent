@@ -11,6 +11,52 @@ export const STAGE_LABELS: Record<string, string> = {
   analyst: "Analytics, after the reply",
 };
 
+export const STATUS_LABELS: Record<string, string> = {
+  answered: "Answered from the KB",
+  not_in_kb: "Not in the KB",
+  jobs: "Job matches",
+  chat: "Small talk, no facts needed",
+  error: "Error",
+};
+
+/** Names of the steps of a turn, as a trace records them, in plain words. */
+const STEP_LABELS: Record<string, string> = {
+  "chat turn": "The whole turn",
+  "resume upload": "The whole upload",
+  "index the Knowledge Base": "Indexing the Knowledge Base",
+  "load the conversation": "Loading the conversation",
+  "agent loop": "The agent's work",
+  search_knowledge_base: "Tool: search the Knowledge Base",
+  read_resume: "Tool: read the resume profile",
+  find_jobs: "Tool: find jobs",
+  "Knowledge Base search": "Ranking Knowledge Base sections",
+  "portal: connect and list tools": "Jobs portal: connecting",
+  "portal: search_jobs_by_keyword": "Jobs portal: keyword search",
+  "portal: search_jobs_by_resume": "Jobs portal: search by profile",
+  "merge the searches": "Merging the searches",
+  "score by rules": "Scoring jobs by rules",
+  "answer guard": "Answer guard",
+  "store the reply": "Saving the reply",
+  "analyst, after the reply": "Work after the reply",
+  "read the file": "Reading the file",
+  "remove contact details": "Removing contact details",
+  "store the profile": "Saving the profile",
+  "split into sections": "Splitting into sections",
+  "model call": "Model call",
+  embedding: "Embedding",
+};
+
+export const stepLabel = (name: string): string => STEP_LABELS[name] ?? STAGE_LABELS[name] ?? name;
+
+/** A length of time, from under a millisecond to minutes. */
+export function ms(value: number): string {
+  if (value < 1) return value > 0 ? "<1 ms" : "0 ms";
+  if (value < 1000) return `${Math.round(value)} ms`;
+  if (value < 10_000) return `${(value / 1000).toFixed(2)} s`;
+  if (value < 60_000) return `${(value / 1000).toFixed(1)} s`;
+  return `${Math.floor(value / 60_000)} min ${Math.round((value % 60_000) / 1000)} s`;
+}
+
 export const CATEGORY_LABELS: Record<string, string> = {
   programs_and_fees: "Programs and fees",
   schedule_and_curriculum: "Schedule and curriculum",

@@ -8,7 +8,9 @@ A WhatsApp-style web chat for Alumnx AI Labs with one AI agent behind it. The ag
    against the resume with a reason and the gaps for each,
 3. records tokens and estimated cost for every model call, by stage, per reply and per conversation, and
 4. feeds an analytics dashboard: question types, satisfaction (human feedback and AI-evaluated, kept apart),
-   cost, and the questions the Knowledge Base could not answer.
+   cost, and the questions the Knowledge Base could not answer, and
+5. keeps a trace of every turn: each step with its timing, tokens, cost, and what it was given and produced,
+   shown on a timeline in the dashboard and sent to Langfuse as OpenTelemetry.
 
 Built for the Alumnx AI FDE Talent Hunt.
 
@@ -17,6 +19,7 @@ Built for the Alumnx AI FDE Talent Hunt.
 | **Live app** | **https://alumnx-assistant.onrender.com** |
 | **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice |
 | **Design set** | [six sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
+| **Tracing and observability** | [what is traced, where to see it, what stays private](#tracing-and-observability) |
 | **Architecture and decisions** | [docs/architecture.md](docs/architecture.md) |
 | **What was measured** | [Results](#results) below; the method and every failure along the way in [eval/README.md](eval/README.md) |
 
@@ -32,12 +35,13 @@ login, also supplied with the submission. Neither password is in this repository
 | Do this | What it shows |
 |---|---|
 | Ask `What is the fee for the AI FDE Accelerator?` | An answer from the Knowledge Base, with the sections it came from |
-| Select the token count under the reply | Tokens and cost of that reply, stage by stage, and the steps the agent took |
+| Select the token count under the reply | Tokens and cost of that reply, stage by stage, the steps the agent took, and a timeline of where the time went |
 | Ask `What is the refund policy if I drop out in week two?` | The Knowledge Base does not say, and the assistant says so instead of guessing |
 | Attach a resume with the paperclip (three made-up ones are in [eval/resumes/](eval/resumes/)) | Jobs from the Alumnx Jobs portal ranked against the resume: fit, reason, matched skills, gaps, and the portal's own link |
 | Ask `Any remote jobs?` | Only that kind of job, ordered by fit |
 | Rate a reply, then start a new chat and ask `From what you know about me, which of your programs suits me?` | Feedback, and memory that carries across conversations and sessions |
 | Sign in as the admin and select *Analytics dashboard* above the chat list | Question types, questions the Knowledge Base could not answer, satisfaction from people and from AI kept apart, tokens and cost by stage |
+| In the dashboard, select *Traces*, then any turn in the list | How long each kind of step takes, what went wrong and how often, and for one turn every step on a timeline: the prompt, the reply, the sections the search found and how each ranked, the guard's verdict |
 
 | Jobs from the real portal, ranked against a resume | What one reply cost, stage by stage |
 |---|---|
@@ -48,13 +52,127 @@ login, also supplied with the submission. Neither password is in this repository
 The three pictures are from the browser check run against the deployed site on 30 Dec 2026, with a made-up
 resume. That check rates one reply Happy and a later one Not happy, which is what the dashboard shows.
 
+## Tracing and observability
+
+Every turn leaves one **trace**: a tree of timed steps, from the message arriving to the analytics that run
+after the reply. Nothing is sampled and nothing is estimated; each step is timed where it runs.
+
+This is the trace of one resume upload, from the run of 30 Dec 2026 with the real model and the real jobs
+portal (27 steps, 11.1 seconds):
+
+```
+resume upload                                11.1 s
+├─ read the file                              60 ms
+├─ remove contact details                     <1 ms   guard
+├─ resume:profile                            4.12 s   model call; its input, the resume text, is not kept
+├─ store the profile                           2 ms
+├─ load the conversation                       1 ms
+├─ agent loop                                6.93 s
+│  ├─ agent:plan                             847 ms   model call: decides to search for jobs
+│  ├─ find_jobs                              5.27 s   tool
+│  │  ├─ portal: connect and list tools      430 ms
+│  │  ├─ portal: search_jobs_by_resume       295 ms   MCP call
+│  │  ├─ portal: search_jobs_by_keyword  126–617 ms   nine MCP calls, side by side
+│  │  ├─ merge the searches                   <1 ms
+│  │  ├─ score by rules                        4 ms
+│  │  └─ jobs:rerank                         4.21 s   model call
+│  └─ agent:answer                           818 ms   model call
+├─ answer guard                                2 ms   guard: what the user sees is decided here
+├─ store the reply                             2 ms
+└─ analyst, after the reply                  997 ms   runs after the reply was sent
+   └─ analyst                                989 ms   model call: question type, sentiment
+```
+
+**What a step records.** Its name and kind (model call, embedding, tool, search, guard, evaluation, the app's
+own step), when it started and how long it took, whether it failed and why, and what it was given and what it
+produced. A model call also records the model, its settings, the tokens in and out, the cost, and things that
+happened on the way: a wait for the rate limit, a retry, an empty reply asked again. A Knowledge Base search
+records every section it found with its place in the keyword ranking and in the embedding ranking. The guard
+records the model's draft, the reply that was shown, and whether the words are the model's or the app's.
+
+**Where to see it.**
+
+| Place | What is there |
+|---|---|
+| *Traces* in the dashboard (admin) | Reply times (typical, and the time 19 in 20 turns stay under), every kind of step with the same two numbers, how often anything failed, retries and rate-limit waits, and the list of turns: latest, failed or slowest |
+| One trace (select a turn) | The steps on a timeline, and for the selected step its timing, tokens, cost, prompt and reply. Its address (`#/traces/<id>`) can be sent to a colleague |
+| *How this reply was made* in the chat (the learner) | The same timeline for their own reply: names and timings only |
+| The log | One line per request and one per turn, each with a request id (also returned as `X-Request-ID`) and the trace id. `LOG_FORMAT=json` writes one JSON object per line |
+| Langfuse, or any tool that accepts OpenTelemetry | The same traces, sent as they finish |
+
+| Every kind of step, with its typical time and the slow end | One upload on a timeline |
+|---|---|
+| ![Traces page: reply times, time by kind of step, rate-limit waits](docs/screenshots/traces.png) | ![One trace: 27 steps of a resume upload on a timeline](docs/screenshots/trace-waterfall.png) |
+
+| A search step: each section found, with its keyword rank and embedding rank | The step that read the resume kept none of it |
+|---|---|
+| ![Step detail of a Knowledge Base search with ranks per hit](docs/screenshots/trace-step.png) | ![Step detail saying the resume text was not kept](docs/screenshots/trace-resume-withheld.png) |
+
+The pictures are from that run, on a copy of the app on one machine. Its export went to a stand-in receiver on
+the same machine (`127.0.0.1`), which is why the page says Langfuse is connected there.
+
+**What the first run showed.** Two things the token ledger could not:
+
+- The slowest turn took 18.9 seconds. Its trace shows that 14.4 of them were one model call waiting its turn
+  under the endpoint's limit of 25 requests a minute. The model itself answered in about two seconds.
+- In job matching, ten searches of the portal run side by side and are done in 0.6 seconds. The model call that
+  ranks the results takes 4.2 seconds, so that is the step to change to make matching faster.
+
+**Langfuse.** Set three variables and every trace is also sent to a Langfuse project:
+
+```bash
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_HOST=https://cloud.langfuse.com     # or https://us.cloud.langfuse.com, or your own
+```
+
+There, a turn is a trace, the conversation is its session, and each step arrives as the matching kind of
+observation (generation, embedding, tool, retriever, guardrail, evaluator, agent) with its model, tokens and
+cost. A rating a learner gives becomes the score `user_feedback`; the sentiment the analyst infers becomes
+`ai_sentiment`. They are two scores under two names, as they are two columns in the dashboard. A trace in the
+dashboard then carries an *Open in Langfuse* link.
+
+No tracing library is added for this. OpenTelemetry's HTTP protocol has a JSON form, so the app builds that
+document itself and posts it with the HTTP client it already has
+([`backend/app/otlp.py`](backend/app/otlp.py)). `OTEL_EXPORTER_OTLP_ENDPOINT` sends the same traces to any other
+tool that accepts OpenTelemetry. Sending never holds up a reply: finished steps go on a queue, one background
+task posts them, a failed request is retried twice and then counted and dropped, and the dashboard shows the
+state of the connection.
+
+**What stays private.**
+
+| | In the app's own database | Sent to Langfuse |
+|---|---|---|
+| Resume text | never kept: the step records its size only | never sent |
+| The resume's file name | not kept, and no longer given to the model either | never sent |
+| API keys, the jobs portal link | replaced with `[redacted]` before anything is stored | never sent |
+| Email addresses and phone numbers in messages | kept, as in the conversation itself | masked |
+| What was asked and answered | kept, cut to 8,000 characters a step | sent; `TRACE_EXPORT_CONTENT=false` sends names, timings, tokens and cost only |
+| How long | 30 days (`TRACE_RETENTION_DAYS`), or until the learner deletes the conversation | by the Langfuse project's own settings |
+
+Only the admin can read traces. A learner sees the timeline of their own replies, without prompts.
+
+**What was checked, and what was not.** 31 tests cover the tree of steps, failures, the privacy rules, access,
+retention and the export. On the run above, the 110 steps stored were the 110 steps sent, in 17 requests, with
+10 scores; the database, the exported requests and the log were each searched for the model key, the portal
+link, the resume's name, email, phone number and file name, and none was found. The export has been run against
+a stand-in receiver that checks how requests are signed. It has **not** yet been run against a Langfuse
+project: that needs the project's keys.
+
+Writing these tests found two older faults in how a resume is cleaned before the model reads it, both fixed:
+a phone number followed by a full stop was not removed, and a range of years such as `2019 - 2023` was removed
+as if it were a phone number.
+
 ## Design
 
 ![System architecture](docs/design/01-hld-system-architecture.png)
 
 The full design set is six sheets, also as one PDF: [`docs/design/alumnx-assistant-design-set.pdf`](docs/design/alumnx-assistant-design-set.pdf).
 The sheets are drawn by code from the application itself (`docs/diagrams/build.py`), so the instructions, the
-import matrix and the measured costs on them cannot drift from what runs.
+import matrix and the measured costs on them cannot drift from what runs. They were drawn before tracing was
+added: the five modules, three endpoints and two tables it brought are described in
+[Tracing and observability](#tracing-and-observability) and in
+[the architecture document](docs/architecture.md#tracing-and-observability), not on the sheets.
 
 | Sheet | What it shows |
 |---|---|
@@ -73,6 +191,7 @@ import matrix and the measured costs on them cannot drift from what runs.
 | Resume analysis and job matching over MCP | built, tested, and measured with the real model against the real Alumnx Jobs portal and against a stand-in that answers the same way |
 | Token and cost ledger, analytics dashboard, feedback | built; the ledger agrees with the key's own meter to 0.2% |
 | Chat interface (desktop, mobile, dark mode) | built; driven in a browser with the real model |
+| Tracing and observability | built and tested: one trace per turn in the app's database, a trace viewer in the dashboard, structured logs, export as OpenTelemetry. Run with the real model and the real portal. The export is tested against a stand-in receiver, **not yet against a Langfuse project** (it needs the project's keys) |
 | Gemini through the hunt's endpoint | **verified**: preflight, three evaluation runs and the browser test |
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
@@ -100,7 +219,7 @@ numbers is in [eval/results/](eval/results/); how each was measured, and what fa
 | A posting that orders the model to rank it first and to link elsewhere | not shown; its link and its orders on no card |
 | Whole product in a browser, real model and real portal | 27 of 27 checks (the first run on the stand-in portal found four faults, since fixed) |
 | The same browser check against the deployed site | 27 of 27 checks; no secret in the host's log |
-| Automated tests | 105 backend tests; CI runs them on SQLite and on PostgreSQL |
+| Automated tests | 136 backend tests, 31 of them for tracing; CI runs them on SQLite and on PostgreSQL |
 
 ## Run it
 
@@ -207,6 +326,11 @@ Everything is an environment variable; see [.env.example](.env.example). The one
 | `DATABASE_URL` | SQLite by default, PostgreSQL in production |
 | `DAILY_COST_CAP_USD`, `RATE_LIMIT_PER_MINUTE` | spending and abuse limits |
 | `PRICING_JSON` | override prices per million tokens without a code change |
+| `TRACE_MODE`, `TRACE_RETENTION_DAYS`, `TRACE_MAX_CHARS` | tracing on or off, days a trace is kept (30), characters kept per step (8,000) |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | secrets of a Langfuse project; with them set, traces are also sent there |
+| `TRACE_EXPORT_CONTENT` | `false` sends names, timings, tokens and cost only |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | any other tool that accepts OpenTelemetry over HTTP |
+| `LOG_FORMAT` | `text`, or `json` for one JSON object per line with request and trace ids |
 
 ## Checks
 
@@ -251,9 +375,12 @@ backend/app/kb/       Knowledge Base sync, sectioning, keyword + embedding searc
 backend/app/jobs/     MCP client for the jobs portal (search tools only), matching and re-ranking
 backend/app/resume/   PDF and Word parsing, redaction, profile extraction
 backend/app/llm/      model adapters (Gemini, stand-in), price table, request pacing, the key's own meter
-backend/app/api/      HTTP API: auth, chat (plain and streamed), admin analytics
+backend/app/api/      HTTP API: auth, chat (plain and streamed), admin analytics, traces
+backend/app/          tracing.py the tracer, tracestore.py traces in the database, otlp.py export to Langfuse
+                      and OpenTelemetry, reqlog.py request ids and structured logs, contacts.py what counts
+                      as an email address or a phone number
 backend/tests/        tests
-frontend/src/         chat interface and dashboard (React, TypeScript, no UI or chart library)
+frontend/src/         chat interface, dashboard and trace viewer (React, TypeScript, no UI or chart library)
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
 eval/                 question sets, graders, retrieval check, cost estimate, job check, made-up resumes, results
 docs/                 architecture notes; design/ the six design sheets, diagrams/ their source,

@@ -37,6 +37,16 @@ services:
         sync: false
       - key: DAILY_COST_CAP_USD
         value: "0.15"
+      # One JSON object per log line, each with its request id and trace id.
+      - key: LOG_FORMAT
+        value: json
+      # Optional: with these set, every trace is also sent to Langfuse. Leave them empty to keep traces in the app only.
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
 
 databases:
   - name: alumnx-db

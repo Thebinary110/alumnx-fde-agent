@@ -10,6 +10,8 @@ import contextlib
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 
+from app import tracing
+
 Listener = Callable[[str, str], Awaitable[None]]
 _listener: ContextVar[Listener | None] = ContextVar("progress_listener", default=None)
 
@@ -20,6 +22,7 @@ def listen(listener: Listener | None) -> None:
 
 
 async def report(step: str, text: str) -> None:
+    tracing.event("progress shown", step=step, text=text)
     listener = _listener.get()
     if listener is None:
         return

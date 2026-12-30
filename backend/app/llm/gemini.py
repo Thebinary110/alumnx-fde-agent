@@ -10,10 +10,12 @@ import httpx
 from google import genai
 from google.genai import errors, types
 
+from app import tracing
 from app.config import Settings, get_settings
 from app.llm.base import BudgetExhausted, LLMError, LLMResult, ToolCall, ToolSpec, Turn
 from app.llm.pacing import Pacer
 from app.llm.pricing import Usage
+from app.tracing import traced_embed, traced_generate
 
 _RETRYABLE = {429, 500, 502, 503, 504}
 # Seconds to wait before each further attempt. A per-minute limit is waited out for a whole minute in all:
@@ -76,7 +78,9 @@ class GeminiLLM:
     async def _with_retry(self, call):
         attempt = 0
         while True:
-            await self._pacer.wait()  # every attempt is a request the provider counts
+            waited = await self._pacer.wait()  # every attempt is a request the provider counts
+            if waited >= 0.05:
+                tracing.event("waited for the rate limit", seconds=round(waited, 2))
             try:
                 return await call()
             except errors.APIError as exc:
@@ -86,6 +90,7 @@ class GeminiLLM:
                     raise BudgetExhausted("the key's budget is used up") from None
                 waits = _WAITS.get(exc.code, _DEFAULT_WAITS)
                 if kind == "retry" and attempt < len(waits):
+                    tracing.event("retry", code=exc.code, wait_seconds=waits[attempt], attempt=attempt + 1)
                     if exc.code == 429:
                         self._pacer.hold(waits[attempt])
                     await self._sleep(waits[attempt])
@@ -94,11 +99,18 @@ class GeminiLLM:
                 raise LLMError(f"model call failed ({exc.code}): {message[:300]}") from None
             except httpx.HTTPError as exc:  # no answer at all: a sleeping endpoint, a dropped connection
                 if attempt < len(_DEFAULT_WAITS):
+                    tracing.event(
+                        "retry",
+                        error=type(exc).__name__,
+                        wait_seconds=_DEFAULT_WAITS[attempt],
+                        attempt=attempt + 1,
+                    )
                     await self._sleep(_DEFAULT_WAITS[attempt])
                     attempt += 1
                     continue
                 raise LLMError(f"model endpoint did not answer ({type(exc).__name__})") from None
 
+    @traced_generate
     async def generate(
         self,
         *,
@@ -158,6 +170,7 @@ class GeminiLLM:
             finish = str(candidate.finish_reason.name) if candidate and candidate.finish_reason else None
             if text.strip() or calls or finish not in _EMPTY_FINISH or attempt == 1:
                 break
+            tracing.event("empty reply, asked again", finish_reason=finish)
         latency_ms = int((time.perf_counter() - started) * 1000)
         return LLMResult(
             text=text.strip(),
@@ -169,6 +182,7 @@ class GeminiLLM:
             finish_reason=finish,
         )
 
+    @traced_embed
     async def embed(
         self, *, model: str, texts: list[str], task: Literal["document", "query"]
     ) -> tuple[list[list[float]], Usage]:

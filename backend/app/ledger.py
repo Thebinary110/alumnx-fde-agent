@@ -7,6 +7,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import tracing
 from app.llm import LLMResult, Usage, estimate_cost
 from app.models import ModelCall
 
@@ -32,9 +33,11 @@ class Ledger:
 
     def add(self, stage: str, result: LLMResult) -> None:
         self.records.append(CallRecord(stage, result.model, result.usage, result.latency_ms))
+        tracing.label_model_call(stage)
 
     def add_usage(self, stage: str, model: str, usage: Usage, latency_ms: int = 0, ok: bool = True) -> None:
         self.records.append(CallRecord(stage, model, usage, latency_ms, ok))
+        tracing.label_model_call(stage, "embedding")
 
     def summary(self) -> dict[str, Any]:
         return summarise(

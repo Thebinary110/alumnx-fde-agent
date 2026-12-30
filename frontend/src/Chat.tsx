@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { api, ApiError, type Step } from "./api";
-import { clock, dayLabel, listTime, preview, RATING_LABELS, RichText, STAGE_LABELS, tokens, usd } from "./format";
+import { clock, dayLabel, listTime, ms, preview, RATING_LABELS, RichText, STAGE_LABELS, tokens, usd } from "./format";
 import { useDialog } from "./hooks";
 import * as Icon from "./icons";
+import { KindLegend, Waterfall } from "./Traces";
 import type { ConversationDetail, ConversationSummary, Job, Message, Rating, Usage, User } from "./types";
 
 const SUGGESTIONS = [
@@ -25,7 +26,7 @@ interface Props {
 function tempMessage(role: "user" | "assistant", content: string, extra: Partial<Message> = {}): Message {
   return {
     id: `tmp-${Math.random().toString(36).slice(2)}`, seq: 0, role, kind: "text", content, status: null, category: null,
-    created_at: new Date().toISOString(), filename: null, sources: [], jobs: [], job_search: null, trace: [], usage: null,
+    created_at: new Date().toISOString(), filename: null, sources: [], jobs: [], job_search: null, trace: [], trace_id: null, usage: null,
     feedback: null, pending: true, fresh: true, ...extra,
   };
 }
@@ -414,6 +415,17 @@ function UsagePanel({ title, usage, message, onClose }: { title: string; usage: 
                 </li>
               ))}
             </ol>
+          </section>
+        )}
+        {usage?.timeline && usage.timeline.length > 0 && (
+          <section className="trace">
+            <h4>Where the time went</h4>
+            <p className="muted">
+              Your reply was ready in {ms(usage.timeline[0].duration_ms)}, after {usage.timeline.filter((s) => !s.after_reply).length - 1} steps.
+              Each bar is one step, placed when it ran.
+            </p>
+            <Waterfall spans={usage.timeline} compact />
+            <KindLegend />
           </section>
         )}
       </aside>

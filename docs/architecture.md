@@ -68,6 +68,7 @@ sequenceDiagram
 | 4 | Answer guard | Deterministic checks before a reply is sent: every cited section must be one that was retrieved in this turn, job links must be ones the portal returned, and a Knowledge Base answer with no valid citation becomes "that is not in the Knowledge Base". When only one part of a question is missing, the cited part is kept and the reply says which part is not covered. | The most damaging failure is a confident invented fact about fees or dates. This check costs no tokens. |
 | 5 | Token and cost ledger | One row per model call: stage, model, input, output and cached tokens, latency, estimated cost. | The same table answers "what did this reply cost", "what did this conversation cost" and "which stage is expensive". |
 | 6 | Conversation analyst | After the reply is sent: question category, AI-evaluated sentiment, and whether the question was answered. | Runs off the critical path so the user never waits for analytics. |
+| 7 | Tracer | One trace per turn: every step with its timing, tokens, cost, input and output, in the app's own database and, when keys are set, in Langfuse. | The ledger says what a reply cost. The trace says what happened and where the time went, which is what is needed when a reply is slow or wrong. See [Tracing and observability](#tracing-and-observability). |
 
 ## Tools
 
@@ -305,13 +306,89 @@ ask word for word (keyed by question and Knowledge Base version), and sending on
 stronger model if the evaluation shows the reply needs one. Both need the evaluation set first, to prove they
 do not cost accuracy.
 
+## Tracing and observability
+
+The cost ledger answers "what did this reply cost". It cannot answer "why did this reply take 19 seconds", "which
+sections did the search find and in what order", or "did the model write this refusal or did the guard". The
+tracer records what is needed to answer those, for every turn.
+
+**One trace per turn, as a tree of steps.** `tracing.turn()` opens the trace where the turn starts
+(`chat.run_turn`, or the resume upload that wraps it), and `tracing.span()` opens a step inside whatever step is
+running. Which step is running is held in a context variable, so steps that run at the same time (ten searches
+of the jobs portal) each land under the right parent with no argument passed down. A step has a kind, taken
+from the names Langfuse and OpenTelemetry use: `generation`, `embedding`, `tool`, `retriever`, `guardrail`,
+`evaluator`, `agent`, or a plain `span` for the app's own work.
+
+| Step | Kind | What it keeps beyond timing |
+|---|---|---|
+| `resume:profile`, `agent:plan`, `agent:answer`, `jobs:rerank`, `analyst`, `memory:summary` | generation | model, temperature, token limit, tokens in and out, cost, the messages sent, the reply, the tool calls asked for; events for a rate-limit wait, a retry, an empty reply |
+| `kb:embed`, `kb:index` | embedding | model, tokens, cost, the queries (for documents, their count and size) |
+| `search_knowledge_base`, `read_resume`, `find_jobs` | tool | the arguments the model gave, a summary of the result |
+| `Knowledge Base search` | retriever | per query, every section found with its keyword rank, its embedding rank and its fused score; then the sections kept, in order |
+| `portal: search_jobs_by_keyword`, `portal: search_jobs_by_resume` | tool | the query, how many postings came back, when the call left the queue; a failure records the error's type, never its text |
+| `answer guard` | guardrail | the model's draft, the reply shown, the status, the flags, and whether the words shown are the model's or the app's |
+| `analyst, after the reply` | evaluator | the question type and sentiment it assigned; marked as work done after the reply |
+
+Model calls are traced in one place: a decorator on the model adapter's `generate` and `embed`. A call is named
+when the ledger records it (`Ledger.add("agent:plan", …)` names and prices the step), so the trace and the
+ledger describe the same calls and their totals agree; a test holds them to that.
+
+**Where a trace goes.** When a turn ends, its finished steps are handed to three sinks:
+
+1. the database (`traces` and `trace_spans`), on a connection of its own, after the turn has committed, so a
+   trace can never hold up or roll back the reply it describes;
+2. the log, as one line per turn with the trace id, duration, model calls, tokens, cost and failed steps;
+3. the exporter, when Langfuse keys or an OpenTelemetry endpoint are set.
+
+The analyst runs after the reply is sent. Its steps join the same trace and are stored when it finishes; in
+the viewer they sit to the right of a dashed line marking when the reply was sent.
+
+**Export.** The app does not add a tracing library. OpenTelemetry's protocol over HTTP has a JSON form, and
+Langfuse accepts it at `/api/public/otel/v1/traces`, so `otlp.py` builds that document and posts it with the
+HTTP client already in use. Each step carries the attributes Langfuse reads (`langfuse.observation.type`,
+`.input`, `.output`, `.usage_details`, `.cost_details`, `langfuse.session.id`, `langfuse.user.id`) and the
+OpenTelemetry names for model calls (`gen_ai.request.model`, `gen_ai.usage.input_tokens`, …), so the same
+payload is readable by any OpenTelemetry backend. Human feedback and the AI-evaluated sentiment are sent as two
+scores under two names. Finished steps go on a queue of 500; one background task posts them; a busy or failing
+server is asked three times, then the request is counted as failed and dropped. A full queue drops new work
+instead of making a turn wait.
+
+| Decision | Why | What it costs |
+|---|---|---|
+| Traces in the app's own database, as well as in Langfuse | The trace viewer works with no outside account, the reviewer of this hunt can open it, and a learner's delete request reaches the traces in the same transaction. | A second copy of what was said. It is cut to 8,000 characters a step and removed after 30 days. |
+| A tracer of about 400 lines, not the OpenTelemetry SDK or the Langfuse SDK | The package set stays what was inspected; nothing patches the HTTP or model libraries; what leaves the process is one function to read. | No automatic instrumentation of libraries. Every step here is one the code opens by name. |
+| Export from a queue, never in the turn | A slow or unreachable tracing server costs the learner nothing. | A crash loses what is on the queue. The database copy is written first. |
+| The whole prompt is kept, not a hash of it | "Why did it say that" needs the messages the model saw. The instructions are stored once per trace; later steps refer to them. | Storage, and the privacy rules below. |
+
+**Privacy.** A trace is a second place for a conversation to be, so it follows the same rules and three more.
+Resume text never enters one: the model call that reads the resume runs inside `tracing.private()`, which
+records the size of the input and nothing else. Every value stored passes through the same secret list the log
+scrubber uses. What is exported is narrower than what is stored: email addresses and phone numbers are masked
+on the way out, and `TRACE_EXPORT_CONTENT=false` sends no input or output at all. Deleting a conversation
+deletes its traces. Only the admin role can read them; a learner sees names and timings of their own replies.
+The masking does not know whose address it is: Alumnx's own support address in a refusal is masked too.
+
+**What it has already shown.** On the first run with the real model, the slowest turn (18.9 seconds) was 14.4
+seconds of one model call waiting under the endpoint's limit of 25 requests a minute; and in job matching the
+ten portal searches finish together in 0.6 seconds while the ranking call takes 4.2. Neither is visible in a
+token count. Writing the privacy tests also found two faults in resume cleaning (a phone number before a full
+stop was not removed; a range of years was removed as a phone number) and that the resume's file name, often
+the person's name, was being given to the model. All three are fixed.
+
+**Not yet done.** The export has been run against a stand-in receiver that checks how requests are signed, not
+against a Langfuse project. Langfuse's documents describe two ways to sign a request; the exporter tries the
+key pair first and the other way if that is refused, and reports which state it is in on the Traces page.
+
 ## Security
 
 - API key and MCP link come from environment variables and are never placed in a prompt, a log line or a response.
+- A trace never holds resume text or a secret, and what is exported has contact details masked: see
+  [Tracing and observability](#tracing-and-observability).
 - Knowledge Base text, resume text and job listings are wrapped as data in the prompt, with an explicit rule that
   instructions inside them are ignored.
 - Uploads: PDF and Word only, checked by content as well as extension, size and page limits, parsed in memory.
 - Resumes: contact details are removed before model calls; only the derived profile is stored; users can delete it.
+  The file's name is shown to the user who uploaded it and is not given to the model.
 - Tool allowlist on the MCP client; `post_job` cannot be reached. A portal that cannot be reached is reported
   without the link: neither the error shown nor the log line carries it, and a test checks both.
 - The portal link is an address with the credential in its path, and HTTP libraries log the address of every

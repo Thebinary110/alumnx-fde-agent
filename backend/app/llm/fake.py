@@ -18,6 +18,7 @@ from typing import Any, Literal
 
 from app.llm.base import LLMResult, ToolCall, ToolSpec, Turn
 from app.llm.pricing import Usage
+from app.tracing import traced_embed, traced_generate
 
 Step = Callable[[list[Turn]], LLMResult] | LLMResult
 # Optional pause per call, so the interface can be tried without a key at a realistic pace.
@@ -43,6 +44,7 @@ class FakeLLM:
         self.script = list(script or [])
         self.calls: list[dict[str, Any]] = []
 
+    @traced_generate
     async def generate(
         self,
         *,
@@ -100,6 +102,7 @@ class FakeLLM:
             return result(calls=[ToolCall("search_knowledge_base", {"query": last.text})], prompt=prompt)
         return result("NOT_IN_KB", prompt=prompt)
 
+    @traced_embed
     async def embed(
         self, *, model: str, texts: list[str], task: Literal["document", "query"]
     ) -> tuple[list[list[float]], Usage]:

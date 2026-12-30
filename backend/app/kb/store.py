@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import tracing
 from app.config import get_settings
 from app.kb.index import KBIndex
 from app.kb.ingest import Section, content_hash, find_contact, split_sections
@@ -61,7 +62,29 @@ async def sync_kb(session: AsyncSession, llm: LLM, markdown: str, source: str) -
     ):
         return {"changed": False, "content_hash": digest, "sections": len(_current.sections)}
 
-    sections = split_sections(markdown)
+    # Indexing is rare and costs model calls, so it gets a trace of its own.
+    async with tracing.turn(
+        "index the Knowledge Base", kind="maintenance", input=f"{source}, {len(markdown):,} characters"
+    ) as trace:
+        outcome = await _store(session, llm, markdown, source, digest, label, existing)
+        if trace is not None:
+            trace.root.output = outcome
+    return outcome
+
+
+async def _store(
+    session: AsyncSession,
+    llm: LLM,
+    markdown: str,
+    source: str,
+    digest: str,
+    label: str | None,
+    existing: KBDocument | None,
+) -> dict:
+    global _current
+    with tracing.span("split into sections", "span") as splitting:
+        sections = split_sections(markdown)
+        splitting.output = {"sections": len(sections)}
     if not sections:
         raise ValueError("the Knowledge Base document has no content")
     ledger = Ledger()

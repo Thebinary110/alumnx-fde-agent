@@ -1,66 +1,14 @@
-import { useCallback, useEffect, useMemo, useState, type FocusEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
-import { CATEGORY_LABELS, clock, dayLabel, RATING_LABELS, RichText, STAGE_LABELS, tokens, usd } from "./format";
+import { CATEGORY_LABELS, clock, dayLabel, RATING_LABELS, RichText, STAGE_LABELS, STATUS_LABELS, tokens, usd } from "./format";
 import { useDialog } from "./hooks";
 import * as Icon from "./icons";
+import { Observability } from "./Traces";
 import type { AdminConversation, AdminConversationDetail, KbStatus, Overview, Rating, SentimentRow } from "./types";
+import { Card, DataTable, Empty, Tile, useTip } from "./ui";
 
 const RANGES = [7, 30, 90];
 const RATINGS: Rating[] = ["happy", "neutral", "not_happy"];
-const STATUS_LABELS: Record<string, string> = {
-  answered: "Answered from the KB",
-  not_in_kb: "Not in the KB",
-  jobs: "Job matches",
-  chat: "Small talk, no facts needed",
-  error: "Error",
-};
-
-/* ------------------------------------------------------------------ tooltip */
-
-interface Tip { x: number; y: number; body: ReactNode }
-
-function useTip() {
-  const [tip, setTip] = useState<Tip | null>(null);
-  // Same details on keyboard focus as on hover.
-  const show = (body: ReactNode) => ({
-    tabIndex: 0,
-    onMouseMove: (e: MouseEvent) => setTip({ x: e.clientX, y: e.clientY, body }),
-    onMouseLeave: () => setTip(null),
-    onFocus: (e: FocusEvent) => {
-      const box = e.currentTarget.getBoundingClientRect();
-      setTip({ x: box.left + box.width / 2, y: box.bottom - 8, body });
-    },
-    onBlur: () => setTip(null),
-  });
-  const node = tip && (
-    <div className="tip" role="tooltip" style={{ left: Math.max(8, Math.min(tip.x + 14, window.innerWidth - 240)), top: Math.min(tip.y + 14, window.innerHeight - 110) }}>{tip.body}</div>
-  );
-  return { show, node };
-}
-
-/* ------------------------------------------------------------------ cards */
-
-function Card({ title, note, table, children, wide }: { title: string; note?: ReactNode; table?: ReactNode; children: ReactNode; wide?: boolean }) {
-  const [asTable, setAsTable] = useState(false);
-  return (
-    <section className={`card ${wide ? "wide" : ""}`}>
-      <header>
-        <div>
-          <h3>{title}</h3>
-          {note && <p className="muted">{note}</p>}
-        </div>
-        {table && (
-          <button className="ghost" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>{asTable ? "Chart" : "Table"}</button>
-        )}
-      </header>
-      {asTable && table ? table : children}
-    </section>
-  );
-}
-
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="empty">{children}</p>;
-}
 
 /* ------------------------------------------------------------------ charts */
 
@@ -207,17 +155,6 @@ function DailyColumns({ points, series, format, axis }: {
   );
 }
 
-function DataTable({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
-  return (
-    <div className="table-wrap">
-      <table className="data">
-        <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ sentiment badge */
 
 function SentimentBadge({ row }: { row: SentimentRow }) {
@@ -233,7 +170,37 @@ function SentimentBadge({ row }: { row: SentimentRow }) {
 
 /* ------------------------------------------------------------------ page */
 
-export function Dashboard({ onBack }: { onBack: () => void }) {
+export type DashTab = "analytics" | "traces";
+
+/** The team's dashboard: analytics and traces under one header. */
+export function Dashboard({ onBack, tab, traceId, go }: { onBack: () => void; tab: DashTab; traceId: string | null; go: (hash: string) => void }) {
+  const [refresh, setRefresh] = useState(0);
+  return (
+    <div className="dash-page">
+      <header className="dash-head">
+        <div className="dash-head-inner">
+          <button className="icon-btn" onClick={onBack} aria-label="Back to chat"><Icon.Back /></button>
+          <div className="dash-title">
+            <h1>{tab === "traces" ? "Traces and observability" : "Assistant analytics"}</h1>
+            <p>{tab === "traces" ? "Every turn step by step: what ran, how long it took, what it cost, what went wrong." : "What learners ask, how they feel, and what it costs."}</p>
+          </div>
+          <nav className="dash-tabs" aria-label="Dashboard sections">
+            <a href="#/dashboard" aria-current={tab === "analytics" ? "page" : undefined}>Analytics</a>
+            <a href="#/traces" aria-current={tab === "traces" ? "page" : undefined}>Traces</a>
+          </nav>
+          <button className="icon-btn" onClick={() => setRefresh((n) => n + 1)} aria-label="Refresh" title="Refresh"><Icon.Refresh /></button>
+        </div>
+      </header>
+      <main className="dash">
+        {tab === "traces"
+          ? <Observability refresh={refresh} traceId={traceId} onOpen={(id) => go(id ? `#/traces/${id}` : "#/traces")} />
+          : <Analytics refresh={refresh} onBack={onBack} onTrace={(id) => go(`#/traces/${id}`)} />}
+      </main>
+    </div>
+  );
+}
+
+function Analytics({ refresh, onBack, onTrace }: { refresh: number; onBack: () => void; onTrace: (id: string) => void }) {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Overview | null>(null);
   const [rows, setRows] = useState<AdminConversation[]>([]);
@@ -252,7 +219,7 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
       .catch((e) => setError(e instanceof Error ? e.message : "Could not load the dashboard."))
       .finally(() => setLoading(false));
   }, [days]);
-  useEffect(load, [load]);
+  useEffect(load, [load, refresh]);
 
   const syncKb = async () => {
     setSyncing("Fetching the document…");
@@ -280,7 +247,7 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
     }
     return [...groups.values()].sort((a, b) => b.count - a.count || (a.latest < b.latest ? 1 : -1));
   }, [data]);
-  if (error) return <main className="dash"><p className="form-error" role="alert">{error}</p><button className="ghost" onClick={onBack}>Back to chat</button></main>;
+  if (error) return <><p className="form-error" role="alert">{error}</p><div><button className="ghost" onClick={onBack}>Back to chat</button></div></>;
   if (!data) return <div className="splash" role="status">Loading the dashboard…</div>;
 
   const t = data.totals;
@@ -296,19 +263,7 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
   const statusRows = data.reply_status.map((s) => ({ label: STATUS_LABELS[s.status] ?? s.status, value: s.count, display: String(s.count) }));
 
   return (
-    <div className="dash-page">
-      <header className="dash-head">
-        <div className="dash-head-inner">
-          <button className="icon-btn" onClick={onBack} aria-label="Back to chat"><Icon.Back /></button>
-          <div className="dash-title">
-            <h1>Assistant analytics</h1>
-            <p>What learners ask, how they feel, and what it costs.</p>
-          </div>
-          <button className="icon-btn" onClick={load} aria-label="Refresh" title="Refresh"><Icon.Refresh /></button>
-        </div>
-      </header>
-      <main className="dash">
-
+    <>
       <div className="filter-row">
         <div className="filters" role="group" aria-label="Period">
           {RANGES.map((r) => <button key={r} className={days === r ? "on" : ""} aria-pressed={days === r} onClick={() => setDays(r)}>Last {r} days</button>)}
@@ -453,24 +408,13 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
         </Card>
       </div>
       </div>
-      </main>
 
-      {openId && <ConversationDrawer id={openId} onClose={() => setOpenId(null)} />}
-    </div>
+      {openId && <ConversationDrawer id={openId} onClose={() => setOpenId(null)} onTrace={onTrace} />}
+    </>
   );
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <div className="tile">
-      <span className="tile-label">{label}</span>
-      <strong>{value}</strong>
-      <span className="tile-sub">{sub}</span>
-    </div>
-  );
-}
-
-function ConversationDrawer({ id, onClose }: { id: string; onClose: () => void }) {
+function ConversationDrawer({ id, onClose, onTrace }: { id: string; onClose: () => void; onTrace: (id: string) => void }) {
   const [detail, setDetail] = useState<AdminConversationDetail | null>(null);
   const ref = useDialog(onClose);
   useEffect(() => {
@@ -504,6 +448,9 @@ function ConversationDrawer({ id, onClose }: { id: string; onClose: () => void }
                     {m.category && <span className="pill">{CATEGORY_LABELS[m.category] ?? m.category}</span>}
                     {m.status && m.role === "assistant" && <span className={`pill ${m.status === "not_in_kb" ? "warn" : ""}`}>{STATUS_LABELS[m.status] ?? m.status}</span>}
                     {m.feedback && <span className={`sent-value ${m.feedback}`}>Human: {RATING_LABELS[m.feedback]}</span>}
+                    {m.role === "assistant" && m.trace_id && (
+                      <button className="ghost small" onClick={() => onTrace(m.trace_id!)} title="Every step of this reply, with timings">Open trace</button>
+                    )}
                   </div>
                   <p className="text"><RichText text={m.kind === "resume" ? `Resume uploaded: ${m.filename ?? "file"}` : m.content} /></p>
                   {m.jobs.length > 0 && <p className="muted">Jobs shown: {m.jobs.map((j) => `${j.title} (${j.fit ?? "–"})`).join(", ")}</p>}

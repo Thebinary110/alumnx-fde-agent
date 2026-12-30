@@ -52,6 +52,15 @@ class Redacting(logging.Formatter):
 
 
 _known: set[str] = set()  # every secret this process has been told about
+_hidden: list[str] = []  # the pieces of those secrets to replace, longest first
+
+
+def scrub(text: str) -> str:
+    """Replaces every known secret in `text`. For anything that is stored or sent on: traces, exports."""
+    for secret in _hidden:
+        if secret in text:
+            text = text.replace(secret, MARK)
+    return text
 
 
 def protect_logs(secrets: Iterable[str]) -> None:
@@ -61,6 +70,7 @@ def protect_logs(secrets: Iterable[str]) -> None:
     so a script that never starts the server is covered as well. Safe to call any number of times.
     """
     _known.update(s for s in secrets if s)
+    _hidden[:] = sorted({part for s in _known for part in parts_to_hide(s)}, key=len, reverse=True)
     for name in REQUEST_LOGGERS:
         logging.getLogger(name).setLevel(logging.WARNING)
     for name in ("", *SERVER_LOGGERS):

@@ -37,6 +37,7 @@ def message_out(message: Message, feedback: str | None = None) -> dict[str, Any]
         "jobs": meta.get("jobs", []),
         "job_search": meta.get("job_search"),
         "trace": meta.get("trace", []),
+        "trace_id": meta.get("trace_id"),
         "usage": (meta.get("usage") or {}).get("total"),
         "feedback": feedback,
     }

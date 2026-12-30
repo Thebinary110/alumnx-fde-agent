@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 from mcp import Client
 from mcp.client.sse import sse_client
 
+from app import tracing
 from app.logsafe import protect_logs
 
 ALLOWED_TOOLS = frozenset({"search_jobs_by_keyword", "search_jobs_by_resume"})
@@ -330,31 +331,35 @@ class JobsPortal:
 
     async def _connect(self, stack: contextlib.AsyncExitStack) -> Client:
         """Opens a connection on the first transport that answers and leaves it on `stack` to be closed."""
-        transports = self._transports()
-        for transport in transports:
-            attempt = contextlib.AsyncExitStack()
-            try:
-                async with asyncio.timeout(CONNECT_S):  # a wrong transport must fail fast, not hang
-                    client = await attempt.enter_async_context(
-                        Client(self._server(transport), read_timeout_seconds=self._timeout)
-                    )
-                    if self._schemas is None:
-                        listed = await client.list_tools()
-                        self.offered = [t.name for t in listed.tools]
-                        self._schemas = {
-                            t.name: (t.input_schema or {}) for t in listed.tools if t.name in ALLOWED_TOOLS
-                        }
-            except Exception as exc:
-                with contextlib.suppress(Exception):
-                    await attempt.aclose()
-                # Never include the exception text: it can contain the personal MCP link.
-                log.warning("jobs portal did not answer over %s: %s", transport, type(exc).__name__)
-                continue
-            stack.push_async_callback(attempt.aclose)
-            self._transport = transport if isinstance(self._target, str) else None
-            self.transport = transport
-            return client
-        raise PortalError("The jobs portal could not be reached.")
+        with tracing.span("portal: connect and list tools", "span") as span:
+            transports = self._transports()
+            for transport in transports:
+                attempt = contextlib.AsyncExitStack()
+                try:
+                    async with asyncio.timeout(CONNECT_S):  # a wrong transport must fail fast, not hang
+                        client = await attempt.enter_async_context(
+                            Client(self._server(transport), read_timeout_seconds=self._timeout)
+                        )
+                        if self._schemas is None:
+                            listed = await client.list_tools()
+                            self.offered = [t.name for t in listed.tools]
+                            self._schemas = {
+                                t.name: (t.input_schema or {})
+                                for t in listed.tools
+                                if t.name in ALLOWED_TOOLS
+                            }
+                except Exception as exc:
+                    with contextlib.suppress(Exception):
+                        await attempt.aclose()
+                    # Never include the exception text: it can contain the personal MCP link.
+                    log.warning("jobs portal did not answer over %s: %s", transport, type(exc).__name__)
+                    continue
+                stack.push_async_callback(attempt.aclose)
+                self._transport = transport if isinstance(self._target, str) else None
+                self.transport = transport
+                span.attrs.update(transport=transport, tools_allowed=sorted(self._schemas or {}))
+                return client
+            raise PortalError("The jobs portal could not be reached.")
 
     @contextlib.asynccontextmanager
     async def connect(self) -> AsyncIterator[Client]:
@@ -396,17 +401,25 @@ class JobsPortal:
             return resume_limit if resume_limit and tool.endswith("resume") else limit
 
         async def one(client: Client, tool: str, text: str) -> tuple[str, str, list[Job], str | None]:
-            try:
-                async with gate:
-                    result = await client.call_tool(
-                        tool, self._arguments(tool, text, most(tool)), read_timeout_seconds=self._timeout
-                    )
-                if getattr(result, "is_error", False):
-                    return tool, text, [], "the portal returned an error"
-                return tool, text, parse_jobs(result, self._link_hosts), None
-            except Exception as exc:  # one failed search must not sink the others
-                log.warning("jobs portal call %s failed: %s", tool, type(exc).__name__)
-                return tool, text, [], "the portal did not answer"
+            # The profile text is the derived profile, not the resume; its size is enough for a trace.
+            asked = text if tool.endswith("keyword") else f"(resume profile, {len(text)} characters)"
+            with tracing.span(f"portal: {tool}", "tool", input={"query": asked, "limit": most(tool)}) as span:
+                try:
+                    async with gate:
+                        span.event("sent")  # until here it was waiting its turn: a few searches at a time
+                        result = await client.call_tool(
+                            tool, self._arguments(tool, text, most(tool)), read_timeout_seconds=self._timeout
+                        )
+                    if getattr(result, "is_error", False):
+                        span.fail("the portal returned an error")
+                        return tool, text, [], "the portal returned an error"
+                    jobs = parse_jobs(result, self._link_hosts)
+                    span.output = {"found": len(jobs), "first_titles": [j.title for j in jobs[:5]]}
+                    return tool, text, jobs, None
+                except Exception as exc:  # one failed search must not sink the others
+                    log.warning("jobs portal call %s failed: %s", tool, type(exc).__name__)
+                    span.fail(type(exc).__name__)  # the type only: the text can contain the personal link
+                    return tool, text, [], "the portal did not answer"
 
         try:
             async with asyncio.timeout(self._timeout + 2 * CONNECT_S), self.connect() as client:

@@ -1,7 +1,8 @@
 // Drives the running application in a real browser, as a learner and then as the admin: sign-in, a Knowledge
 // Base question with its source, a follow-up, a question the Knowledge Base cannot answer, feedback, the usage
 // panel, a resume upload with job cards, a request for one kind of job, memory in a new chat and after signing
-// in again, phone widths, then the dashboard. Fails on any error in the browser console.
+// in again, phone widths, then the dashboard and the traces of the turns just made. Fails on any error in the
+// browser console.
 //
 // Start the app with a model key, a jobs portal and the two accounts, then:
 //
@@ -84,9 +85,12 @@ async function ask(page, text) {
   const panel = page.getByRole('dialog');
   await panel.waitFor();
   await page.waitForTimeout(600);
-  const panelText = flat(await panel.innerText(), 600);
-  log('     usage panel: ' + panelText);
+  const panelText = flat(await panel.innerText(), 2400);
+  log('     usage panel: ' + panelText.slice(0, 600));
   check(/Input tokens/.test(panelText) && /Searched the Knowledge Base/.test(panelText), 'the usage panel shows tokens, cost by stage and the steps taken');
+  const timeline = await panel.locator('.wf-rows .wf-label').allInnerTexts();
+  check(timeline.length >= 8 && timeline.includes('Answer guard') && timeline.includes('Writing the reply'),
+    'the usage panel shows where the time went, step by step', timeline.length + ' steps');
   await page.screenshot({ path: E.OUT + '/1_chat_usage.png' });
   await panel.getByLabel('Close').click();
 
@@ -172,7 +176,41 @@ async function ask(page, text) {
   check(/Human/.test(dash) && /AI-evaluated/.test(dash), 'human feedback and AI-evaluated sentiment are shown apart');
   check(/refund/i.test(dash), 'the question the Knowledge Base could not answer is listed for the team');
   await page.screenshot({ path: E.OUT + '/4_dashboard.png', fullPage: true });
+
+  log('Team (traces)');
+  await page.getByRole('link', { name: 'Traces', exact: true }).click();
+  await page.locator('.data.steps tbody tr').first().waitFor({ timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const obs = (await page.locator('.dash').innerText()).replace(/\n+/g, ' | ');
+  log('     traces: ' + obs.slice(0, 1800));
+  check(/Typical reply time/.test(obs) && /Writing the reply/.test(obs) && /Answer guard/.test(obs),
+    'the traces page shows reply times and how long each kind of step takes');
+  const traced = await page.locator('.data.rows tbody tr').count();
+  check(traced >= 6, 'the turns of this run each left a trace', traced + ' traces listed');
+  await page.screenshot({ path: E.OUT + '/6_traces.png', fullPage: true });
+  await page.locator('.data.rows tbody tr', { hasText: 'Resume uploaded' }).first().click();
+  const tracePanel = page.locator('.trace-panel');
+  await tracePanel.locator('.wf-rows li').first().waitFor({ timeout: 20000 });
+  const steps = await tracePanel.locator('.wf-rows .wf-label').allInnerTexts();
+  log('     resume trace: ' + steps.join(' > ').slice(0, 900));
+  check(['Removing contact details', 'Reading the resume', 'Tool: find jobs', 'Ranking jobs', 'Answer guard'].every((n) => steps.includes(n)) && steps.some((n) => n.startsWith('Jobs portal:')),
+    'the resume upload is one trace, from the file to the job cards', steps.length + ' steps');
+  await tracePanel.locator('.wf-row', { hasText: 'Reading the resume' }).first().click();
+  const reading = flat(await tracePanel.locator('.span-detail').innerText(), 700);
+  check(/not kept/i.test(reading) && !/Asha Rao|asha\.rao|\+91/.test(reading), 'the step that read the resume kept none of its text', reading.slice(0, 200));
+  await tracePanel.locator('.wf-row', { hasText: 'Writing the reply' }).first().click();
+  const written = flat(await tracePanel.locator('.span-detail').innerText(), 700);
+  check(/Model/.test(written) && /Tokens/.test(written) && /Messages sent/.test(written), 'a model step shows its model, tokens, cost and the messages it was sent');
+  await page.screenshot({ path: E.OUT + '/7_trace.png' });
   await page.setViewportSize({ width: 400, height: 820 });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: E.OUT + '/8_trace_phone.png' });
+  await tracePanel.getByLabel('Close').click();
+  await page.waitForTimeout(400);
+  over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(over <= 0, 'the traces page does not scroll sideways on a phone', 'overflow ' + over + ' px');
+  await page.getByRole('link', { name: 'Analytics', exact: true }).click();
+  await page.locator('.tiles').waitFor({ timeout: 20000 });
   await page.waitForTimeout(600);
   over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(over <= 0, 'the dashboard does not scroll sideways on a phone', 'overflow ' + over + ' px');
