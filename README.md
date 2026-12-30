@@ -39,6 +39,7 @@ import matrix and the measured costs on them cannot drift from what runs.
 | Gemini through the hunt's endpoint | **verified**: preflight, three evaluation runs and the browser test |
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
+| Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 34 s, captioned, no voice. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
 | Public deployment | **not yet done**: needs a hosting account ([render.yaml](render.yaml) is ready) |
 
 ## Results
@@ -217,6 +218,7 @@ frontend/src/         chat interface and dashboard (React, TypeScript, no UI or 
 data/kb/              snapshot of the Knowledge Base (Markdown export of the Google Doc)
 eval/                 question sets, graders, retrieval check, cost estimate, job check, made-up resumes, results
 docs/                 architecture notes; design/ holds the six design sheets, diagrams/ their source
-scripts/              load test, preflight for Gemini and the jobs portal, browser check
+scripts/              load test, preflight for Gemini and the jobs portal, browser check, video recorder
+docs/video/           the walkthrough video
 Dockerfile, docker-compose.yml, render.yaml, .github/workflows/ci.yml
 ```

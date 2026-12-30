@@ -12,6 +12,7 @@ Six checks, each answering one question. The results of all of them are further 
 | `jobs_check.py` | Is the ranked job list better than the portal's own order, does a request for one kind of job get that kind, and can a posting that gives orders push itself up? | a Gemini key; the portal is a stand-in inside the script |
 | `jobs_check.py --live` | The same three resumes against the real Alumnx Jobs portal | a Gemini key and the personal portal link |
 | `../scripts/browser_check.cjs` | Does the whole product work in a browser, as a learner and as the admin? | the running app, a Gemini key, and the stand-in portal or (`PORTAL=live`) the real one |
+| `../scripts/record_walkthrough.cjs` | Not a check: records the walkthrough video from the running app, with captions; its results slide is read from the README's Results table | the running app, a Gemini key, a jobs portal |
 
 `resumes/` holds the three made-up resumes the job check uses; they are also what to upload in a demo.
 `jobs_check.py --serve 8791` serves the stand-in portal on its own, so the application can be tried end to end
