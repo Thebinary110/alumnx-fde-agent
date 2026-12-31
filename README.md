@@ -17,7 +17,7 @@ Built for the Alumnx AI FDE Talent Hunt.
 | | |
 |---|---|
 | **Live app** | **https://alumnx-assistant.onrender.com** |
-| **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 44 s, captioned, no voice; ends with the traces |
+| **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.mp4](docs/video/alumnx-assistant-walkthrough.mp4): 2 min 45 s, MP4, captioned, no voice; ends with the traces |
 | **Design set** | [seven sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
 | **Tracing and observability** | [what is traced, where to see it, what stays private](#tracing-and-observability) |
 | **Architecture and decisions** | [docs/architecture.md](docs/architecture.md) |
@@ -28,9 +28,18 @@ Built for the Alumnx AI FDE Talent Hunt.
 Open https://alumnx-assistant.onrender.com. It runs on a free host that puts the app to sleep after 15 idle
 minutes, so the first page after a pause takes about a minute to appear. After that it responds normally.
 
-**Getting in.** Choose *Create account* on the first screen (a name, any email address and a password; no email
-is sent), or use the test login supplied with the submission. The analytics dashboard opens only for the admin
-login, also supplied with the submission. Neither password is in this repository.
+**Getting in.** Use a test login, or make an account of your own.
+
+| | Email | Password | Opens |
+|---|---|---|---|
+| Learner, test login | `demo@example.org` | `RL5lbdg-4ur8Tg` | the chat |
+| Admin, test login | `admin@example.org` | `4wyaBO-hCfdOERTs` | the chat, the analytics dashboard and the traces |
+| Your own account | any email address | 8 characters or more | the chat. Choose *Create account* on the first screen and give a name; no email is sent |
+
+The two test logins exist only on this demo and everyone who reads this page shares them, so type nothing
+personal there: whoever signs in as the admin can read every conversation and its trace. They are logins to the
+demo, not keys. The model key and the jobs portal link are held only in the host's environment and are not in
+this repository.
 
 | Do this | What it shows |
 |---|---|
@@ -205,7 +214,7 @@ was added, as it is meant to: the modules sheet refuses to build while a module 
 | Gemini through the hunt's endpoint | **verified**: preflight, three evaluation runs and the browser test |
 | The real Alumnx Jobs portal | **verified** on 30 Dec 2026: inspected before it was connected ([what was checked](docs/architecture.md#the-jobs-portal-was-inspected-before-it-was-connected)), then `scripts/check_live.py`, the job check and the browser test |
 | Container image, Compose file, CI | built; the image was run in production mode on PostgreSQL and driven in a browser |
-| Walkthrough video | [docs/video/alumnx-assistant-walkthrough.webm](docs/video/alumnx-assistant-walkthrough.webm): 2 min 44 s, captioned, no voice; chat, resume to jobs, dashboard, traces. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
+| Walkthrough video | [docs/video/alumnx-assistant-walkthrough.mp4](docs/video/alumnx-assistant-walkthrough.mp4): 2 min 45 s, MP4 (H.264), captioned, no voice; chat, resume to jobs, dashboard, traces. Recorded from the running app with the real model and the real portal by `scripts/record_walkthrough.cjs` |
 | Public deployment | **live** at https://alumnx-assistant.onrender.com: Render's free plan, Singapore, PostgreSQL 16, redeployed from `main` once CI has passed. On 30 Dec 2026 the browser check passed 27 of 27 against it with the real model and the real portal; with tracing added it has 35 checks and passed 34 (the miss is described under Results, and fixed) |
 
 ## Results

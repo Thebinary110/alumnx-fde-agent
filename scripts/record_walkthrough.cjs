@@ -11,6 +11,12 @@
 // a still of each step to check what the recording shows. The numbers on the results slide are read from the
 // Results table in README.md, so the video cannot disagree with it. Nothing secret is ever on screen: the app
 // never shows the key or the portal link.
+//
+// The browser records WebM. The file in the repository is that recording as MP4, cut where the script ends
+// (the recorder holds the last slide for some seconds more while it closes):
+//
+//   ffmpeg -i docs/video/alumnx-assistant-walkthrough.webm -t 165 -c:v libx264 -preset slow -crf 20 \
+//          -pix_fmt yuv420p -r 25 -movflags +faststart -an docs/video/alumnx-assistant-walkthrough.mp4
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
