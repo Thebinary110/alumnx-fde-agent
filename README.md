@@ -17,11 +17,20 @@ Built for the Alumnx AI FDE Talent Hunt.
 | | |
 |---|---|
 | **Live app** | **https://alumnx-assistant.onrender.com** |
-| **Walkthrough video** | [docs/video/alumnx-assistant-walkthrough.mp4](docs/video/alumnx-assistant-walkthrough.mp4): 2 min 45 s, MP4, captioned, no voice; ends with the traces |
+| **Walkthrough video** | [preview and file below](#walkthrough-video): 2 min 45 s, MP4, captioned, no voice; ends with the traces |
 | **Design set** | [seven sheets in one PDF](docs/design/alumnx-assistant-design-set.pdf) |
 | **Tracing and observability** | [what is traced, where to see it, what stays private](#tracing-and-observability) |
 | **Architecture and decisions** | [docs/architecture.md](docs/architecture.md) |
 | **What was measured** | [Results](#results) below; the method and every failure along the way in [eval/README.md](eval/README.md) |
+
+## Walkthrough video
+
+[![Twelve moments from the walkthrough video on a loop: a Knowledge Base answer with its sources, a refusal, a resume turned into ranked jobs, memory across conversations, the dashboard, the traces](docs/video/alumnx-assistant-walkthrough-preview.gif)](docs/video/alumnx-assistant-walkthrough.mp4?raw=true)
+
+The picture is a preview: twelve moments from the video, two seconds each. Select it for the video itself,
+[alumnx-assistant-walkthrough.mp4](docs/video/alumnx-assistant-walkthrough.mp4?raw=true) (2 min 45 s, 1280 x 720,
+captioned, no voice, 5.5 MB). GitHub does not play a video file that is kept in a repository, so the link
+downloads it.
 
 ## Try the live app
 
