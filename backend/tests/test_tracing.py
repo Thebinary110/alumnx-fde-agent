@@ -185,7 +185,13 @@ async def test_a_knowledge_base_turn_leaves_a_trace_of_every_step(client, llm):
     total = usage["total"]
     assert trace["model_calls"] == total["calls"]
     assert trace["tokens"] == total["input_tokens"] + total["output_tokens"] + total["thinking_tokens"]
-    assert abs(trace["cost_usd"] - total["cost_usd"]) < 2e-6  # each is rounded to a millionth of a dollar
+    # Call by call: the same model name and the same tokens, and so the same price.
+    calls = [s for s in trace["spans"] if s["kind"] in ("generation", "embedding")]
+    assert [(s["name"], s["model"], s["input_tokens"]) for s in calls] == [
+        (c["stage"], c["model"], c["input_tokens"]) for c in usage["calls"]
+    ]
+    # Each total is rounded to a millionth of a dollar on its own, so they can differ by one rounding step.
+    assert abs(trace["cost_usd"] - total["cost_usd"]) <= 1e-6 + 1e-12
     assert trace["span_count"] == len(trace["spans"])
     assert trace["human_feedback"] is None and trace["langfuse_url"] is None
 

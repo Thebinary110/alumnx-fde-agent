@@ -33,11 +33,11 @@ class Ledger:
 
     def add(self, stage: str, result: LLMResult) -> None:
         self.records.append(CallRecord(stage, result.model, result.usage, result.latency_ms))
-        tracing.label_model_call(stage)
+        tracing.label_model_call(stage, model=result.model)
 
     def add_usage(self, stage: str, model: str, usage: Usage, latency_ms: int = 0, ok: bool = True) -> None:
         self.records.append(CallRecord(stage, model, usage, latency_ms, ok))
-        tracing.label_model_call(stage, "embedding")
+        tracing.label_model_call(stage, "embedding", model=model)
 
     def summary(self) -> dict[str, Any]:
         return summarise(

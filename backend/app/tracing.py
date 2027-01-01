@@ -323,7 +323,7 @@ def private(what: str) -> Iterator[None]:
         _private.reset(held)
 
 
-def label_model_call(stage: str, kind: str = "generation") -> None:
+def label_model_call(stage: str, kind: str = "generation", model: str | None = None) -> None:
     """Names the model call that has just returned after its ledger stage, and prices it.
 
     The adapters open a span for every call but do not know what the call was for; the ledger is told that a
@@ -336,6 +336,8 @@ def label_model_call(stage: str, kind: str = "generation") -> None:
     for s in reversed(trace.spans):
         if s.kind == kind and s.stage is None and s.end_ns is not None and not s.sent:
             s.stage = s.name = stage
+            # The ledger's name for the model wins, so that both records price the same call the same way.
+            s.model = model or s.model
             if s.model and s.usage is not None:
                 s.cost_usd, priced = estimate_cost(s.model, s.usage)
                 s.attrs["priced"] = priced
